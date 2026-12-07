@@ -65,7 +65,7 @@ _BASENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 # \input{glyphtounicode}. pdflatex also runs with -no-shell-escape, and
 # Tectonic has no shell escape at all, so \write18 is dead twice over.
 _DANGEROUS_LATEX_RE = re.compile(
-    r"\\(write18|catcode|openout|immediate|input|include)\b")
+    r"\\(write18|catcode|openout|openin|read|immediate|input|include)\b")
 _ALLOWED_LATEX_INPUT = {"glyphtounicode"}
 
 

@@ -193,6 +193,7 @@ class TestCompileVerify(unittest.TestCase):
                     r"\input{~/.ssh/id_rsa}",
                     r"\include{/etc/passwd}",
                     r"\catcode`\|=0",
+                    r"\openin\f=secret \read\f to \x",
                     r"\openout\myfile=secrets.txt"):
             result = compile_latex(
                 "\\documentclass{article}\\begin{document}" + bad +
