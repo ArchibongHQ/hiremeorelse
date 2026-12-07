@@ -16,9 +16,15 @@
   `application.awaiting_approval`, `application.submitted`,
   `heartbeat.sent`, `source.degraded`. The landing page's "watch it think"
   stream replays these shapes from mock data.
-- Auth: none on loopback (local desktop app; the OS user is the trust
-  boundary). The Space demo does not expose this API at all — it serves
-  mock data from its own backend (see demo/README.md).
+- Auth: none on loopback by default (local desktop app; the OS user
+  is the trust boundary). Opt-in Bearer token: set
+  `HIREMEORELSE_SIDECAR_TOKEN` (or the shared
+  `HIREMEORELSE_LOCAL_TOKEN`, or `--token`) and every REST call must
+  carry `Authorization: Bearer <token>` (401 otherwise, health
+  included); the WebSocket accepts the same header or
+  `?token=<token>` (4401 close otherwise). See SECURITY.md. The Space
+  demo does not expose this API at all — it serves mock data from its
+  own backend (see demo/README.md).
 - Errors: `{ "error": { "code": string, "message": string } }` with the
   matching HTTP status. Validation failures are `400`; unknown ids `404`;
   budget-cap stops are `409` with code `budget_cap_exceeded`.

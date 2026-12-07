@@ -12,8 +12,13 @@ use crate::sidecar::SIDECAR_BASE_URL;
 #[tauri::command]
 pub async fn sidecar_health() -> Result<serde_json::Value, String> {
     let client = reqwest::Client::new();
-    let resp = client
-        .get(format!("{SIDECAR_BASE_URL}/api/v1/health"))
+    let mut req = client.get(format!("{SIDECAR_BASE_URL}/api/v1/health"));
+    // With the opt-in localhost token set, the sidecar answers 401
+    // without it — carry it, same as the startup poll in sidecar.rs.
+    if let Some(token) = crate::sidecar::sidecar_token() {
+        req = req.header("Authorization", format!("Bearer {token}"));
+    }
+    let resp = req
         .send()
         .await
         .map_err(|e| format!("sidecar unreachable: {e}"))?;

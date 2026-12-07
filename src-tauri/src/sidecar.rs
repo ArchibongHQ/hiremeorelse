@@ -26,6 +26,24 @@ use crate::AppState;
 /// Loopback-only sidecar base URL. Keep in sync with docs/API-CONTRACT.md.
 pub const SIDECAR_BASE_URL: &str = "http://127.0.0.1:8765";
 
+/// Opt-in localhost token (see hiremeorelse/local_auth.py): when the
+/// user sets HIREMEORELSE_SIDECAR_TOKEN (or the shared
+/// HIREMEORELSE_LOCAL_TOKEN) before launching the app, the sidecar
+/// requires `Authorization: Bearer <token>` on every call — including
+/// the /api/v1/health poll below. Blank counts as unset. The child
+/// process inherits the environment, so the token is never passed on
+/// the command line (it would show up in `ps`).
+pub(crate) fn sidecar_token() -> Option<String> {
+    for name in ["HIREMEORELSE_SIDECAR_TOKEN", "HIREMEORELSE_LOCAL_TOKEN"] {
+        if let Ok(value) = std::env::var(name) {
+            if !value.trim().is_empty() {
+                return Some(value);
+            }
+        }
+    }
+    None
+}
+
 pub struct SidecarHandle {
     child: tokio::process::Child,
 }
@@ -77,13 +95,17 @@ pub async fn start_sidecar(app: &tauri::AppHandle) -> Result<(), String> {
 
     // Wait for readiness: poll /api/v1/health until it answers or we give
     // up after ~30 s. The UI shows "sidecar starting" until then.
+    // With the opt-in token set, the poll carries it — without the
+    // header the sidecar answers 401 and the app would wrongly report
+    // that the sidecar never became healthy.
     let client = reqwest::Client::new();
+    let token = sidecar_token();
     for _ in 0..60 {
-        if let Ok(resp) = client
-            .get(format!("{SIDECAR_BASE_URL}/api/v1/health"))
-            .send()
-            .await
-        {
+        let mut req = client.get(format!("{SIDECAR_BASE_URL}/api/v1/health"));
+        if let Some(token) = &token {
+            req = req.header("Authorization", format!("Bearer {token}"));
+        }
+        if let Ok(resp) = req.send().await {
             if resp.status().is_success() {
                 log::info!("sidecar healthy at {SIDECAR_BASE_URL}");
                 return Ok(());
