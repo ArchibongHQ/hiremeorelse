@@ -102,6 +102,10 @@ is a clean-room re-implementation from behaviour specs and tests — no
 competitor code is copied. Where JustHireMe behaviour is re-implemented
 under the same AGPL-3.0 licence, attribution is kept here, not in code.
 
+> Version note: JustHireMe's site reports v1.7.0, but the code read for
+> this project was v1.4.0 — see `docs/justhireme-version-gap.md`. Do not
+> quote v1.7.0 as code-verified.
+
 **What HireMeOrElse does not do:** no LinkedIn Easy Apply or Indeed apply
 automation, no CAPTCHA solving, no fingerprint evasion, no detector-score
 promises. Those are the difference between a tool and a ban.
