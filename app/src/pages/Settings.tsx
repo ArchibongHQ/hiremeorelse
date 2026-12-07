@@ -3,8 +3,6 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { ApiClient } from "../lib/api";
 import type { Settings, TelegramSettings, WhatsAppStatus } from "../lib/types";
 
-import type { Settings, TelegramSettings } from "../lib/types";
-
 const TELEGRAM_GUIDE_STEPS = [
   "Open Telegram on your phone or computer.",
   "Search for @BotFather (Telegram's own bot-maker — the one with the blue checkmark) and open the chat.",
