@@ -27,7 +27,12 @@ Remote binding requires explicit configuration AND an auth token:
 - ``HIREMEORELSE_MCP_TOKEN`` — when set, clients must send
   ``Authorization: Bearer <token>``; when binding remotely without
   this token set, :func:`serve` raises instead of opening a port.
-  (Localhost binding never requires a token.)
+  The shared ``HIREMEORELSE_LOCAL_TOKEN`` works the same way.
+  Binding localhost never requires a token to start — but when one
+  IS configured, it is enforced on localhost too: an unauthenticated
+  local caller gets 401, exactly like a remote one. Without a token
+  the transport stays open, as before. Comparison is constant-time
+  (see :mod:`hiremeorelse.local_auth`).
 
 Run:
     python3 -m mcp_server.http_server [--host 127.0.0.1] [--port 8766]
@@ -35,7 +40,6 @@ Run:
 
 from __future__ import annotations
 
-import hmac
 import json
 import os
 import sys
@@ -51,6 +55,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp_server.mcp_server import handle_request  # noqa: E402
 from mcp_server.tools import ToolContext  # noqa: E402
+from hiremeorelse.local_auth import (  # noqa: E402
+    ENV_LOCAL_TOKEN,
+    is_authorized,
+    resolve_token,
+)
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8766
@@ -83,12 +92,12 @@ def _require_token_if_remote(host: str, token: str | None) -> None:
 
 
 def _check_auth(handler: BaseHTTPRequestHandler, token: str | None) -> bool:
-    """When a token is configured, require Bearer auth. Returns True
-    when the request is authorised (or no token is configured)."""
-    if not token:
-        return True
-    presented = handler.headers.get("Authorization") or ""
-    return hmac.compare_digest(presented, f"Bearer {token}")
+    """When a token is configured, require Bearer auth — on localhost
+    as well as remotely. Returns True when the request is authorised
+    (or no token is configured). Delegates to
+    :mod:`hiremeorelse.local_auth`, so both transports share one
+    constant-time check and one blank-counts-as-unset rule."""
+    return is_authorized(handler.headers.get("Authorization"), token)
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -223,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--host", default=os.environ.get(ENV_HOST, DEFAULT_HOST))
     parser.add_argument("--port", type=int, default=int(os.environ.get(ENV_PORT, DEFAULT_PORT)))
-    parser.add_argument("--token", default=os.environ.get(ENV_TOKEN))
+    parser.add_argument("--token", default=resolve_token(
+        env_names=(ENV_TOKEN, ENV_LOCAL_TOKEN)))
     args = parser.parse_args(argv)
     try:
         serve(host=args.host, port=args.port, token=args.token)
