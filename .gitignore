@@ -1,3 +1,42 @@
+# Personal data — gitignored from day one (Plan §2 D14).
+# Nothing below may ever be committed. If it lands in a commit, treat it
+# as compromised: revoke, purge history, disclose.
+
+# Master resume and tailored documents
+*.pdf
+*.docx
+master-resume.*
+documents/
+~/HireMeOrElse/
+
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*.json
+*secret*
+
+# Tracker and local data
+*.db
+*.sqlite
+*.sqlite3
+tracker*.csv
+tracker*.json
+*.xlsx
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Frontend (Tauri + React)
+app/node_modules/
+app/dist/
+src-tauri/target/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
