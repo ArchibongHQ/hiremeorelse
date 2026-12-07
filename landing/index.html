@@ -54,6 +54,7 @@
   .stream { background: #111827; color: #eef0f5; border-radius: 12px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.8; }
   .stream span { color: #c3cad6; }
   .stream b { color: #ffb800; font-weight: 600; }
+  .demo-video { width: 100%; height: auto; display: block; border: 1px solid #e2e5ea; border-radius: 12px; background: #111827; }
   details { border-top: 1px solid #e2e5ea; padding: 16px 0; }
   summary { cursor: pointer; font-weight: 600; }
   footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; }
@@ -90,6 +91,12 @@
     <p class="muted">Free and open source under AGPL-3.0. Desktop app for Windows, macOS, and Linux. No account needed to read the code.</p>
   </div>
 </header>
+
+<section class="reveal">
+  <h2>Watch it work</h2>
+  <video class="demo-video" controls preload="metadata" poster="demo-poster.jpg" src="demo-video.mp4" aria-label="Demo video: the HireMeOrElse landing page, dashboard, approval queue, and tracker"></video>
+  <p class="muted">32 seconds, no sound. Recorded from the mock-data demo — no real jobs, nothing submitted. Discover, tailor, approve, track.</p>
+</section>
 
 <section class="reveal">
   <h2>Three steps, in order</h2>

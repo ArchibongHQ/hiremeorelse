@@ -56,3 +56,16 @@ submission server-side (the mock adapter already does).
 
 Regenerate them from the app mock data with
 `python3 tests/test_demo_fixtures.py` (validates, does not generate).
+
+## Demo video
+
+`landing/demo-video.mp4` (32 s, 1280×720, silent) records the mock-data
+demo: landing hero → "Watch it think" event stream → Dashboard →
+Approvals (approve one card) → Tracker. It is embedded on the landing
+page right after the hero (`landing/index.html`, "Watch it work").
+Recorded 7 Dec 2026 on a headless VM (Xvfb + headed Chromium + ffmpeg
+x11grab); two loading-state pauses were cut in post (approvals load,
+tracker load) and nothing else was staged or altered. The desktop app
+itself is not in the video — it needs a display and a Rust toolchain,
+neither of which the recording VM has. Poster frame:
+`landing/demo-poster.jpg`.
