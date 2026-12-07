@@ -1,0 +1,44 @@
+[
+    {
+        "board": {
+            "company": "Stripe",
+            "slug": "stripe"
+        },
+        "source": "greenhouse",
+        "top50": true
+    },
+    {
+        "board": {
+            "company": "Spotify",
+            "slug": "spotify"
+        },
+        "source": "lever",
+        "top50": true
+    },
+    {
+        "board": {
+            "company": "OpenAI",
+            "slug": "openai"
+        },
+        "source": "ashby",
+        "top50": true
+    },
+    {
+        "board": {
+            "company": "NVIDIA",
+            "shard": "wd5",
+            "site": "NVIDIA",
+            "tenant": "nvidia"
+        },
+        "source": "workday",
+        "top50": true
+    },
+    {
+        "board": {
+            "company": "Datadog",
+            "slug": "datadog"
+        },
+        "source": "greenhouse",
+        "top50": false
+    }
+]
