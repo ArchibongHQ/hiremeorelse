@@ -191,5 +191,75 @@ class TestGateLogging(unittest.TestCase):
             self.assertEqual(record["source"], "greenhouse")
 
 
+class TestSsrfGuards(unittest.TestCase):
+    """Review fix (7 Dec 2026): board slugs and apply URLs are untrusted.
+
+    A "/" or "." in a subdomain-position slug breaks out of the intended
+    host; a posting-supplied apply URL must never be fetched when it
+    points at a private address. No live network in any of these tests:
+    the stub fetcher raises if it is ever called.
+    """
+
+    def test_validate_board_field(self) -> None:
+        from discovery.http_client import FetchError, validate_board_field
+
+        self.assertEqual(validate_board_field("acme-corp_1"), "acme-corp_1")
+        for bad in ("a/b", "evil.com/x", "a?b=1", "a#b", "", "a b",
+                    "x" * 65, "acme.corp", "-lead", None, 42):
+            with self.assertRaises(FetchError, msg=repr(bad)):
+                validate_board_field(bad)
+
+    def test_adapters_refuse_crafted_slug_without_fetching(self) -> None:
+        from discovery import breezy, greenhouse, workday
+        from discovery.http_client import FetchError
+
+        def never_called(url, **kwargs):  # pragma: no cover - must not run
+            raise AssertionError(f"fetch must not run for a bad slug: {url}")
+
+        with self.assertRaises(FetchError):
+            greenhouse.fetch({"slug": "a/b"}, http_get=never_called)
+        with self.assertRaises(FetchError):
+            breezy.fetch({"slug": "evil.com/x"}, http_get=never_called)
+        with self.assertRaises(FetchError):
+            workday.fetch({"tenant": "acme", "shard": "wd5",
+                           "site": "../../etc"}, http_get=never_called)
+
+    def test_check_apply_url_never_fetches_unsafe_url(self) -> None:
+        from discovery.gate import check_apply_url
+
+        called: list[str] = []
+
+        def stub(url, **kwargs):
+            called.append(url)
+            return b"ok"
+
+        for bad in ("http://169.254.169.254/latest/meta-data/",
+                    "http://localhost:8765/api/v1/tracker",
+                    "file:///etc/passwd",
+                    "https://user:pass@boards.example.com/jobs/1"):
+            self.assertEqual(check_apply_url(bad, http_get=stub), "ok")
+        self.assertEqual(called, [])
+        self.assertEqual(
+            check_apply_url("https://boards.example.com/jobs/1",
+                            http_get=stub), "ok")
+        self.assertEqual(called, ["https://boards.example.com/jobs/1"])
+
+    def test_check_apply_url_full_never_opens_unsafe_url(self) -> None:
+        from unittest.mock import patch
+
+        from discovery.gate import check_apply_url_full
+
+        with patch("discovery.http_client.build_opener") as opener:
+            opener.side_effect = AssertionError("opener must not run")
+            self.assertEqual(
+                check_apply_url_full("http://169.254.169.254/latest/"), "ok")
+
+    def test_http_get_refuses_non_http_scheme(self) -> None:
+        from discovery.http_client import FetchError, http_get
+
+        with self.assertRaises(FetchError):
+            http_get("file:///etc/passwd")
+
+
 if __name__ == "__main__":
     unittest.main()

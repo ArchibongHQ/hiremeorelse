@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from discovery.http_client import FetchError, http_get
+from discovery.http_client import FetchError, http_get, validate_board_field
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "workable"
@@ -62,6 +62,7 @@ def fetch(board: dict, http_get=http_get) -> list[JobPosting]:
     slug = board.get("slug")
     if not slug:
         raise FetchError("Workable fetch needs board['slug']")
+    slug = validate_board_field(slug, 'slug')
     raw = http_get(BASE_URL.format(slug=slug))
     try:
         payload = json.loads(raw.decode("utf-8"))

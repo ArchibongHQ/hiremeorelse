@@ -183,7 +183,20 @@ def check_apply_url(url: str, http_get=http_get) -> str:
     A final URL whose path is a bare careers listing (``/careers``,
     ``/jobs``, ``/``) while the original URL pointed at a specific job
     means the posting is gone.
+
+    SSRF guard (review fix, 7 Dec 2026): a URL that fails
+    :func:`assert_safe_fetch_url` (non-http(s), userinfo, IP literal,
+    localhost, odd port) is never fetched — the check reports ``"ok"``,
+    i.e. unverifiable, and the posting is judged on its other signals.
+    Refusing to fetch must never fail a posting, or an attacker could
+    get legitimate postings dropped by crafting their URLs.
     """
+    from discovery.http_client import assert_safe_fetch_url
+
+    try:
+        assert_safe_fetch_url(url)
+    except FetchError:
+        return "ok"
     try:
         raw = http_get(url)
     except NotFound:
@@ -207,22 +220,34 @@ def check_apply_url_full(url: str) -> str:
     Same contract as :func:`check_apply_url`, but follows redirects and
     compares the final URL: landing on a generic careers path when the
     original URL named a specific posting returns ``redirect_generic``.
+
+    SSRF guard: the URL is validated before fetching, and redirects are
+    validated hop by hop via :func:`build_opener` — a redirect to a
+    private address raises instead of being followed.
     """
     import urllib.error
     import urllib.request
 
-    from discovery.http_client import DEFAULT_USER_AGENT
+    from discovery.http_client import (
+        DEFAULT_USER_AGENT,
+        assert_safe_fetch_url,
+        build_opener,
+    )
 
+    try:
+        assert_safe_fetch_url(url)
+    except FetchError:
+        return "ok"
     request = urllib.request.Request(
         url, headers={"User-Agent": DEFAULT_USER_AGENT}, method="GET")
     try:
-        with urllib.request.urlopen(request, timeout=30) as resp:
+        with build_opener().open(request, timeout=30) as resp:
             final_url = resp.geturl()
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return "not_found"
         return "ok"
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError, FetchError):
         return "ok"
     from urllib.parse import urlparse
 

@@ -28,7 +28,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 
-from discovery.http_client import FetchError, http_get
+from discovery.http_client import FetchError, http_get, validate_board_field
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "workday"
@@ -139,6 +139,9 @@ def fetch(board: dict, http_get=http_get, facets: dict | None = None,
     site = board.get("site")
     if not (tenant and shard and site):
         raise FetchError("Workday fetch needs board['tenant'], ['shard'], ['site']")
+    tenant = validate_board_field(tenant, "tenant")
+    shard = validate_board_field(shard, "shard")
+    site = validate_board_field(site, "site")
     url = URL_TEMPLATE.format(tenant=tenant, shard=shard, site=site)
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
     jobs: list[JobPosting] = []
