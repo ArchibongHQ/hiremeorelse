@@ -537,13 +537,41 @@ class TestSidecar(unittest.TestCase):
              "send_heartbeat", "get_pending_approvals", "get_tracker_summary",
              "ats_fetch"})
 
-    def test_master_resume_text_ok_pdf_rejected(self) -> None:
-        r = self.client.post("/api/v1/settings/master-resume",
-                             files={"file": ("resume.txt", b"Python developer.")})
+    def test_master_resume_pdf_and_docx_accepted(self) -> None:
+        # PDF/DOCX import landed (validation closeout, 7 Dec 2026): the
+        # endpoint parses the file and stores the structured master
+        # (name/email) plus the full extracted text.
+        from test_resume_import import (
+            RESUME_LINES, make_docx_bytes, make_pdf_bytes)
+        r = self.client.post(
+            "/api/v1/settings/master-resume",
+            files={"file": ("resume.pdf", make_pdf_bytes(RESUME_LINES))})
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["stored"])
+        self.assertEqual(r.json()["full_name"], "Ada Lovelace")
+        self.assertEqual(r.json()["email"], "ada@example.com")
+        conn = self.state.connect()
+        row = conn.execute(
+            "SELECT full_name, email, master_resume_text FROM profiles"
+        ).fetchone()
+        conn.close()
+        self.assertEqual(row[0], "Ada Lovelace")
+        self.assertIn("Shipped the query engine", row[2])
+        r = self.client.post(
+            "/api/v1/settings/master-resume",
+            files={"file": ("resume.docx", make_docx_bytes(RESUME_LINES))})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["full_name"], "Ada Lovelace")
+
+    def test_master_resume_unparseable_pdf_is_400(self) -> None:
         r = self.client.post("/api/v1/settings/master-resume",
                              files={"file": ("resume.pdf", b"%PDF-1.4")})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"]["code"], "bad_master_resume")
+
+    def test_master_resume_unsupported_type_is_415(self) -> None:
+        r = self.client.post("/api/v1/settings/master-resume",
+                             files={"file": ("resume.odt", b"junk")})
         self.assertEqual(r.status_code, 415)
 
     def test_websocket_accepts_and_broadcasts_approval(self) -> None:

@@ -912,10 +912,12 @@ def create_app(state: SidecarState | None = None,
     async def upload_master_resume(file: UploadFile = File(...)) -> dict:
         _mock_guard()
         name = (file.filename or "").lower()
-        if not (name.endswith(".tex") or name.endswith(".txt") or name.endswith(".md")):
+        if not (name.endswith(".tex") or name.endswith(".txt")
+                or name.endswith(".md") or name.endswith(".pdf")
+                or name.endswith(".docx")):
             raise _error(415, "unsupported_media",
-                         "Master-resume upload accepts LaTeX (.tex) or plain "
-                         "text (.txt/.md) only. PDF/DOCX import is open work.")
+                         "Master-resume upload accepts LaTeX (.tex), plain "
+                         "text (.txt/.md), PDF (.pdf) or Word (.docx).")
         # Review fixes (7 Dec 2026): cap the upload (a resume is text, not
         # a disk filler) and turn a non-UTF-8 file into a 400, not a 500.
         raw_bytes = await file.read(MAX_MASTER_RESUME_BYTES + 1)
@@ -923,15 +925,26 @@ def create_app(state: SidecarState | None = None,
             raise _error(413, "file_too_large",
                          f"Master resume must be under "
                          f"{MAX_MASTER_RESUME_BYTES} bytes")
+        from tailoring.master import master_from_latex_source
+        from tailoring.resume_import import import_master_resume
+
+        # ``stored_text`` is what lands in profiles.master_resume_text:
+        # the LaTeX source for .tex, the raw text for .txt/.md, and the
+        # full extracted text for .pdf/.docx.
+        master = None
+        stored_text = ""
         try:
-            raw = raw_bytes.decode("utf-8", errors="strict")
+            if name.endswith(".tex"):
+                stored_text = raw_bytes.decode("utf-8", errors="strict")
+                master = master_from_latex_source(stored_text)
+            elif name.endswith((".txt", ".md")):
+                stored_text = raw_bytes.decode("utf-8", errors="strict")
+            else:  # .pdf / .docx — parsed by tailoring.resume_import
+                master = import_master_resume(raw_bytes, name)
+                stored_text = master.all_text()
         except UnicodeDecodeError as exc:
             raise _error(400, "bad_encoding",
                          f"Master resume must be UTF-8 text: {exc}") from exc
-        from tailoring.master import master_from_latex_source
-
-        try:
-            master = master_from_latex_source(raw) if name.endswith(".tex") else None
         except Exception as exc:  # noqa: BLE001 - surface as a 400, not a 500
             raise _error(400, "bad_master_resume", str(exc)) from exc
         conn = st.connect()
@@ -946,7 +959,7 @@ def create_app(state: SidecarState | None = None,
             if master is not None:
                 values = (master.profile.full_name, master.profile.email,
                           master.profile.phone, master.profile.linkedin_url,
-                          raw, master.profile.voice_sample)
+                          stored_text, master.profile.voice_sample)
                 if existing is not None:
                     conn.execute(
                         "UPDATE profiles SET full_name=?, email=?, phone=?,"
@@ -967,13 +980,13 @@ def create_app(state: SidecarState | None = None,
                 conn.execute(
                     "UPDATE profiles SET full_name='', email='',"
                     " master_resume_text=? WHERE id=?",
-                    (raw, existing[0]),
+                    (stored_text, existing[0]),
                 )
             else:
                 conn.execute(
                     "INSERT INTO profiles (full_name, email, master_resume_text)"
                     " VALUES (?,?,?)",
-                    ("", "", raw),
+                    ("", "", stored_text),
                 )
             conn.commit()
             return {"stored": True, "note": "Plain text stored as master resume text; "
