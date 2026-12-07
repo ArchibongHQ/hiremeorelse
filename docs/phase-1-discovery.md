@@ -95,10 +95,17 @@ feedback/LLM deltas, and the semantic backend — the approval UI shows
 this breakdown; scores are never opaque.
 
 **Vector similarity:** the embedding function is an injected callable
-(`embed(text) -> list[float]`). With no real embedder (e.g. no local
-ONNX MiniLM model), the module degrades honestly to a labelled
-384-dim hash fallback (`semantic_backend="hash-fallback"`). LanceDB is
-optional and **not** required — this module scores in memory.
+(`embed(text) -> list[float]`). The real backend is
+`discovery/embeddings.py` — local ONNX `all-MiniLM-L6-v2` (384-dim,
+mean-pooled, L2-normalised; `pip install hiremeorelse[vector]`, model
+downloaded once to `~/.hiremeorelse/models/`) — passed to `score()` as
+`embed=load_embedder()`, which reports `semantic_backend="embedding"`.
+`discovery/vector_store.py` persists those vectors in a local LanceDB
+table (`~/.hiremeorelse/vectors.lancedb/`) for nearest-lead search.
+With no real embedder (deps or model missing), the module degrades
+honestly to a labelled 384-dim hash fallback
+(`semantic_backend="hash-fallback"`). LanceDB is optional and **not**
+required — ranking itself scores in memory.
 
 ## Scheduler + dedup (`scheduler.py`)
 
@@ -187,8 +194,12 @@ loop, and each Tier A adapter's parser.
   ship in the seed list, one (American Logistics Authority) in the
   top-50. The demo board from the 7 Dec probe is gone (404).
 - Real embedding backend (local ONNX `all-MiniLM-L6-v2`) + LanceDB
-  wiring — the ranking module accepts any `embed` callable; the hash
-  fallback is the honest default until then.
+  wiring — LANDED (vector-latex slice, 7 Dec 2026):
+  `discovery/embeddings.py` (`load_embedder()`, real 384-dim vectors,
+  semantic-signal test proves they carry meaning) and
+  `discovery/vector_store.py` (local LanceDB, add/search/upsert).
+  Enable with `pip install hiremeorelse[vector]`; the hash fallback
+  remains the honest default without it.
 - Live apply-URL checking in the scheduler run (pass
   `url_checker=gate.check_apply_url_full`); the default run checks
   only for an empty URL.
