@@ -1,0 +1,1 @@
+{"$schema":"https://schema.tauri.app/config/2","description":"Default capabilities: the frontend may invoke Tauri commands, and the notification plugin may show native desktop notifications (opt-in reminders).","identifier":"default","permissions":["core:default","notification:default"],"windows":["main"]}

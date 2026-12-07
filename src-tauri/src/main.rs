@@ -27,6 +27,7 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_notification::init())
         .manage(state)
         // On startup: launch the Python sidecar on 127.0.0.1:8765 and wait
         // for its /api/v1/health endpoint before the UI calls it.
