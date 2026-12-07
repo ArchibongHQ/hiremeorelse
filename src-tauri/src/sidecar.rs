@@ -22,6 +22,19 @@ use tauri::Manager;
 use tokio::process::Command;
 
 use crate::AppState;
+use crate::keychain;
+
+/// Hand a keychain secret to the sidecar child through its
+/// environment (the child inherits it; it is never passed on the
+/// command line, where it would show up in `ps`). Best-effort: if
+/// no key is stored for the provider, the variable is simply absent
+/// and the sidecar's own config refuses with a clear error.
+fn inject_keychain_secret(cmd: &mut tokio::process::Command,
+                          provider: &str, env_name: &str) {
+    if let Ok(secret) = keychain::key_for_sidecar(provider) {
+        cmd.env(env_name, secret);
+    }
+}
 
 /// Loopback-only sidecar base URL. Keep in sync with docs/API-CONTRACT.md.
 pub const SIDECAR_BASE_URL: &str = "http://127.0.0.1:8765";
@@ -87,6 +100,12 @@ pub async fn start_sidecar(app: &tauri::AppHandle) -> Result<(), String> {
     cmd.stdout(Stdio::null())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
+
+    // Channel secrets from the OS keychain (see keychain.rs): the
+    // WhatsApp token the user typed in Settings is handed to the
+    // sidecar through its environment. The Python side reads the
+    // token from the env var only — never from a file.
+    inject_keychain_secret(&mut cmd, "whatsapp", "HIREMEORELSE_WHATSAPP_TOKEN");
 
     let child = cmd
         .spawn()
