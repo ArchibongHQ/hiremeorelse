@@ -185,6 +185,11 @@ def tailor_application(
     # Compile + verify.
     tools = available_tools()
     compile_result = compile_latex(tailored.latex, basename="resume")
+    date_ranges = [
+        (str(r.get("start", "")), str(r.get("end", "")))
+        for r in master.experience()
+        if r.get("start") and r.get("end")
+    ]
     verification: list = []
     verification_passed = False
     compiled = False
@@ -196,6 +201,7 @@ def tailor_application(
                 text, name=master.full_name, email=master.email,
                 phone=master.phone, linkedin_url=master.linkedin_url,
                 sections=["Summary", "Skills", "Experience"],
+                date_ranges=date_ranges,
             )
             verification_passed = assertions_pass(verification)
         except RuntimeError as exc:
@@ -213,6 +219,7 @@ def tailor_application(
             name=master.full_name, email=master.email,
             phone=master.phone, linkedin_url=master.linkedin_url,
             sections=["Summary", "Skills", "Experience"],
+            date_ranges=date_ranges,
         )
         verification_passed = assertions_pass(verification)
 

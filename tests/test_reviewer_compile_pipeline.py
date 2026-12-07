@@ -272,6 +272,24 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(package.diff["counts"]["removed"], 0)
         self.assertNotIn("Kubernetes", package.resume_latex)
 
+    def test_pipeline_without_compiler_falls_back_honestly(self):
+        # No compiler on the host: simulated extraction, flagged plainly.
+        from unittest import mock
+
+        no_tools = {"pdflatex": False, "tectonic": False,
+                    "typst": False, "pdftotext": True}
+        with mock.patch(
+            "tailoring.compile_verify.available_tools", return_value=no_tools
+        ), mock.patch(
+            "tailoring.pipeline.available_tools", return_value=no_tools
+        ):
+            package = tailor_application(_master(), JD_TEXT, FakeLLMClient())
+        self.assertEqual(package.status, "ready_for_approval")
+        self.assertTrue(package.verification_passed)
+        self.assertFalse(package.compiled)
+        self.assertEqual(package.compile_tool, "none")
+        self.assertTrue(any("no LaTeX compiler" in r for r in package.reasons))
+
     def test_pipeline_without_client_is_manual_review(self):
         package = tailor_application(_master(), JD_TEXT, client=None)
         self.assertEqual(package.status, "manual_review")
