@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createApi, type ApiClient } from "./lib/api";
+import { startNotificationPoller } from "./lib/notifications";
 import ApprovalsPage from "./pages/Approvals";
 import DashboardPage from "./pages/Dashboard";
 import SettingsPage from "./pages/Settings";
@@ -22,6 +23,10 @@ export default function App() {
   // explicit VITE_HME_API=mock (dev/demo — see lib/api.ts).
   const api: ApiClient = useMemo(() => createApi(), []);
   const isMock = import.meta.env.VITE_HME_API === "mock";
+  // Native desktop notifications: poll the sidecar for due reminders
+  // while the app is open (every 60s). In demo mode the mock adapter
+  // reports nothing due, so the poller is a no-op there.
+  useEffect(() => startNotificationPoller(api), [api]);
 
   return (
     <div className="app-shell">

@@ -86,6 +86,15 @@ export interface DashboardSummary {
   weekly_measure: { low: number; high: number };
 }
 
+export interface NotificationEvent {
+  id: string;
+  kind: "approvals" | "digest" | "submitted" | "new_roles" | "test";
+  title: string;
+  body: string;
+  created_at: string;
+  dedup_key: string;
+}
+
 export interface Settings {
   roles: string[]; locations: string[]; seniority: "entry" | "junior" | "mid" | "senior";
   salary_min: number | null; salary_currency: string; daily_cap: number;
@@ -93,6 +102,10 @@ export interface Settings {
   llm_budget_usd_per_day: number;
   llm_provider: string; llm_model: string; llm_key_present: boolean;
   cli_backend: string | null; autonomy_level: "L1" | "L2" | "L3";
+  // Native desktop notifications (opt-in; everything defaults off).
+  notifications_enabled: boolean; notify_approvals: boolean;
+  notify_digest: boolean; notify_submitted: boolean; notify_new_roles: boolean;
+  notify_quiet_start: string; notify_quiet_end: string;
 }
 
 /** WhatsApp channel status (channels.whatsapp). The token is never
