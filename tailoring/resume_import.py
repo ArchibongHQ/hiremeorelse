@@ -575,11 +575,13 @@ def master_from_text(text: str) -> MasterResume:
     linkedin_match = _LINKEDIN_RE.search(text)
     sections = _split_sections(content_lines[1:])
     skills: list[str] = []
+    seen_skills: set[str] = set()
     for key in ("skills", "technical skills", "core skills"):
         for line in sections.get(key, []):
             for token in re.split(r"[,•|;/\n]", line):
                 token = token.strip(" \t-–—*")
-                if 1 < len(token) <= 40 and token.lower() not in skills:
+                if 1 < len(token) <= 40 and token.lower() not in seen_skills:
+                    seen_skills.add(token.lower())
                     skills.append(token)
     summary = ""
     for key in ("summary", "profile", "professional summary", "objective"):
