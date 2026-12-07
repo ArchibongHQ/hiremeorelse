@@ -255,6 +255,13 @@ filled, clicked, or submitted; no CAPTCHA solved, retried, or bypassed.
   `type="submit"`, so the engine's hardcoded `button[type=submit]`
   selector matches nothing on Lever. Tier A Lever automation needs a
   per-source submit selector as well as the CAPTCHA decision.
+- **SAFE defaults — DECIDED (7 Dec 2026).** See
+  `docs/submission-safe-defaults.md`: Ashby gate stays CLOSED
+  (dormant invisible reCAPTCHA badge counts as CAPTCHA present;
+  0/20 matrix), Lever hCaptcha gate stays CLOSED with the
+  submit-selector fix landed (`submit_selector_for_source()`), and
+  the Greenhouse embedded-board guard stays, with a per-company
+  exact-host allowlist proposed for a human decision.
 
 ## Still open
 

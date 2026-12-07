@@ -21,6 +21,7 @@ from helpers_p3 import (
 from approval.submission import (
     AlreadySubmittedError,
     CaptchaDetected,
+    DangerousClickError,
     DeadlineExceededError,
     FakeDriver,
     NotAuthorizedError,
@@ -42,6 +43,7 @@ from approval.submission import (
     enable_tier_a_after_proof,
     is_allowed_apply_url,
     open_ashby_gate,
+    submit_selector_for_source,
     tier_for_source,
 )
 
@@ -473,6 +475,69 @@ class TestDangerousClick(unittest.TestCase):
         self.assertEqual(outcome.status, "submitted")
         self.assertIn(("click", "button[type=submit]", "Submit application"),
                       driver.calls)
+
+
+class TestSubmitSelector(unittest.TestCase):
+    """Per-source submit selector (live observation, 7 Dec 2026).
+
+    Lever's real submit button is ``type="button"`` with the text
+    "SUBMIT APPLICATION" — the old hardcoded ``button[type=submit]``
+    matched only Lever's empty hidden submit button, so the engine
+    could never click submit on Lever. Regression tests for the fix.
+    """
+
+    LEVER_SELECTOR = 'button[type=button]:has-text("SUBMIT APPLICATION")'
+
+    def test_selector_for_source(self):
+        self.assertEqual(submit_selector_for_source("lever"),
+                         self.LEVER_SELECTOR)
+        self.assertEqual(submit_selector_for_source("Lever"),
+                         self.LEVER_SELECTOR)
+        self.assertEqual(submit_selector_for_source("greenhouse"),
+                         "button[type=submit]")
+        self.assertEqual(submit_selector_for_source("ashby"),
+                         "button[type=submit]")
+        self.assertEqual(submit_selector_for_source("unknown-source"),
+                         "button[type=submit]")
+
+    def test_lever_submit_clicks_type_button_selector(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(submit_label="SUBMIT APPLICATION")
+        outcome = engine.submit(
+            make_request("lead-1", source="lever",
+                         apply_url="https://jobs.lever.co/acme/123"),
+            make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+        self.assertIn(("element_label", self.LEVER_SELECTOR), driver.calls)
+        self.assertIn(("click", self.LEVER_SELECTOR, "SUBMIT APPLICATION"),
+                      driver.calls)
+        self.assertNotIn(("click", "button[type=submit]",
+                          "SUBMIT APPLICATION"), driver.calls)
+
+    def test_greenhouse_submit_keeps_type_submit_selector(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(submit_label="Submit application")
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+        self.assertIn(("click", "button[type=submit]", "Submit application"),
+                      driver.calls)
+
+    def test_lever_dangerous_label_still_refused(self):
+        # The dangerous-click guard must still work through the new
+        # per-source selector: a pay/purchase label is refused before
+        # any click, on Lever exactly as on Greenhouse.
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(submit_label="Pay & Submit")
+        with self.assertRaises(DangerousClickError):
+            engine.submit(
+                make_request("lead-1", source="lever",
+                             apply_url="https://jobs.lever.co/acme/123"),
+                make_auth(card), driver)
+        kinds = [c[0] for c in driver.calls]
+        self.assertNotIn("click", kinds)
 
 
 class TestDeadline(unittest.TestCase):
