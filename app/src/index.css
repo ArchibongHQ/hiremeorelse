@@ -17,9 +17,28 @@
   --hme-muted: #6b7487;
   --hme-accent: #ffb800;
   --hme-accent-ink: #111827;
+  /* The single accent, declared once: amber #ffb800. The greens, reds
+     and blues in this file are status colours (good / bad / link), not
+     accents — the token system has exactly one accent. */
+  --accent: #ffb800;
   --hme-good: #16a34a;
   --hme-bad: #dc2626;
   --hme-link: #1d4ed8;
+}
+
+/* App shell: side nav + content. The nav stacks above the content at
+   narrow widths so the dashboard never clips horizontally (the 240px
+   nav plus the stat grid's 200px minimum overflows below ~520px). */
+.app-shell { display: flex; min-height: 100vh; }
+.app-nav {
+  width: 240px; flex-shrink: 0; background: #111827; color: #eef0f5;
+  padding: 24px 16px; display: flex; flex-direction: column; gap: 4px;
+}
+.app-main { flex: 1; min-width: 0; padding: 24px 32px; max-width: 1440px; }
+@media (max-width: 640px) {
+  .app-shell { flex-direction: column; }
+  .app-nav { width: auto; padding: 16px; }
+  .app-main { padding: 20px; }
 }
 
 html { box-sizing: border-box; }
@@ -33,9 +52,7 @@ body {
   line-height: 1.45;
 }
 h1, h2, h3 { font-weight: 500; margin: 0; }
-button { font: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible,
-select:focus-visible, textarea:focus-visible {
+:focus-visible {
   outline: 2px solid var(--hme-link);
   outline-offset: 2px;
 }
@@ -51,14 +68,14 @@ th { font-size: 12px; color: var(--hme-secondary); font-weight: 500; }
 td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
 
 .btn-primary {
-  background: var(--hme-accent); color: var(--hme-accent-ink);
+  background: #ffb800; color: #111827;
   border: 1px solid transparent; border-radius: 8px;
-  padding: 10px 16px; font-weight: 500; min-height: 44px;
+  padding: 12px 16px; font-weight: 500; min-height: 44px; cursor: pointer;
 }
 .btn-secondary {
   background: var(--hme-card); color: var(--hme-text);
   border: 1px solid var(--hme-hairline); border-radius: 8px;
-  padding: 10px 16px; font-weight: 500; min-height: 44px;
+  padding: 12px 16px; font-weight: 500; min-height: 44px; cursor: pointer;
 }
 .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
 .card {
@@ -66,7 +83,7 @@ td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
   border-radius: 12px; padding: 20px;
 }
 .pill {
-  display: inline-block; border-radius: 6px; padding: 2px 8px;
+  display: inline-block; border-radius: 6px; padding: 4px 8px;
   font-size: 12px; font-weight: 500;
 }
 .pill-good { background: #dcfce7; color: #14532d; }
@@ -81,5 +98,5 @@ td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
 @keyframes hme-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .fade-in { animation: none; }
-  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  * { transition: none; animation: none; }
 }
