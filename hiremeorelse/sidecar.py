@@ -92,8 +92,14 @@ class SidecarState:
             self.registry.register_tier_a(name)
         self._sockets: set = set()
         # P3 reliability flags: Tier A proof not recorded by default.
-        from approval.submission import ReliabilityFlags
+        from approval.submission import ReliabilityFlags, SubmitOnceLock
         self.flags = ReliabilityFlags()
+        # Submit-once lock (approval wiring, 7 Dec 2026): file-backed
+        # at <data_dir>/submitted.json, so a restart cannot submit the
+        # same lead twice. The approve endpoint still does not submit
+        # (no live browser driver is configured) — this lock is what
+        # the desktop submission step builds its engine with.
+        self.submit_lock = SubmitOnceLock(data_dir=self.data_dir)
 
     # -- DB ---------------------------------------------------------------
     def connect(self) -> sqlite3.Connection:

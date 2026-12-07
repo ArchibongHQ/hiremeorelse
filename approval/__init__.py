@@ -57,6 +57,7 @@ __all__ = [
     "ApprovalCard",
     "ApprovalDecision",
     "ApprovalQueue",
+    "EnqueueRefused",
     "FakeDriver",
     "FitBreakdown",
     "HandoffRecord",

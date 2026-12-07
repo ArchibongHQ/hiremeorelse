@@ -273,6 +273,37 @@ class TestSubmitOnceLock(unittest.TestCase):
             with self.assertRaises(AlreadySubmittedError):
                 engine2.submit(make_request("lead-1"), make_auth(card), FakeDriver())
 
+    def test_data_dir_lock_defaults_into_the_data_dir(self):
+        # Approval wiring (7 Dec 2026): the default lock path is
+        # <data_dir>/submitted.json — file-backed, never RAM-only, so a
+        # restart cannot submit the same lead twice.
+        import tempfile
+
+        from approval.submission import default_lock_path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(
+                default_lock_path(tmp), Path(tmp) / "submitted.json")
+            lock = SubmitOnceLock(data_dir=tmp)
+            self.assertEqual(lock.path, Path(tmp) / "submitted.json")
+            engine1 = _engine(data_dir=tmp)
+            _submit_ok(engine1, "lead-1")
+            self.assertTrue((Path(tmp) / "submitted.json").exists())
+            engine2 = _engine(data_dir=tmp)
+            card = make_approved_card("lead-1")
+            with self.assertRaises(AlreadySubmittedError):
+                engine2.submit(make_request("lead-1"), make_auth(card), FakeDriver())
+
+    def test_bare_lock_stays_ram_only(self):
+        # Deliberate: a bare SubmitOnceLock() with no path and no data
+        # dir stays RAM-only, as before — tests build bare engines and
+        # must not write into the user's real data dir.
+        lock = SubmitOnceLock()
+        self.assertIsNone(lock.path)
+        lock.acquire("lead-9")
+        self.assertTrue(lock.is_submitted("lead-9"))
+        self.assertFalse(SubmitOnceLock().is_submitted("lead-9"))
+
     def test_corrupt_lock_file_fails_closed(self):
         # Review fix (7 Dec 2026): a corrupt lock file used to reset the
         # lock to empty, so a restart could submit the same lead twice.
