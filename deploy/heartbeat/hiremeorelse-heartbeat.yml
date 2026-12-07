@@ -1,0 +1,30 @@
+# HireMeOrElse heartbeat — digest email (PRD §11, D11).
+# Hosted-demo scheduler: GitHub Actions cron. User local times 07:00, 10:00, 13:00, 16:00, 19:00 converted to UTC with offset UTC+1.
+# NOTE: the hosted demo runs on mock data and never sends real email
+# unless HIREMEORELSE_SMTP_* secrets are configured in the repo.
+name: hiremeorelse-heartbeat
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+    - cron: '0 9 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 15 * * *'
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send heartbeat digest
+        env:
+          HIREMEORELSE_SMTP_HOST: ${{ secrets.HIREMEORELSE_SMTP_HOST }}
+          HIREMEORELSE_SMTP_USER: ${{ secrets.HIREMEORELSE_SMTP_USER }}
+          HIREMEORELSE_SMTP_PASSWORD: ${{ secrets.HIREMEORELSE_SMTP_PASSWORD }}
+          HIREMEORELSE_HEARTBEAT_TO: ${{ secrets.HIREMEORELSE_HEARTBEAT_TO }}
+        run: python3 heartbeat/heartbeat_cli.py send

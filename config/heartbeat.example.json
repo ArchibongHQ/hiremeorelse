@@ -1,0 +1,14 @@
+{
+  "from_address": "HireMeOrElse <noreply@localhost>",
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 587,
+  "smtp_user": "",
+  "times_per_day": [
+    "07:00",
+    "10:00",
+    "13:00",
+    "16:00",
+    "19:00"
+  ],
+  "to_address": "you@example.com"
+}

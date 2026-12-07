@@ -17,14 +17,28 @@ follow-up itself.
 
 Sending: SMTP via :mod:`smtplib` in the MVP. Credentials come from
 the environment only (``HIREMEORELSE_SMTP_*``) — never from a file,
-never in chat, never in code. The Gmail API send is a stub:
-``send_via_gmail_api`` raises :class:`GmailApiNotVerified` until the
-send tool is verified live at build time (PRD §11 open item). Gmail
-MCP is NOT implemented — it is still Developer Preview (Plan §9).
+never in chat, never in code. The default SMTP host is Gmail
+(``smtp.gmail.com:587``, STARTTLS) — the same default the email
+submission path uses — so a user only has to set a recipient and
+their own credentials; the host is a default, not a secret, and the
+environment still wins over it.
+
+The Gmail API send path (:func:`send_via_gmail_api`) is implemented
+but test-gated: it builds the exact ``users.messages.send`` ``raw``
+payload and hands it to an injected ``api_sender`` callable. With no
+sender it refuses with :class:`GmailApiNotVerified`, naming the
+missing piece — there is no in-app Gmail OAuth client on this
+machine, so no live Gmail API send has been performed. The
+assistant's Gmail connector scope (``users.messages.send``) was
+verified ``granted`` on 7 Dec 2026, but that is the assistant's
+connector, not the app's credential, and a live test send through it
+needs the user's explicit go-ahead plus a recipient. Gmail MCP is
+NOT implemented — it is still Developer Preview (Plan §9).
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import smtplib
@@ -36,6 +50,13 @@ from pathlib import Path
 from mcp_server.store import Store, days_since, today_iso
 
 # --- config ---------------------------------------------------------------
+
+# SMTP defaults (comms slice, 7 Dec 2026): Gmail is the documented
+# MVP host — the same default the email submission path uses
+# (approval/submission.py). A default is not a secret: the host and
+# port carry no credential, and the environment still wins over them.
+DEFAULT_SMTP_HOST = "smtp.gmail.com"
+DEFAULT_SMTP_PORT = 587
 
 DEFAULT_HEARTBEAT_TIMES = ("07:00", "10:00", "13:00", "16:00", "19:00")
 HEARTBEAT_MIN_PER_DAY = 1
@@ -67,8 +88,8 @@ class HeartbeatConfig:
 
     to_address: str = ""
     from_address: str = "HireMeOrElse <noreply@localhost>"
-    smtp_host: str = ""
-    smtp_port: int = 587
+    smtp_host: str = DEFAULT_SMTP_HOST
+    smtp_port: int = DEFAULT_SMTP_PORT
     smtp_user: str = ""
     times_per_day: list[str] = field(default_factory=lambda: list(DEFAULT_HEARTBEAT_TIMES))
     data_dir: str = "~/.hiremeorelse"
@@ -80,7 +101,10 @@ class HeartbeatConfig:
 
         Precedence: env var wins over the file for every field it
         sets. The SMTP password is read from the env var ONLY — it is
-        never read from the file.
+        never read from the file. The SMTP host/port fall back to the
+        Gmail defaults (``smtp.gmail.com:587``) when neither the env
+        nor the file sets them; an explicitly blank host in the file
+        still counts as "not configured" and send refuses.
         """
         data_dir = Path(data_dir).expanduser() if data_dir else Path("~/.hiremeorelse").expanduser()
         cfg: dict = {}
@@ -95,8 +119,8 @@ class HeartbeatConfig:
         return cls(
             to_address=os.environ.get(ENV_HEARTBEAT_TO, cfg.get("to_address", "")),
             from_address=os.environ.get(ENV_HEARTBEAT_FROM, cfg.get("from_address", cls().from_address)),
-            smtp_host=os.environ.get(ENV_SMTP_HOST, cfg.get("smtp_host", "")),
-            smtp_port=int(os.environ.get(ENV_SMTP_PORT, cfg.get("smtp_port", 587))),
+            smtp_host=os.environ.get(ENV_SMTP_HOST, cfg.get("smtp_host", DEFAULT_SMTP_HOST)),
+            smtp_port=int(os.environ.get(ENV_SMTP_PORT, cfg.get("smtp_port", DEFAULT_SMTP_PORT))),
             smtp_user=os.environ.get(ENV_SMTP_USER, cfg.get("smtp_user", "")),
             times_per_day=list(times),
             data_dir=str(data_dir),
@@ -341,19 +365,65 @@ def send_via_smtp(digest: Digest, config: HeartbeatConfig,
     return {"sent": True, "to": config.to_address, "subject": message["Subject"]}
 
 
-def send_via_gmail_api(digest: Digest, config: HeartbeatConfig) -> dict:
-    """Gmail API send — STUB, not implemented.
+def gmail_api_message(digest: Digest, config: HeartbeatConfig) -> str:
+    """Build the exact Gmail API ``users.messages.send`` payload.
 
-    The PRD (§11) leaves "verify the send tool at build" open: the
-    Gmail API send path is unverified at this build, so this function
-    refuses rather than pretending to send. MVP send is SMTP
-    (:func:`send_via_smtp`). Gmail MCP is not implemented at all —
-    it is still Developer Preview.
+    The Gmail API takes a whole RFC 822 message, base64url-encoded,
+    as the ``raw`` field. This function builds that string from the
+    same :func:`render_email` output SMTP uses — one rendering, two
+    transports. Pure: no I/O, no credentials, safe to call in tests.
+    Raises HeartbeatError when no recipient is configured.
     """
-    raise GmailApiNotVerified(
-        "Gmail API send is not verified at this build: use SMTP "
-        "(send_via_smtp) for the MVP. See README 'Still open'."
-    )
+    if not config.to_address:
+        raise HeartbeatError(
+            "no recipient configured: set HIREMEORELSE_HEARTBEAT_TO "
+            "(or heartbeat.json to_address)"
+        )
+    raw = render_email(digest, config).as_bytes()
+    return base64.urlsafe_b64encode(raw).decode("ascii")
+
+
+def send_via_gmail_api(digest: Digest, config: HeartbeatConfig,
+                       api_sender=None) -> dict:
+    """Gmail API send — implemented, test-gated (PRD §11 open item).
+
+    ``api_sender`` is an injectable transport ``fn(raw) -> dict``,
+    where ``raw`` is the base64url payload from
+    :func:`gmail_api_message` and the return value carries the sent
+    message id under ``"id"`` (the shape
+    ``users.messages.send`` returns). Tests pass a fake; production
+    passes a real sender built on an OAuth access token.
+
+    With no sender this REFUSES with :class:`GmailApiNotVerified`:
+    there is no in-app Gmail OAuth client on this machine, so a live
+    Gmail API send has not been performed and must not be pretended.
+    MVP send is SMTP (:func:`send_via_smtp`). Gmail MCP is not
+    implemented at all — it is still Developer Preview.
+    """
+    if api_sender is None:
+        raise GmailApiNotVerified(
+            "Gmail API send is not wired to a live sender: no in-app "
+            "Gmail OAuth client (client ID/secret + access token for "
+            "users.messages.send) exists on this machine. Pass an "
+            "api_sender, or use SMTP (send_via_smtp) for the MVP. "
+            "The assistant's Gmail connector scope "
+            "users.messages.send was verified granted on 7 Dec 2026, "
+            "but that is the assistant's connector, not the app's "
+            "credential, and a live test send through it needs the "
+            "user's explicit go-ahead plus a recipient."
+        )
+    raw = gmail_api_message(digest, config)
+    try:
+        sent = api_sender(raw)
+    except Exception as exc:  # noqa: BLE001 — surfaced as HeartbeatError
+        raise HeartbeatError(f"Gmail API send failed: {exc}") from exc
+    message_id = sent.get("id") if isinstance(sent, dict) else None
+    return {
+        "sent": True,
+        "to": config.to_address,
+        "subject": f"HireMeOrElse digest — {digest.date}",
+        "gmail_message_id": message_id,
+    }
 
 
 def dispatch_digest(store: Store | None = None,
@@ -361,7 +431,9 @@ def dispatch_digest(store: Store | None = None,
                     *,
                     dry_run: bool = False,
                     smtp_class=None,
-                    today: date | None = None) -> dict:
+                    today: date | None = None,
+                    via: str = "smtp",
+                    gmail_api_sender=None) -> dict:
     """Build the digest from the tracker and send it (or dry-run it).
 
     This is the function behind the ``send_heartbeat`` MCP tool and
@@ -370,6 +442,11 @@ def dispatch_digest(store: Store | None = None,
     Returns the digest dict plus ``{"sent": bool, "dry_run": bool,
     "log_id": int|None}``. Never raises for an empty tracker — an
     empty digest ("nothing needs your attention") is still sent.
+
+    ``via`` is ``"smtp"`` (default, MVP) or ``"gmail_api"``. The
+    Gmail API route needs ``gmail_api_sender`` — without one it
+    refuses (see :func:`send_via_gmail_api`); nothing is ever sent
+    through a sender that was not explicitly supplied.
     """
     store = store or Store()
     config = config or HeartbeatConfig.from_env_and_file()
@@ -382,7 +459,15 @@ def dispatch_digest(store: Store | None = None,
         result["email_text"] = digest.to_text()
         result["log_id"] = None
         return result
-    send_result = send_via_smtp(digest, config, smtp_class=smtp_class)
+    if via == "smtp":
+        send_result = send_via_smtp(digest, config, smtp_class=smtp_class)
+    elif via == "gmail_api":
+        send_result = send_via_gmail_api(
+            digest, config, api_sender=gmail_api_sender)
+    else:
+        raise HeartbeatError(
+            f"unknown send route {via!r}; use 'smtp' or 'gmail_api'"
+        )
     log_id = store.log_heartbeat(
         {
             "new_high_fit_roles": digest.new_high_fit_roles,
@@ -394,4 +479,6 @@ def dispatch_digest(store: Store | None = None,
     result["dry_run"] = False
     result["to"] = send_result.get("to")
     result["log_id"] = log_id
+    if send_result.get("gmail_message_id") is not None:
+        result["gmail_message_id"] = send_result["gmail_message_id"]
     return result
