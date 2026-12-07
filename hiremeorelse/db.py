@@ -113,6 +113,21 @@ CREATE TABLE IF NOT EXISTS approvals (
     decided_at TEXT NOT NULL DEFAULT ''
 );
 
+-- Approval queue cards (Phase 3 approval wiring, 7 Dec 2026): the full
+-- card payload, so the queue survives a sidecar restart. The RAM-only
+-- queue lost every pending card on restart; this table is the queue's
+-- store. ``payload`` is the ApprovalCard storage dict (see
+-- approval.approval.ApprovalCard.to_storage_dict): job fields, fit
+-- breakdown, diff, cover-letter preview, LaTeX sources, verification
+-- badge, cost, status, diff-viewed flag and decision fields.
+CREATE TABLE IF NOT EXISTS approval_cards (
+    card_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'pending',
+    payload TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS heartbeat_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     sent_at TEXT NOT NULL,
@@ -138,6 +153,7 @@ CREATE INDEX IF NOT EXISTS idx_applications_lead ON applications(lead_id);
 CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);
 CREATE INDEX IF NOT EXISTS idx_tracker_status ON tracker(status);
 CREATE INDEX IF NOT EXISTS idx_costs_created ON costs(created_at);
+CREATE INDEX IF NOT EXISTS idx_approval_cards_status ON approval_cards(status);
 """
 
 EXPECTED_TABLES = {
@@ -147,6 +163,7 @@ EXPECTED_TABLES = {
     "applications",
     "tracker",
     "approvals",
+    "approval_cards",
     "heartbeat_log",
     "costs",
 }
@@ -192,3 +209,93 @@ def total_cost_usd(conn: sqlite3.Connection, since: str | None = None) -> float:
             (since,),
         ).fetchone()
     return float(row[0])
+
+
+# ---------------------------------------------------------------------------
+# Approval queue persistence (Phase 3 approval wiring, 7 Dec 2026)
+# ---------------------------------------------------------------------------
+class ApprovalCardStore:
+    """SQLite store behind :class:`approval.approval.ApprovalQueue`.
+
+    The queue takes a duck-typed store (``load_all`` / ``save`` /
+    ``delete``) so the approval package stays self-contained and never
+    imports this module; this class is the production implementation.
+    ``connect_fn`` must return an initialised connection (schema
+    created) — the sidecar passes its quarantine-aware
+    ``SidecarState.connect`` so a corrupt DB is quarantined before
+    the queue loads, instead of failing startup.
+    """
+
+    def __init__(self, connect_fn) -> None:
+        self._connect_fn = connect_fn
+        # Payload rows that could not be parsed as JSON (torn writes).
+        # They are skipped by the queue, never invented or repaired;
+        # see ApprovalQueue.load_errors.
+        self.load_errors: list[str] = []
+
+    def load_all(self) -> list[dict]:
+        """All stored card payloads, oldest first.
+
+        Rows whose payload is not a JSON object are skipped and
+        recorded in :attr:`load_errors` (with their card id) instead
+        of failing the whole queue load.
+        """
+        import json
+
+        self.load_errors = []
+        conn = self._connect_fn()
+        try:
+            rows = conn.execute(
+                "SELECT card_id, payload FROM approval_cards"
+                " ORDER BY created_at, card_id"
+            ).fetchall()
+        finally:
+            conn.close()
+        cards: list[dict] = []
+        for card_id, raw in rows:
+            try:
+                data = json.loads(raw)
+            except (TypeError, ValueError) as exc:
+                self.load_errors.append(
+                    f"stored card {card_id!r} has an unreadable payload: {exc}"
+                )
+                continue
+            if not isinstance(data, dict):
+                self.load_errors.append(
+                    f"stored card {card_id!r} payload is not an object"
+                )
+                continue
+            cards.append(data)
+        return cards
+
+    def save(self, card: dict) -> None:
+        """Upsert one card's storage dict (see ``to_storage_dict``)."""
+        import json
+        from datetime import datetime, timezone
+
+        now = datetime.now(timezone.utc).isoformat()
+        conn = self._connect_fn()
+        try:
+            conn.execute(
+                "INSERT INTO approval_cards"
+                " (card_id, status, payload, created_at, updated_at)"
+                " VALUES (?, ?, ?, ?, ?)"
+                " ON CONFLICT(card_id) DO UPDATE SET"
+                " status=excluded.status, payload=excluded.payload,"
+                " updated_at=excluded.updated_at",
+                (card["card_id"], card.get("status", "pending"),
+                 json.dumps(card), now, now),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+    def delete(self, card_id: str) -> None:
+        conn = self._connect_fn()
+        try:
+            conn.execute(
+                "DELETE FROM approval_cards WHERE card_id = ?", (card_id,)
+            )
+            conn.commit()
+        finally:
+            conn.close()
