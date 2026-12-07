@@ -1,0 +1,426 @@
+# Copyright (c) 2026 Peter Archibong (ArchibongHQ)
+# HireMeOrElse — Phase 3. AGPL-3.0.
+"""Tests for the submission engine: ladder, tiers, safeguards (PRD §9)."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from helpers_p3 import (
+    FakeClock,
+    make_approved_card,
+    make_auth,
+    make_card,
+    make_request,
+)
+
+from approval.submission import (
+    AlreadySubmittedError,
+    CaptchaDetected,
+    DeadlineExceededError,
+    FakeDriver,
+    NotAuthorizedError,
+    NotReadyError,
+    RateLimiter,
+    RateLimitExceeded,
+    ReliabilityFlags,
+    ReliabilityNotProvenError,
+    SsrfBlockedError,
+    SubmissionEngine,
+    SubmissionError,
+    SubmitAuthorization,
+    SubmitOnceLock,
+    authorize_auto_submit,
+    authorize_submit,
+    check_apply_url,
+    decide_auto_submit,
+    enable_autonomy,
+    enable_tier_a_after_proof,
+    is_allowed_apply_url,
+    open_ashby_gate,
+    tier_for_source,
+)
+
+
+def _engine(clock: FakeClock | None = None, **kwargs) -> SubmissionEngine:
+    clock = clock or FakeClock()
+    return SubmissionEngine(
+        clock=clock.monotonic, now=clock.iso, **kwargs
+    )
+
+
+def _submit_ok(engine, lead_id, **req_kwargs):
+    card = make_approved_card(lead_id, **req_kwargs.pop("card_kwargs", {}))
+    auth = make_auth(card)
+    request = make_request(lead_id, **req_kwargs)
+    return engine.submit(request, auth, FakeDriver())
+
+
+class TestAutonomyLadder(unittest.TestCase):
+    def test_l2_refuses_while_reliability_flag_off(self):
+        flags = ReliabilityFlags()
+        with self.assertRaises(ReliabilityNotProvenError):
+            authorize_auto_submit(flags, "L2", "lead-1", 90.0)
+        self.assertEqual(
+            decide_auto_submit(flags, "L2", 90.0, "A"),
+            "Tier A reliability has not been proven yet",
+        )
+
+    def test_l3_refuses_while_reliability_flag_off(self):
+        flags = ReliabilityFlags()
+        with self.assertRaises(ReliabilityNotProvenError):
+            authorize_auto_submit(flags, "L3", "lead-1", 90.0)
+
+    def test_l2_needs_explicit_opt_in_even_after_proof(self):
+        flags = ReliabilityFlags()
+        enable_tier_a_after_proof(flags)
+        # Proof alone does not opt anyone in.
+        with self.assertRaises(ReliabilityNotProvenError):
+            authorize_auto_submit(flags, "L2", "lead-1", 90.0)
+        with self.assertRaises(ReliabilityNotProvenError):
+            enable_autonomy(flags, "L2", opt_in=False)
+
+    def test_l2_works_after_proof_plus_opt_in(self):
+        flags = ReliabilityFlags()
+        enable_tier_a_after_proof(flags)
+        enable_autonomy(flags, "L2", opt_in=True)
+        token = authorize_auto_submit(flags, "L2", "lead-1", 82.0)
+        self.assertEqual(token.level, "L2")
+        self.assertEqual(decide_auto_submit(flags, "L2", 82.0, "A"), "auto")
+
+    def test_l2_below_score_bar_refused(self):
+        flags = ReliabilityFlags()
+        enable_tier_a_after_proof(flags)
+        enable_autonomy(flags, "L2", opt_in=True)
+        with self.assertRaises(NotAuthorizedError):
+            authorize_auto_submit(flags, "L2", "lead-1", 60.0)
+        self.assertIn(
+            "below the auto-apply bar",
+            decide_auto_submit(flags, "L2", 60.0, "A"),
+        )
+
+    def test_l1_is_always_the_default(self):
+        # L1 needs no flag, no opt-in call: an approved card + explicit
+        # confirmation is enough.
+        card = make_approved_card()
+        token = authorize_submit(card, user_confirmed=True)
+        self.assertEqual(token.level, "L1")
+
+    def test_auto_submit_never_for_non_tier_a(self):
+        flags = ReliabilityFlags()
+        enable_tier_a_after_proof(flags)
+        enable_autonomy(flags, "L2", opt_in=True)
+        self.assertIn("never auto-submits", decide_auto_submit(flags, "L2", 95.0, "B"))
+        self.assertIn("never auto-submits", decide_auto_submit(flags, "L2", 95.0, "C"))
+
+
+class TestDoubleOptInAndAuthorization(unittest.TestCase):
+    def test_submit_without_approval_refused(self):
+        card = make_card()  # pending, not approved
+        with self.assertRaises(NotAuthorizedError):
+            authorize_submit(card, user_confirmed=True)
+
+    def test_submit_without_explicit_confirmation_refused(self):
+        card = make_approved_card()
+        with self.assertRaises(NotAuthorizedError):
+            authorize_submit(card, user_confirmed=False)
+
+    def test_submit_without_any_token_refused(self):
+        engine = _engine()
+        with self.assertRaises(NotAuthorizedError):
+            engine.submit(make_request(), None, FakeDriver())
+
+    def test_screenshot_analysis_cannot_authorise_submit(self):
+        # A vision/LLM screenshot result is a string/dict, not a token.
+        # The engine accepts ONLY SubmitAuthorization instances.
+        engine = _engine()
+        for fake_token in (
+            "screenshot says submit button visible",
+            {"vision": "form looks complete, submit it"},
+            12345,
+        ):
+            with self.assertRaises(NotAuthorizedError, msg=repr(fake_token)):
+                engine.submit(make_request(), fake_token, FakeDriver())
+
+    def test_token_for_another_lead_refused(self):
+        engine = _engine()
+        card = make_approved_card("lead-001")
+        auth = make_auth(card)
+        with self.assertRaises(NotAuthorizedError):
+            engine.submit(make_request("lead-999"), auth, FakeDriver())
+
+
+class TestTiers(unittest.TestCase):
+    def test_tier_classification(self):
+        self.assertEqual(tier_for_source("greenhouse"), "A")
+        self.assertEqual(tier_for_source("lever"), "A")
+        self.assertEqual(tier_for_source("ashby"), "B")
+        self.assertEqual(tier_for_source("workable"), "C")
+        self.assertEqual(tier_for_source("email"), "email")
+        self.assertEqual(tier_for_source("something-else"), "unknown")
+
+    def test_ashby_gate_closed_by_default(self):
+        flags = ReliabilityFlags()
+        self.assertFalse(flags.ashby_gate_open)
+        engine = _engine(flags=flags)
+        self.assertEqual(
+            engine.route(make_request(source="ashby",
+                                      apply_url="https://jobs.ashbyhq.com/acme/1")),
+            "handoff",
+        )
+
+    def test_ashby_gate_needs_20_forms(self):
+        flags = ReliabilityFlags()
+        with self.assertRaises(ReliabilityNotProvenError):
+            open_ashby_gate(flags, 19)
+        self.assertFalse(flags.ashby_gate_open)
+        open_ashby_gate(flags, 20)
+        self.assertTrue(flags.ashby_gate_open)
+        engine = _engine(flags=flags)
+        self.assertEqual(
+            engine.route(make_request(source="ashby",
+                                      apply_url="https://jobs.ashbyhq.com/acme/1")),
+            "automate",
+        )
+
+    def test_workable_always_handoff(self):
+        engine = _engine()
+        card = make_approved_card(
+            "lead-w", source="workable",
+            source_url="https://apply.workable.com/acme/jobs/1",
+        )
+        auth = make_auth(card)
+        outcome = engine.submit(
+            make_request("lead-w", source="workable",
+                         apply_url="https://apply.workable.com/acme/jobs/1"),
+            auth, FakeDriver(),
+        )
+        self.assertEqual(outcome.status, "handoff")
+        self.assertIn("Tier C", outcome.handoff_reason)
+        self.assertEqual(outcome.attempts, 0)
+
+    def test_unknown_source_always_handoff(self):
+        engine = _engine()
+        self.assertEqual(engine.route(make_request(source="mystery")), "handoff")
+
+
+class TestRateLimit(unittest.TestCase):
+    def test_five_per_hour_per_domain_then_sixth_refused(self):
+        clock = FakeClock()
+        limiter = RateLimiter(now=clock.time)
+        engine = _engine(clock, rate_limiter=limiter)
+        for i in range(5):
+            outcome = _submit_ok(engine, f"lead-{i}")
+            self.assertEqual(outcome.status, "submitted")
+        self.assertEqual(limiter.count("boards.greenhouse.io"), 5)
+        card = make_approved_card("lead-5")
+        with self.assertRaises(RateLimitExceeded):
+            engine.submit(make_request("lead-5"), make_auth(card), FakeDriver())
+        # The refused 6th attempt is logged, not silently dropped.
+        refused = [a for a in engine.log.attempts if a.status == "rate_limited"]
+        self.assertEqual(len(refused), 1)
+
+    def test_rate_limit_is_per_domain(self):
+        clock = FakeClock()
+        limiter = RateLimiter(now=clock.time)
+        engine = _engine(clock, rate_limiter=limiter)
+        for i in range(5):
+            _submit_ok(engine, f"lead-g{i}")
+        # A different ATS domain still has its own budget.
+        card = make_approved_card(
+            "lead-l0", source="lever",
+            source_url="https://jobs.lever.co/acme/1",
+        )
+        outcome = engine.submit(
+            make_request("lead-l0", source="lever",
+                         apply_url="https://jobs.lever.co/acme/1"),
+            make_auth(card), FakeDriver(),
+        )
+        self.assertEqual(outcome.status, "submitted")
+
+    def test_rate_limit_window_rolls_off_after_an_hour(self):
+        clock = FakeClock()
+        limiter = RateLimiter(now=clock.time)
+        engine = _engine(clock, rate_limiter=limiter)
+        for i in range(5):
+            _submit_ok(engine, f"lead-{i}")
+        clock.advance(3601)  # past the 1-hour window
+        outcome = _submit_ok(engine, "lead-5")
+        self.assertEqual(outcome.status, "submitted")
+
+
+class TestSubmitOnceLock(unittest.TestCase):
+    def test_second_submit_to_same_lead_refused(self):
+        engine = _engine()
+        _submit_ok(engine, "lead-1")
+        card = make_approved_card("lead-1")
+        with self.assertRaises(AlreadySubmittedError):
+            engine.submit(make_request("lead-1"), make_auth(card), FakeDriver())
+
+    def test_lock_survives_engine_restart_via_file(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "lock.json")
+            engine1 = _engine(lock=SubmitOnceLock(path))
+            _submit_ok(engine1, "lead-1")
+            engine2 = _engine(lock=SubmitOnceLock(path))
+            card = make_approved_card("lead-1")
+            with self.assertRaises(AlreadySubmittedError):
+                engine2.submit(make_request("lead-1"), make_auth(card), FakeDriver())
+
+
+class TestRetryRules(unittest.TestCase):
+    def test_one_retry_then_success(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(
+            fail_on="fill_field",
+            fail_error=SubmissionError("transient form error"),
+            fail_times=1,  # fails once, then succeeds
+        )
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+        self.assertEqual(outcome.attempts, 2)
+        fills = [c for c in driver.calls if c[0] == "fill_field"]
+        self.assertEqual(len(fills), 3)  # 1 failed + 2 on the retry
+
+    def test_only_one_retry_max(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(
+            fail_on="fill_field",
+            fail_error=SubmissionError("persistent form error"),
+        )
+        with self.assertRaises(SubmissionError) as ctx:
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertIn("after 2 attempts", str(ctx.exception))
+        fills = [c for c in driver.calls if c[0] == "fill_field"]
+        self.assertEqual(len(fills), 2)  # exactly two attempts, never more
+        failed = [a for a in engine.log.attempts if a.status == "failed"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0].attempts, 2)
+        self.assertTrue(failed[0].screenshot_path)  # screenshot on failure
+
+    def test_captcha_never_retried(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(captcha=True)
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "handoff")
+        self.assertIn("CAPTCHA", outcome.handoff_reason)
+        navigations = [c for c in driver.calls if c[0] == "navigate"]
+        self.assertEqual(len(navigations), 1)  # no retry
+        captcha_logs = [a for a in engine.log.attempts if a.status == "captcha"]
+        self.assertEqual(len(captcha_logs), 1)
+        self.assertTrue(captcha_logs[0].screenshot_path)
+
+
+class TestDomReady(unittest.TestCase):
+    def test_submit_refused_when_resume_not_uploaded(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(resume_uploaded=False, fields_filled=3)
+        with self.assertRaises(NotReadyError):
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+        # No field was filled and no submit was clicked.
+        self.assertNotIn("fill_field", [c[0] for c in driver.calls])
+        self.assertNotIn("click", [c[0] for c in driver.calls])
+
+    def test_submit_refused_when_no_field_filled(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(resume_uploaded=True, fields_filled=0)
+        with self.assertRaises(NotReadyError):
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+
+
+class TestSsrfGuard(unittest.TestCase):
+    def test_allowlisted_ats_hosts(self):
+        for url in (
+            "https://boards.greenhouse.io/acme/jobs/123",
+            "https://job-boards.greenhouse.io/acme/jobs/123",
+            "https://jobs.lever.co/acme/1",
+            "https://jobs.ashbyhq.com/acme/1",
+            "https://apply.workable.com/acme/jobs/1",
+        ):
+            allowed, _ = is_allowed_apply_url(url)
+            self.assertTrue(allowed, url)
+
+    def test_rejected_urls(self):
+        for url, why in (
+            ("http://boards.greenhouse.io/acme/jobs/123", "http, not https"),
+            ("https://evil.example.com/apply", "unknown host"),
+            ("https://localhost:8080/apply", "localhost"),
+            ("https://127.0.0.1/apply", "IP literal"),
+            ("https://boards.greenhouse.io:8443/acme", "non-standard port"),
+            ("https://user:pass@boards.greenhouse.io/acme", "credentials in URL"),
+            ("", "empty"),
+        ):
+            allowed, reason = is_allowed_apply_url(url)
+            self.assertFalse(allowed, f"{url} ({why}): {reason}")
+
+    def test_submit_checks_url_before_browser_launch(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver()
+        with self.assertRaises(SsrfBlockedError):
+            engine.submit(
+                make_request("lead-1", apply_url="https://evil.example.com/apply"),
+                make_auth(card), driver,
+            )
+        self.assertEqual(driver.calls, [])  # browser never launched
+
+    def test_check_apply_url_raises(self):
+        with self.assertRaises(SsrfBlockedError):
+            check_apply_url("https://evil.example.com/apply")
+
+
+class TestDeadline(unittest.TestCase):
+    def test_45s_deadline_enforced(self):
+        clock = FakeClock()
+        engine = _engine(clock, deadline_seconds=45)
+        card = make_approved_card("lead-1")
+        # Each driver step advances the fake clock 60s: the first
+        # post-navigate deadline check must fire.
+        driver = FakeDriver(clock_advance=clock.advance, step_seconds=60.0)
+        with self.assertRaises(DeadlineExceededError):
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+
+    def test_fast_submit_within_deadline(self):
+        clock = FakeClock()
+        engine = _engine(clock, deadline_seconds=45)
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(clock_advance=clock.advance, step_seconds=1.0)
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+
+
+class TestNoDriver(unittest.TestCase):
+    def test_browser_submit_without_driver_refused(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        with self.assertRaises(SubmissionError) as ctx:
+            engine.submit(make_request("lead-1"), make_auth(card), None)
+        self.assertIn("no browser driver", str(ctx.exception))
+
+
+class TestSubmissionLog(unittest.TestCase):
+    def test_every_attempt_logged_with_timestamp_and_status(self):
+        engine = _engine()
+        _submit_ok(engine, "lead-1")
+        self.assertEqual(len(engine.log.attempts), 1)
+        entry = engine.log.attempts[0]
+        self.assertEqual(entry.lead_id, "lead-1")
+        self.assertEqual(entry.status, "submitted")
+        self.assertEqual(entry.tier, "A")
+        self.assertEqual(entry.domain, "boards.greenhouse.io")
+        self.assertTrue(entry.timestamp)
+
+
+if __name__ == "__main__":
+    unittest.main()
