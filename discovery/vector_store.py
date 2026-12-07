@@ -44,6 +44,17 @@ def vector_store_available() -> tuple[bool, str]:
     return True, ""
 
 
+def _sql_literal(value: str) -> str:
+    """One SQL string literal for a LanceDB ``where`` filter.
+
+    Doubles embedded single quotes (standard SQL escaping): without
+    it a quote in ``lead_id`` breaks or alters the predicate. Lead
+    IDs are app-generated, not user input, so this is defence in
+    depth — but an unescaped interpolation is still a bug.
+    """
+    return "'" + str(value).replace("'", "''") + "'"
+
+
 class VectorStore:
     """Thin wrapper over a LanceDB table of lead embeddings.
 
@@ -121,5 +132,6 @@ class VectorStore:
 
     def get(self, lead_id: str) -> dict | None:
         """The stored row for one lead, or None when it is not stored."""
-        rows = self._table.search().where(f"lead_id = '{lead_id}'").limit(1).to_list()
+        rows = self._table.search().where(
+            f"lead_id = {_sql_literal(lead_id)}").limit(1).to_list()
         return rows[0] if rows else None
