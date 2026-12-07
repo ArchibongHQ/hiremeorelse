@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { ApiClient } from "../lib/api";
-import type { Settings, WhatsAppStatus } from "../lib/types";
+import type { Settings, TelegramSettings, WhatsAppStatus } from "../lib/types";
+
+const TELEGRAM_GUIDE_STEPS = [
+  "Open Telegram on your phone or computer.",
+  "Search for @BotFather (Telegram's own bot-maker — the one with the blue checkmark) and open the chat.",
+  "Send /newbot. BotFather will ask you two things: first a display name for your bot (for example “My Job Alerts”), then a username that ends in “bot” (for example my_job_alerts_bot).",
+  "BotFather replies with a token — a long code with a colon in it. Copy it. Treat it like a password: never share it with anyone, and never paste it anywhere except here.",
+  "Open a chat with your new bot (tap its username) and send any message, for example “hello”. This is how the bot learns your chat exists.",
+  "Find your chat ID: either open a chat with @userinfobot and send any message — it replies with your ID (a number) — or link the bot below first, then tap “Find my chat” and pick your chat from the list.",
+  "Paste the token and the chat ID into the fields below and tap Link. HireMeOrElse checks the token and sends you a test message. If it arrives, you are linked.",
+  "If you ever want to stop, tap Unlink. The token is deleted from this computer and the bot stops messaging you. You can also block the bot in Telegram.",
+];
 
 const CLI_TOS_WARNING =
   "This backend routes your consumer CLI subscription through its command-line tool. " +
@@ -21,10 +32,16 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
   const [waToken, setWaToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [telegram, setTelegram] = useState<TelegramSettings | null>(null);
+  const [showTelegramGuide, setShowTelegramGuide] = useState(false);
+  const [botToken, setBotToken] = useState("");
+  const [chatId, setChatId] = useState("");
+  const [telegramChats, setTelegramChats] = useState<{ chat_id: string; title: string }[]>([]);
 
   useEffect(() => {
     api.getSettings().then(setSettings).catch((e: Error) => setError(e.message));
     api.getWhatsApp().then(setWhatsapp).catch((e: Error) => setError(e.message));
+    api.getTelegramSettings().then((t) => { setTelegram(t); setChatId(t.chat_id); }).catch(() => undefined);
   }, [api]);
 
   async function save(patch: Partial<Settings>) {
@@ -47,6 +64,16 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
     }
   }
 
+  async function saveTelegram(patch: Partial<TelegramSettings>) {
+    try {
+      const updated = await api.updateTelegramSettings(patch);
+      setTelegram(updated);
+      setNotice("Telegram settings saved.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   /** Store the WhatsApp token in the OS keychain (Rust backend,
       provider "whatsapp") — the frontend never sees it again, and
       the sidecar receives it from the keychain at startup. In the
@@ -64,11 +91,55 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
     }
   }
 
+  async function linkTelegram() {
+    try {
+      const result = await api.linkTelegram(botToken.trim(), chatId.trim());
+      setBotToken("");
+      const updated = await api.getTelegramSettings();
+      setTelegram(updated);
+      setNotice(result.bot_username
+        ? `Telegram linked — @${result.bot_username} sent you a test message.`
+        : "Telegram linked — a test message was sent.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   async function linkWhatsApp() {
     try {
       const result = await api.testWhatsApp();
       setNotice(`WhatsApp linked — test message sent (message ${result.message_id ?? "unknown"}). Now create your hiremeorelse_digest template for digests.`);
       setWhatsapp(await api.getWhatsApp());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function unlinkTelegram() {
+    try {
+      await api.unlinkTelegram();
+      const updated = await api.getTelegramSettings();
+      setTelegram(updated);
+      setNotice("Telegram unlinked — the bot token was deleted from this computer.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function testTelegram() {
+    try {
+      await api.sendTelegramTest();
+      setNotice("Test message sent — check Telegram.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function findTelegramChats() {
+    try {
+      const chats = await api.getTelegramChats();
+      setTelegramChats(chats);
+      if (chats.length === 0) setNotice("No chats found yet — message your bot first, then try again.");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -211,6 +282,77 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
               <summary style={{ cursor: "pointer" }}>How do I set up WhatsApp? (?)</summary>
               <pre style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{whatsapp.setup_guide}</pre>
             </details>
+          </>
+        )}
+      </section>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>
+          Telegram{" "}
+          <button type="button" aria-label="How to set up a Telegram bot"
+            onClick={() => setShowTelegramGuide((v) => !v)}
+            style={{ border: "1px solid #9ca3af", borderRadius: "50%", width: 22, height: 22, cursor: "pointer", background: "#fff" }}>
+            ?
+          </button>
+        </h2>
+        {showTelegramGuide && (
+          <div role="note" style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 8, padding: 12, marginBottom: 12 }}>
+            <p style={{ marginTop: 0 }}><strong>Set up your own Telegram bot — step by step.</strong> You create the bot; HireMeOrElse only talks to it. It takes about two minutes and costs nothing.</p>
+            <ol style={{ paddingLeft: 20, marginBottom: 0 }}>
+              {TELEGRAM_GUIDE_STEPS.map((step, i) => <li key={i} style={{ marginBottom: 6 }}>{step}</li>)}
+            </ol>
+          </div>
+        )}
+        <p style={{ color: "#4b5565" }}>
+          Status: {telegram ? (telegram.linked ? "linked." : telegram.token_present ? "bot token saved, chat not linked yet." : "not linked.") : "loading…"}
+          {" "}Your bot token is stored in the OS keychain on this computer only — it is never shown here, never saved in a file, and never sent anywhere except to Telegram when you link.
+          Telegram is its own opt-in: turning it on never turns on email or desktop notifications.
+        </p>
+        <label style={{ display: "block", marginBottom: 12 }}>Bot token (from @BotFather){" "}
+          <input type="password" value={botToken} placeholder="123456789:AAE…" autoComplete="off"
+            onChange={(e) => setBotToken(e.target.value)} />
+        </label>
+        <label style={{ display: "block", marginBottom: 12 }}>Chat ID{" "}
+          <input value={chatId} placeholder="e.g. 123456789" onChange={(e) => setChatId(e.target.value)} />
+        </label>
+        {telegramChats.length > 0 && (
+          <p style={{ marginBottom: 12 }}>Found chats:{" "}
+            {telegramChats.map((c) => (
+              <button key={c.chat_id} type="button" onClick={() => setChatId(c.chat_id)}
+                style={{ marginRight: 8, cursor: "pointer" }}>
+                {c.title || c.chat_id} ({c.chat_id})
+              </button>
+            ))}
+          </p>
+        )}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+          <button type="button" onClick={linkTelegram} disabled={!botToken.trim() || !chatId.trim()}>Link</button>
+          <button type="button" onClick={findTelegramChats} disabled={!telegram?.linked && !telegram?.token_present}>Find my chat</button>
+          <button type="button" onClick={testTelegram} disabled={!telegram?.linked}>Send test message</button>
+          <button type="button" onClick={unlinkTelegram} disabled={!telegram?.linked && !telegram?.token_present}>Unlink</button>
+        </div>
+        {telegram && (
+          <>
+            <label style={{ display: "block", marginBottom: 8 }}>
+              <input type="checkbox" checked={telegram.enabled} onChange={(e) => saveTelegram({ enabled: e.target.checked })} />{" "}
+              Telegram messages on
+            </label>
+            <label style={{ display: "block", marginBottom: 8 }}>
+              <input type="checkbox" checked={telegram.send_digest} onChange={(e) => saveTelegram({ send_digest: e.target.checked })} />{" "}
+              Digests
+            </label>
+            <label style={{ display: "block", marginBottom: 8 }}>
+              <input type="checkbox" checked={telegram.send_approvals} onChange={(e) => saveTelegram({ send_approvals: e.target.checked })} />{" "}
+              Approvals waiting
+            </label>
+            <label style={{ display: "block", marginBottom: 8 }}>
+              <input type="checkbox" checked={telegram.send_submissions} onChange={(e) => saveTelegram({ send_submissions: e.target.checked })} />{" "}
+              Application submitted
+            </label>
+            <label style={{ display: "block" }}>
+              <input type="checkbox" checked={telegram.send_new_roles} onChange={(e) => saveTelegram({ send_new_roles: e.target.checked })} />{" "}
+              New high-fit roles
+            </label>
           </>
         )}
       </section>

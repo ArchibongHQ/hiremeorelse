@@ -51,6 +51,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::sidecar_health,
             commands::open_apply_url,
+            commands::telegram_handshake,
             keychain::keychain_set,
             keychain::keychain_get_present,
             keychain::keychain_delete,

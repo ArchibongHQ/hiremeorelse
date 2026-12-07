@@ -469,7 +469,9 @@ def dispatch_digest(store: Store | None = None,
                     smtp_class=None,
                     today: date | None = None,
                     via: str = "smtp",
-                    gmail_api_sender=None) -> dict:
+                    gmail_api_sender=None,
+                    telegram_token: str | None = None,
+                    telegram_config=None) -> dict:
     """Build the digest from the tracker and send it (or dry-run it).
 
     This is the function behind the ``send_heartbeat`` MCP tool and
@@ -479,10 +481,16 @@ def dispatch_digest(store: Store | None = None,
     "log_id": int|None}``. Never raises for an empty tracker — an
     empty digest ("nothing needs your attention") is still sent.
 
-    ``via`` is ``"smtp"`` (default, MVP) or ``"gmail_api"``. The
-    Gmail API route needs ``gmail_api_sender`` — without one it
-    refuses (see :func:`send_via_gmail_api`); nothing is ever sent
-    through a sender that was not explicitly supplied.
+    ``via`` is ``"smtp"`` (default, MVP), ``"gmail_api"``, or
+    ``"telegram"``. The Gmail API route needs ``gmail_api_sender`` —
+    without one it refuses (see :func:`send_via_gmail_api`); nothing
+    is ever sent through a sender that was not explicitly supplied.
+    The Telegram route needs ``telegram_token`` (from the OS keychain
+    via the Rust backend, or ``HIREMEORELSE_TELEGRAM_BOT_TOKEN``)
+    and ``telegram_config`` (a :class:`hiremeorelse.telegram.
+    TelegramConfig`); without a token it refuses — the digest is
+    never sent to a chat nobody linked. Each channel is independent:
+    sending via Telegram never sends the email too.
     """
     store = store or Store()
     config = config or HeartbeatConfig.from_env_and_file()
@@ -500,9 +508,33 @@ def dispatch_digest(store: Store | None = None,
     elif via == "gmail_api":
         send_result = send_via_gmail_api(
             digest, config, api_sender=gmail_api_sender)
+    elif via == "telegram":
+        from hiremeorelse.telegram import (
+            TelegramConfig, TelegramError, send_digest_via_telegram)
+
+        tg_config = telegram_config or TelegramConfig.from_file(
+            config.data_dir)
+        token = telegram_token or os.environ.get(
+            "HIREMEORELSE_TELEGRAM_BOT_TOKEN")
+        try:
+            send_result = send_digest_via_telegram(
+                digest, tg_config, token)
+        except TelegramError as exc:
+            raise HeartbeatError(str(exc)) from exc
+        result["sent"] = bool(send_result.get("sent"))
+        result["dry_run"] = False
+        result["to"] = f"telegram:{send_result.get('chat_id')}"
+        result["log_id"] = store.log_heartbeat(
+            {
+                "new_high_fit_roles": digest.new_high_fit_roles,
+                "pending_approvals": digest.pending_approvals,
+                "quiet_follow_ups": digest.quiet_follow_ups,
+            }
+        )
+        return result
     else:
         raise HeartbeatError(
-            f"unknown send route {via!r}; use 'smtp' or 'gmail_api'"
+            f"unknown send route {via!r}; use 'smtp', 'gmail_api' or 'telegram'"
         )
     log_id = store.log_heartbeat(
         {

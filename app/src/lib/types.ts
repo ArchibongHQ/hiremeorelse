@@ -110,6 +110,15 @@ export interface WhatsAppStatus {
 
 export type WhatsAppPatch = Partial<Omit<WhatsAppStatus, "token_present" | "ready" | "missing" | "setup_guide">>;
 
+/** Telegram channel settings (opt-in, independent of email + notifications).
+    The bot token is NEVER in this shape — it lives in the OS keychain only. */
+export interface TelegramSettings {
+  chat_id: string; enabled: boolean;
+  send_digest: boolean; send_approvals: boolean;
+  send_submissions: boolean; send_new_roles: boolean;
+  linked: boolean; token_present: boolean;
+}
+
 export function fitBand(score: number | null): string {
   if (score === null) return "unscored";
   if (score >= 90) return "excellent";
