@@ -267,7 +267,7 @@ def new_tracker_row(
     salary_normalised: str = "",
     today: str | None = None,
 ) -> dict:
-    """A fresh 19-column tracker row in Discovered state."""
+    """A fresh 20-column tracker row in Discovered state."""
     found = date_found or _today_iso(today)
     return {
         "job_id": job_id,
@@ -288,5 +288,6 @@ def new_tracker_row(
         "materials_json": "{}",
         "contacts_json": "{}",
         "status": "Discovered",
+        "resume_via_form": False,
         "notes": "",
     }

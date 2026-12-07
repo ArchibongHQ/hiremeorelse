@@ -179,7 +179,7 @@ class Store:
 
     # -- tracker ----------------------------------------------------------
     def tracker_rows(self) -> list[dict]:
-        """All tracker rows (19 columns), [] when the DB is absent."""
+        """All tracker rows (20 columns), [] when the DB is absent."""
         conn = _connect(self.db_path)
         if conn is None:
             return []

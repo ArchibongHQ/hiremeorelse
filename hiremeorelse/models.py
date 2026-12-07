@@ -125,13 +125,17 @@ class CostRecord:
 
 @dataclass
 class TrackerRow:
-    """One row of the 19-column tracker (Plan §8).
+    """One row of the 20-column tracker (Plan §8).
 
-    The 19 columns (see db.TRACKER_COLUMNS) cover every §8 item: the
+    The 20 columns (see db.TRACKER_COLUMNS) cover every §8 item: the
     fit breakdown, gate/rejection reason, ghost-job risk and priority/flag
     share the ``assessment_json`` column; the tailored resume (PDF +
     LaTeX links) and cover-letter link share ``materials_json``; the
     connections / contact / referral items share ``contacts_json``.
+    ``resume_via_form`` records whether the application went in through
+    an online form rather than a résumé upload (the Notion template's
+    "Résumé Form?" column) — distinct from ``materials_json``, which says
+    what was attached, not how it was submitted.
     ``next_action`` is auto-suggested, not stored — see tracker.py.
     """
 
@@ -153,6 +157,7 @@ class TrackerRow:
     materials_json: str = "{}"
     contacts_json: str = "{}"
     status: str = "Discovered"
+    resume_via_form: bool = False
     notes: str = ""
 
     def __post_init__(self) -> None:
