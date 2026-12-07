@@ -1,0 +1,210 @@
+# Copyright (c) 2026 Peter Archibong (ArchibongHQ)
+# HireMeOrElse — Phase 2 Tailoring Pipeline. AGPL-3.0.
+"""Compile and ATS text-layer verification (PRD §4; Plan §4).
+
+- Compile with pdflatex (Jake's) or Tectonic when available; Typst is
+  a fast preview path but needs a Typst source, so it is not a LaTeX
+  fallback here — that is recorded honestly, not faked.
+- After every compile, run ``pdftotext`` and assert the text layer:
+  first substantial line is the candidate's name; email / phone /
+  LinkedIn URL extract as literal text in order; section headers are
+  present; no ``(cid:`` artifacts; no soft hyphens (U+00AD).
+- A draft that fails verification never reaches the approval queue.
+- If no LaTeX tool is present on the host, the compile step reports
+  that honestly (``tool_available=False``) and the text-layer
+  assertions still run against fixture/simulated extraction — the
+  assertions are implemented and unit-tested, and a missing tool is
+  never reported as a successful compile.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class TextAssertion:
+    name: str
+    passed: bool
+    detail: str = ""
+
+
+@dataclass
+class CompileResult:
+    tool: str  # "pdflatex" | "tectonic" | "none"
+    tool_available: bool
+    success: bool
+    pdf_path: str | None = None
+    log: str = ""
+    reason: str = ""
+
+
+def available_tools() -> dict[str, bool]:
+    """Checked, not assumed: which external tools exist on this host."""
+    return {
+        "pdflatex": shutil.which("pdflatex") is not None,
+        "tectonic": shutil.which("tectonic") is not None,
+        "typst": shutil.which("typst") is not None,
+        "pdftotext": shutil.which("pdftotext") is not None,
+    }
+
+
+def compile_latex(latex_source: str, basename: str = "resume") -> CompileResult:
+    """Compile a LaTeX source string to PDF.
+
+    Tries pdflatex, then Tectonic. Runs in a temp dir; the PDF is
+    copied out only on success. If neither tool exists, returns
+    success=False with tool="none" — never a faked success.
+    """
+    tools = available_tools()
+    tool = "pdflatex" if tools["pdflatex"] else ("tectonic" if tools["tectonic"] else "none")
+    if tool == "none":
+        return CompileResult(
+            tool="none",
+            tool_available=False,
+            success=False,
+            reason="no LaTeX tool available on this host "
+            "(checked for pdflatex and tectonic; neither found)",
+        )
+    with tempfile.TemporaryDirectory(prefix="hiremeorelse-") as tmp:
+        tex_path = Path(tmp) / f"{basename}.tex"
+        tex_path.write_text(latex_source, encoding="utf-8")
+        if tool == "pdflatex":
+            cmd = [
+                "pdflatex", "-interaction=nonstopmode", "-halt-on-error",
+                "-output-directory", tmp, str(tex_path),
+            ]
+        else:
+            cmd = ["tectonic", "-o", tmp, str(tex_path)]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return CompileResult(
+                tool=tool, tool_available=True, success=False,
+                reason=f"{tool} failed to run: {exc}",
+            )
+        pdf_path = Path(tmp) / f"{basename}.pdf"
+        if proc.returncode != 0 or not pdf_path.exists():
+            tail = (proc.stdout + proc.stderr)[-2000:]
+            return CompileResult(
+                tool=tool, tool_available=True, success=False,
+                log=tail, reason=f"{tool} exited {proc.returncode}",
+            )
+        out = Path(tempfile.gettempdir()) / f"hiremeorelse-{basename}.pdf"
+        out.write_bytes(pdf_path.read_bytes())
+        return CompileResult(
+            tool=tool, tool_available=True, success=True,
+            pdf_path=str(out), log=(proc.stdout + proc.stderr)[-500:],
+        )
+
+
+def extract_text_from_pdf(pdf_path: str) -> str:
+    """Extract text with pdftotext. Raises RuntimeError if unavailable."""
+    if shutil.which("pdftotext") is None:
+        raise RuntimeError("pdftotext is not available on this host")
+    proc = subprocess.run(
+        ["pdftotext", pdf_path, "-"], capture_output=True, text=True, timeout=60
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"pdftotext exited {proc.returncode}: {proc.stderr[:500]}")
+    return proc.stdout
+
+
+def _substantial_lines(text: str) -> list[str]:
+    lines = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        # A line of only punctuation / a page number is not substantial.
+        if stripped and re.search(r"[A-Za-z0-9]", stripped):
+            lines.append(stripped)
+    return lines
+
+
+def assert_text_layer(
+    text: str,
+    *,
+    name: str,
+    email: str = "",
+    phone: str = "",
+    linkedin_url: str = "",
+    sections: list[str] | None = None,
+) -> list[TextAssertion]:
+    """The PRD §4 text-layer assertions, over extracted (or fixture) text.
+
+    Works on real ``pdftotext`` output and on simulated extraction
+    (fixture text) alike — the assertions are the same either way.
+    """
+    assertions: list[TextAssertion] = []
+    lines = _substantial_lines(text)
+    first = lines[0] if lines else ""
+    name_ok = bool(name) and first.lower() == name.strip().lower()
+    assertions.append(
+        TextAssertion(
+            "first_line_is_name", name_ok,
+            f"first substantial line is {first!r}, expected {name!r}",
+        )
+    )
+    lowered = text.lower()
+    for label, value in (("email", email), ("phone", phone), ("linkedin", linkedin_url)):
+        if not value:
+            continue
+        present = value.lower() in lowered
+        assertions.append(
+            TextAssertion(f"contact_{label}_present", present,
+                          f"{label} {value!r} {'found' if present else 'MISSING'} in text layer")
+        )
+    # Contact fields must appear in order: name, then email, then phone,
+    # then LinkedIn (the order they appear in the header).
+    order_values = [v.lower() for v in (name, email, phone, linkedin_url) if v]
+    positions = [lowered.find(v) for v in order_values]
+    in_order = all(p >= 0 for p in positions) and positions == sorted(positions)
+    assertions.append(
+        TextAssertion("contact_fields_in_order", in_order,
+                      f"contact field positions: {positions}")
+    )
+    for section in sections or []:
+        present = section.lower() in lowered
+        assertions.append(
+            TextAssertion(f"section_{section.lower()}", present,
+                          f"section header {section!r} {'found' if present else 'MISSING'}")
+        )
+    assertions.append(
+        TextAssertion("no_cid_artifacts", "(cid:" not in text,
+                      "(cid: artifacts present" if "(cid:" in text else "no (cid: artifacts")
+    )
+    assertions.append(
+        TextAssertion("no_soft_hyphens", "\u00ad" not in text,
+                      "soft hyphen U+00AD present" if "\u00ad" in text else "no soft hyphens")
+    )
+    return assertions
+
+
+def verify_pdf(
+    pdf_path: str,
+    *,
+    name: str,
+    email: str = "",
+    phone: str = "",
+    linkedin_url: str = "",
+    sections: list[str] | None = None,
+) -> tuple[list[TextAssertion], str]:
+    """Run pdftotext on a PDF and assert its text layer.
+
+    Returns (assertions, extracted_text). Raises RuntimeError when
+    pdftotext is unavailable — callers must surface that, not pass it.
+    """
+    text = extract_text_from_pdf(pdf_path)
+    assertions = assert_text_layer(
+        text, name=name, email=email, phone=phone,
+        linkedin_url=linkedin_url, sections=sections,
+    )
+    return assertions, text
+
+
+def assertions_pass(assertions: list[TextAssertion]) -> bool:
+    return all(a.passed for a in assertions)
