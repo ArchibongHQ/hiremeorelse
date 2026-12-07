@@ -209,6 +209,53 @@ column names (SQLite rows, CSV rows, or a P0 `TrackerRow` via
   `verification_badge_from_p2`) accept the real objects or plain dicts
   in the same shape.
 
+## Live proof (7 Dec 2026) — what the live checks showed
+
+The real Playwright driver now exists (`approval/live_driver.py`, tested
+in `tests/test_live_driver.py`) and was verified live against real forms.
+Full evidence: `live_proof/` (fixtures, scripts, dated JSON + Markdown
+results). Read-only throughout: pages loaded and inspected, nothing
+filled, clicked, or submitted; no CAPTCHA solved, retried, or bypassed.
+
+- **Live driver — PROVEN.** Playwright 1.65.3 + headless Chromium loads
+  real ATS pages via the VM egress relay. The driver implements the
+  `BrowserDriver` protocol, raises `CaptchaDetected` the moment a
+  challenge widget is in the DOM, and reports DOM-verified readiness.
+  Fixture tests 15/15 + live smoke tests 2/2.
+- **Apply URLs — CHECKED (52 URLs).** Ashby 20/20 and Lever 4/4 resolve
+  HTTP 200 and pass the SSRF guard before AND after redirects. All 8
+  negative controls (LinkedIn, Indeed, http, localhost, IP literal,
+  non-standard port, userinfo, unknown host) are refused. Greenhouse is
+  split: hosted-board companies (Figma, Airtable, GitLab, Twilio,
+  Reddit) redirect `boards.` → `job-boards.greenhouse.io` (allowlisted,
+  guard passes); embedded-board companies (Stripe, Datadog, Airbnb,
+  Lyft, Okta, Asana) redirect to their own career site (NOT allowlisted
+  — the post-navigation guard refuses, so the engine will not submit
+  there). The discovery adapter must hand the engine a URL that stays
+  on an allowlisted host; `absolute_url` never qualifies.
+- **Ashby matrix — RUN, 0/20 automatable, gate STAYS CLOSED.** All 20
+  forms have the automatable shape otherwise (resume file input,
+  12–61 fillable controls, `type="submit"` "Submit Application"
+  button; no literal `<form>` element — React inputs in divs). But a
+  reCAPTCHA Enterprise anchor iframe is in the DOM on 20/20 forms after
+  mount. Visibility probe: the iframe is 256×60, `visibility:hidden`,
+  inside `div.grecaptcha-logo` — the dormant invisible badge, no
+  visible challenge on load. Its presence is timing-dependent (form #2
+  showed it in the matrix run, not in a repeat load). Under the current
+  driver rule (any CAPTCHA selector ⇒ handoff) Ashby automation hands
+  off 20/20, so the gate cannot open without a design decision
+  distinguishing dormant invisible reCAPTCHA from an active visible
+  challenge. That decision is Peter's; the detector was NOT weakened.
+- **Lever hCaptcha — OBSERVED, 4/4 forms.** An hCaptcha container with
+  a rendered widget iframe is in the DOM on load (Spotify, Palantir).
+  No challenge text in the page body; the checkbox lives inside the
+  cross-origin iframe. The PRD's trigger (checkbox/radio clicks) was
+  NOT exercised — no control was clicked, by design. Separately, a
+  Tier A blocker: Lever's submit button is `type="button"`, not
+  `type="submit"`, so the engine's hardcoded `button[type=submit]`
+  selector matches nothing on Lever. Tier A Lever automation needs a
+  per-source submit selector as well as the CAPTCHA decision.
+
 ## Still open
 
 1. **Live Playwright/Patchright driver** — the `BrowserDriver`
