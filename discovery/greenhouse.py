@@ -46,7 +46,14 @@ def parse(payload: dict, board: dict) -> list[JobPosting]:
     slug = board.get("slug", "")
     company = board.get("company", slug)
     jobs = []
-    for item in payload.get("jobs", []):
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Greenhouse payload: not an object")
+    items = payload.get("jobs", [])
+    if not isinstance(items, list):
+        raise FetchError("unexpected Greenhouse payload: 'jobs' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         location = item.get("location") or {}
         jobs.append(JobPosting(
             id=f"greenhouse:{item.get('id')}",

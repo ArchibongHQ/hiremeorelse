@@ -34,10 +34,16 @@ def _parse_date(raw: str | None) -> datetime | None:
 def parse(payload: dict, board: dict) -> list[JobPosting]:
     """Pure parser: Workable account/jobs payload -> JobPostings."""
     slug = board.get("slug", "")
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Workable payload: not an object")
     company = board.get("company", payload.get("name", slug))
     items = payload.get("jobs", []) or []
+    if not isinstance(items, list):
+        raise FetchError("unexpected Workable payload: 'jobs' is not a list")
     jobs = []
     for item in items:
+        if not isinstance(item, dict):
+            continue
         loc = item.get("location") or {}
         location = loc.get("city", "") if isinstance(loc, dict) else str(loc)
         if isinstance(loc, dict) and loc.get("country"):

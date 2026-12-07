@@ -29,6 +29,9 @@ DEFAULT_USER_AGENT = (
 DEFAULT_TIMEOUT = 30
 MAX_RETRIES = 3
 RETRY_BACKOFF_SECONDS = (1.0, 2.0, 4.0)
+# Largest response body accepted (review fix, 7 Dec 2026): without a cap
+# a hostile feed can OOM the scheduler with one huge body.
+MAX_RESPONSE_BYTES = 10_485_760
 
 
 class FetchError(Exception):
@@ -127,7 +130,12 @@ def _request(url: str, headers: dict | None = None,
     for attempt in range(MAX_RETRIES):
         try:
             with build_opener().open(req, timeout=DEFAULT_TIMEOUT) as resp:
-                return resp.read()
+                body = resp.read(MAX_RESPONSE_BYTES + 1)
+                if len(body) > MAX_RESPONSE_BYTES:
+                    raise FetchError(
+                        f"response from {url} over "
+                        f"{MAX_RESPONSE_BYTES} bytes")
+                return body
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
                 raise NotFound(f"404 fetching {url}") from exc

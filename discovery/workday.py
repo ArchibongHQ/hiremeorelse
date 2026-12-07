@@ -86,7 +86,14 @@ def parse(payload: dict, board: dict, now: datetime | None = None) -> list[JobPo
     company = board.get("company", tenant)
     base = f"https://{tenant}.{shard}.myworkdayjobs.com"
     jobs = []
-    for item in payload.get("jobPostings", []):
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Workday payload: not an object")
+    items = payload.get("jobPostings", [])
+    if not isinstance(items, list):
+        raise FetchError("unexpected Workday payload: 'jobPostings' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         posted_at = parse_fuzzy_posted_on(item.get("postedOn"), now=now)
         external_path = item.get("externalPath", "")
         req_id = external_path.rstrip("/").split("/")[-1] if external_path else item.get("title", "")
@@ -108,6 +115,8 @@ def parse(payload: dict, board: dict, now: datetime | None = None) -> list[JobPo
 
 def parse_detail(payload: dict, board: dict, url: str = "") -> JobPosting | None:
     """Pure parser: one Workday detail payload -> JobPosting (exact date)."""
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Workday detail payload: not an object")
     info = payload.get("jobPostingInfo") or {}
     if not info:
         return None

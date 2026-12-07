@@ -30,7 +30,7 @@ Remote binding requires explicit configuration AND an auth token:
   (Localhost binding never requires a token.)
 
 Run:
-    python3 -m mcp_server.http_server [--host 127.0.0.1] [--port 8765]
+    python3 -m mcp_server.http_server [--host 127.0.0.1] [--port 8766]
 """
 
 from __future__ import annotations
@@ -53,7 +53,9 @@ from mcp_server.mcp_server import handle_request  # noqa: E402
 from mcp_server.tools import ToolContext  # noqa: E402
 
 DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 8765
+DEFAULT_PORT = 8766
+# NOTE: the Python sidecar already listens on 8765 — the MCP server
+# defaults to 8766 so the two never collide (review fix, 7 Dec 2026).
 
 ENV_HOST = "HIREMEORELSE_MCP_HOST"
 ENV_PORT = "HIREMEORELSE_MCP_PORT"

@@ -33,7 +33,14 @@ def parse(payload: dict, board: dict) -> list[JobPosting]:
     """Pure parser: SmartRecruiters list payload -> JobPostings."""
     company = board.get("company", board.get("slug", ""))
     jobs = []
-    for item in payload.get("content", []):
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected SmartRecruiters payload: not an object")
+    items = payload.get("content", [])
+    if not isinstance(items, list):
+        raise FetchError("unexpected SmartRecruiters payload: 'content' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         jobs.append(JobPosting(
             id=f"smartrecruiters:{item.get('id')}",
             title=item.get("name", ""),

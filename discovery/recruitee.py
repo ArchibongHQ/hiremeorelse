@@ -41,7 +41,14 @@ def parse(payload: dict, board: dict) -> list[JobPosting]:
     slug = board.get("slug", "")
     company = board.get("company", slug)
     jobs = []
-    for item in payload.get("offers", []):
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Recruitee payload: not an object")
+    items = payload.get("offers", [])
+    if not isinstance(items, list):
+        raise FetchError("unexpected Recruitee payload: 'offers' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         jobs.append(JobPosting(
             id=f"recruitee:{item.get('id')}",
             title=item.get("title", ""),

@@ -190,5 +190,47 @@ class TestBreezy(unittest.TestCase):
         self.assertEqual(jobs[0].posted_at.day, 5)
 
 
+class TestWrongShapePayloads(unittest.TestCase):
+    """Review fix (7 Dec 2026): a wrong-shape payload (list, string,
+    None, or a jobs key that is not a list) used to leak a raw
+    AttributeError from several parsers. Every parser must raise
+    FetchError — the type the registry and scheduler expect."""
+
+    def test_all_dict_parsers_reject_wrong_shapes(self):
+        from discovery import jsearch
+        from discovery.http_client import FetchError
+
+        # (parse, board, key) — each adapter's list lives under its own key.
+        parsers = [
+            (greenhouse.parse, {"slug": "acme"}, "jobs"),
+            (ashby.parse, {"slug": "acme"}, "jobs"),
+            (workable.parse, {"slug": "acme"}, "jobs"),
+            (smartrecruiters.parse, {"slug": "acme"}, "content"),
+            (recruitee.parse, {"slug": "acme"}, "offers"),
+            (workday.parse, {"tenant": "acme", "shard": "wd5", "site": "x"},
+             "jobPostings"),
+        ]
+        for parse, board, key in parsers:
+            for bad in (["not", "a", "dict"], "string", None,
+                        {key: "notalist"}):
+                with self.assertRaises(FetchError, msg=f"{parse.__module__} {bad!r}"):
+                    parse(bad, board)
+        for bad in (["not", "a", "dict"], "string", None, {"data": "notalist"}):
+            with self.assertRaises(FetchError, msg=f"jsearch {bad!r}"):
+                jsearch.parse(bad)
+
+    def test_non_dict_items_are_skipped_not_fatal(self):
+        jobs = greenhouse.parse(
+            {"jobs": ["junk", {"id": "1", "title": "Engineer",
+                               "absolute_url": "https://x/j/1",
+                               "first_published": "2026-12-01T00:00:00Z",
+                               "content": "Build things.",
+                               "location": {"name": "Remote"}}]},
+            {"slug": "acme"},
+        )
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].title, "Engineer")
+
+
 if __name__ == "__main__":
     unittest.main()
