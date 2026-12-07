@@ -1,0 +1,42 @@
+# HireMeOrElse desktop shell — Tauri v2 (NOT v3 alpha; PRD §14 R1).
+#
+# Build status on this VM: cargo 1.100.1 / rustc 1.100.1 ARE installed
+# (~/.cargo/bin, not on PATH by default) and `cargo check` resolves the
+# crate graph, but the native build was NOT completed: the system GTK/WebKit
+# dev libraries (gdk-3.0, webkit2gtk-4.1, gtk+-3.0) are not installed, so
+# the build fails in pkg-config before any Rust code is compiled. Installing
+# them needs OS packages (libgtk-3-dev, libwebkit2gtk-4.1-dev, ...) on the
+# build machine. Do not claim a native build passed until
+# `cargo tauri build` has run on a machine with those libraries.
+
+[package]
+name = "hiremeorelse"
+version = "0.1.0"
+description = "Local-first job application workbench — Tauri v2 shell, Python sidecar"
+authors = ["Peter Archibong (ArchibongHQ)"]
+license = "AGPL-3.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2" }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
+open = "5"
+url = "2"
+# OS keychain, backend only (PRD §12 R13). The frontend never sees raw keys:
+# every key read/write goes through the Rust commands in src/keychain.rs,
+# and the sidecar receives keys only over the localhost HTTP channel.
+keyring = "3"
+thiserror = "2"
+log = "0.4"
+env_logger = "0.11"
+
+[profile.release]
+lto = true
+codegen-units = 1

@@ -260,3 +260,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# TypeScript incremental build info
+app/tsconfig.tsbuildinfo
