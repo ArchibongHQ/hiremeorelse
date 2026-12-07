@@ -156,8 +156,12 @@ def render_resume_latex(
     for role in ordered_experience:
         company = escape_latex(role.get("company", ""))
         title = escape_latex(role.get("role", ""))
+        # Dates render as a range ("2021 -- 2026" -> en-dash in the
+        # PDF), never as two detached tokens: the pdftotext parse gate
+        # (compile_verify.assert_text_layer, date_ranges=...) checks
+        # the range survives extraction.
         dates = escape_latex(
-            " ".join(
+            " -- ".join(
                 str(role.get(k, "") or "") for k in ("start", "end") if role.get(k)
             )
         )
@@ -249,3 +253,91 @@ def latex_to_text(latex: str) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)
     return text.strip()
+
+
+# ---------------------------------------------------------------------------
+# Typst fast preview (NOT the canonical resume — Jake's LaTeX is)
+# ---------------------------------------------------------------------------
+
+_TYPST_ESCAPES = {
+    "\\": r"\\",
+    "*": r"\*",
+    "_": r"\_",
+    "`": r"\`",
+    "#": r"\#",
+    "[": r"\[",
+    "]": r"\]",
+    "<": r"\<",
+    ">": r"\>",
+    "@": r"\@",
+    "$": r"\$",
+}
+
+
+def escape_typst(text: str) -> str:
+    """Escape a plain-text string for Typst markup."""
+    return "".join(_TYPST_ESCAPES.get(ch, ch) for ch in str(text or ""))
+
+
+def render_resume_typst(
+    master: MasterResume,
+    summary: str,
+    ordered_experience: list[dict],
+) -> str:
+    """Render a Typst preview of the resume (fast preview path).
+
+    Same content guarantees as the Jake's render — name first, plain
+    contact line, dates as ranges — but in Typst markup, compiled with
+    ``typst compile`` (see :func:`tailoring.compile_verify.compile_typst`).
+    This is a preview for the approval UI, not the canonical PDF: the
+    PDF that goes to an employer is always the compiled Jake's LaTeX.
+    """
+    lines = [
+        "#set page(paper: \"us-letter\", margin: (x: 0.6in, y: 0.5in))",
+        "#set text(font: \"New Computer Modern\", size: 11pt)",
+        f"= {escape_typst(master.full_name)}",
+        "",
+    ]
+    contact = " | ".join(
+        p for p in (master.email, master.phone, master.linkedin_url) if p
+    )
+    if contact:
+        lines.append(escape_typst(contact))
+        lines.append("")
+    if summary and summary.strip():
+        lines.append("== Summary")
+        lines.append(escape_typst(summary.strip()))
+        lines.append("")
+    if master.skills:
+        lines.append("== Skills")
+        lines.append(escape_typst(", ".join(master.skills)))
+        lines.append("")
+    lines.append("== Experience")
+    for role in ordered_experience:
+        title = escape_typst(role.get("role", ""))
+        company = escape_typst(role.get("company", ""))
+        dates = " – ".join(
+            str(role.get(k, "") or "") for k in ("start", "end") if role.get(k)
+        )
+        header = " — ".join(p for p in (title, company) if p)
+        if dates:
+            header = f"{header} ({escape_typst(dates)})" if header else escape_typst(dates)
+        if header:
+            lines.append(f"=== {header}")
+        for bullet in (role.get("bullets") or []):
+            lines.append(f"- {escape_typst(str(bullet))}")
+        lines.append("")
+    education = master.data.get("education") or []
+    if education:
+        lines.append("== Education")
+        for edu in education:
+            school = escape_typst(edu.get("school", edu.get("institution", "")))
+            degree = escape_typst(edu.get("degree", edu.get("qualification", "")))
+            year = escape_typst(str(edu.get("end", edu.get("year", "")) or ""))
+            line = " — ".join(p for p in (school, degree) if p)
+            if year:
+                line = f"{line} ({year})" if line else year
+            if line:
+                lines.append(f"- {line}")
+        lines.append("")
+    return "\n".join(lines) + "\n"

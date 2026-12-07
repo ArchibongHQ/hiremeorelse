@@ -127,21 +127,23 @@ rather than converging on one model's house style.
 | Tool | Status |
 |---|---|
 | `pdftotext` 24.02.0 | present (`/usr/bin/pdftotext`) |
-| `pdflatex` | ABSENT |
-| `tectonic` | ABSENT |
-| `typst` | ABSENT |
+| `pdflatex` (TeX Live 2023/Debian) | present (`/usr/bin/pdflatex`) — installed 7 Dec 2026 (vector-latex slice: `texlive-latex-base`, `texlive-latex-recommended`, `texlive-fonts-recommended`, `texlive-latex-extra` for `enumitem`/`titlesec`/`fullpage`) |
+| `tectonic` 0.15.0 | present (`/usr/local/bin/tectonic`) — release binary, installed 7 Dec 2026 |
+| `typst` 0.13.1 | present (`/usr/local/bin/typst`) — release binary, installed 7 Dec 2026 |
 
-Consequence: `compile_latex()` honestly reports `tool="none"`,
-`tool_available=False`, `success=False` — never a faked compile
-success. The text-layer assertions are implemented and unit-tested
-against fixture text (simulated extraction), and the pipeline runs
-the same assertions on simulated extraction when no compiler exists,
-flagging that plainly in the package reasons. Typst is a fast preview
-path in the PRD, but it needs a Typst source — it cannot compile
-LaTeX, so it is not wired as a LaTeX fallback here. Real PDF
-verification requires installing a LaTeX distribution (or Tectonic)
-on the deployment host; that is an environment step, not a code
-change.
+Consequence: `compile_latex()` really compiles the Jake's resume
+(`test_jakes_resume_compiles_and_gate_passes` proves it end to end
+against `pdftotext` output), and `compile_typst()` compiles the Typst
+preview from `templates.render_resume_typst`. The text-layer gate now
+also asserts dates extract as ranges and contact fields extract
+cleanly. The missing-tool path is unchanged and still tested (mocked):
+`compile_latex()` reports `tool="none"` and the pipeline runs the same
+assertions on simulated extraction, flagged plainly in the package
+reasons. Typst is a fast preview path, not a LaTeX fallback, and a
+Typst preview is never reported as the canonical Jake's PDF. Note the
+tools are installed on this VM only — a fresh host needs the same
+install step (see `README.md` / deployment notes); that is an
+environment step, not a code change.
 
 ## Tests
 
@@ -164,14 +166,15 @@ dispatches on task markers and never touches a network.
   LaTeX source string (`master_from_latex_source` is a shallow parse
   only — name/email from the header). A full import path (PDF/DOCX
   parsing, import report) is open work for a later phase.
-- **Live LaTeX on this VM.** See the tool table above — no compiler
-  is installed here, and this phase does not install one. Real
-  end-to-end compile verification needs a host with pdflatex or
-  Tectonic.
+- **Live LaTeX on this VM.** DONE (vector-latex slice, 7 Dec 2026):
+  pdflatex, tectonic and typst are installed — see the tool table
+  above — and the Jake's resume compiles end to end with the
+  `pdftotext` gate passing.
 - **Full LaTeX parser** for `master_from_latex_source` (currently
   shallow; structured dicts are the supported input).
-- **Typst preview rendering** (needs a Typst source template; not
-  built in this phase).
+- **Typst preview rendering** — DONE (vector-latex slice, 7 Dec 2026):
+  `templates.render_resume_typst` + `compile_verify.compile_typst`,
+  proven by `test_typst_preview_compiles_and_name_is_first`.
 - **Cost accounting wiring**: the pipeline uses the injected client's
   own ledger; per-application cost display in the approval UI belongs
   to Phase 3.

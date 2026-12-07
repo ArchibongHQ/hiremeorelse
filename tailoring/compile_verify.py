@@ -3,8 +3,10 @@
 """Compile and ATS text-layer verification (PRD §4; Plan §4).
 
 - Compile with pdflatex (Jake's) or Tectonic when available; Typst is
-  a fast preview path but needs a Typst source, so it is not a LaTeX
-  fallback here — that is recorded honestly, not faked.
+  a fast preview path (``compile_typst`` compiles a Typst source, e.g.
+  the preview from ``templates.render_resume_typst``) — it is not a
+  LaTeX fallback, and a Typst preview is never reported as the
+  canonical Jake's PDF.
 - After every compile, run ``pdftotext`` and assert the text layer:
   first substantial line is the candidate's name; email / phone /
   LinkedIn URL extract as literal text in order; section headers are
@@ -36,7 +38,7 @@ class TextAssertion:
 
 @dataclass
 class CompileResult:
-    tool: str  # "pdflatex" | "tectonic" | "none"
+    tool: str  # "pdflatex" | "tectonic" | "typst" | "none"
     tool_available: bool
     success: bool
     pdf_path: str | None = None
@@ -151,6 +153,57 @@ def compile_latex(latex_source: str, basename: str = "resume") -> CompileResult:
         )
 
 
+def compile_typst(typst_source: str, basename: str = "resume-preview") -> CompileResult:
+    """Compile a Typst source string to PDF (fast preview path).
+
+    Same temp-dir + random-output-name discipline as
+    :func:`compile_latex`. Returns ``tool="none"`` when Typst is not
+    installed — never a faked success. The preview PDF is labelled a
+    preview by its caller; it is not the canonical Jake's PDF.
+    """
+    if not _BASENAME_RE.fullmatch(basename):
+        return CompileResult(
+            tool="none", tool_available=False, success=False,
+            reason=f"invalid basename {basename!r}",
+        )
+    if shutil.which("typst") is None:
+        return CompileResult(
+            tool="none", tool_available=False, success=False,
+            reason="typst is not available on this host",
+        )
+    with tempfile.TemporaryDirectory(prefix="hiremeorelse-typst-") as tmp:
+        src_path = Path(tmp) / f"{basename}.typ"
+        src_path.write_text(typst_source, encoding="utf-8")
+        pdf_path = Path(tmp) / f"{basename}.pdf"
+        try:
+            proc = subprocess.run(
+                ["typst", "compile", str(src_path), str(pdf_path)],
+                capture_output=True, text=True, timeout=120,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return CompileResult(
+                tool="typst", tool_available=True, success=False,
+                reason=f"typst failed to run: {exc}",
+            )
+        if proc.returncode != 0 or not pdf_path.exists():
+            tail = (proc.stdout + proc.stderr)[-2000:]
+            return CompileResult(
+                tool="typst", tool_available=True, success=False,
+                log=tail, reason=f"typst exited {proc.returncode}",
+            )
+        import os
+
+        fd, out_name = tempfile.mkstemp(
+            prefix=f"hiremeorelse-{basename}-", suffix=".pdf")
+        os.close(fd)
+        out = Path(out_name)
+        out.write_bytes(pdf_path.read_bytes())
+        return CompileResult(
+            tool="typst", tool_available=True, success=True,
+            pdf_path=str(out), log=(proc.stdout + proc.stderr)[-500:],
+        )
+
+
 def extract_text_from_pdf(pdf_path: str) -> str:
     """Extract text with pdftotext. Raises RuntimeError if unavailable."""
     if shutil.which("pdftotext") is None:
@@ -181,11 +234,18 @@ def assert_text_layer(
     phone: str = "",
     linkedin_url: str = "",
     sections: list[str] | None = None,
+    date_ranges: list[tuple[str, str]] | None = None,
 ) -> list[TextAssertion]:
     """The PRD §4 text-layer assertions, over extracted (or fixture) text.
 
     Works on real ``pdftotext`` output and on simulated extraction
     (fixture text) alike — the assertions are the same either way.
+
+    ``date_ranges`` is a list of ``(start, end)`` pairs (e.g. the
+    master resume's experience dates). Each must extract as a range
+    (``2021 – 2026``, ``2021--2026`` or ``2021-2026``) — dates that
+    detach from each other in the PDF fail the gate, because an ATS
+    parser then cannot tell when a role ran.
     """
     assertions: list[TextAssertion] = []
     lines = _substantial_lines(text)
@@ -206,6 +266,16 @@ def assert_text_layer(
             TextAssertion(f"contact_{label}_present", present,
                           f"{label} {value!r} {'found' if present else 'MISSING'} in text layer")
         )
+        # Clean: the value must extract as its own token, not glued to
+        # stray glyphs (e.g. an icon font leaking letters into it).
+        clean = re.search(
+            r"(?<![A-Za-z0-9])" + re.escape(value.lower()) + r"(?![A-Za-z0-9])",
+            lowered,
+        ) is not None
+        assertions.append(
+            TextAssertion(f"contact_{label}_clean", clean,
+                          f"{label} {value!r} {'extracts cleanly' if clean else 'has stray characters attached'}")
+        )
     # Contact fields must appear in order: name, then email, then phone,
     # then LinkedIn (the order they appear in the header).
     order_values = [v.lower() for v in (name, email, phone, linkedin_url) if v]
@@ -220,6 +290,25 @@ def assert_text_layer(
         assertions.append(
             TextAssertion(f"section_{section.lower()}", present,
                           f"section header {section!r} {'found' if present else 'MISSING'}")
+        )
+    # Dates must extract as ranges, not detached tokens.
+    ranges = [(str(s), str(e)) for s, e in (date_ranges or []) if s and e]
+    if ranges:
+        missing = []
+        for start, end in ranges:
+            pattern = (
+                re.escape(start.lower())
+                + r"\s*(?:--|–|—|-)\s*"
+                + re.escape(end.lower())
+            )
+            if not re.search(pattern, lowered):
+                missing.append(f"{start}–{end}")
+        assertions.append(
+            TextAssertion(
+                "dates_as_ranges", not missing,
+                "all dates extract as ranges"
+                if not missing else f"dates not as ranges: {', '.join(missing)}",
+            )
         )
     assertions.append(
         TextAssertion("no_cid_artifacts", "(cid:" not in text,
@@ -240,6 +329,7 @@ def verify_pdf(
     phone: str = "",
     linkedin_url: str = "",
     sections: list[str] | None = None,
+    date_ranges: list[tuple[str, str]] | None = None,
 ) -> tuple[list[TextAssertion], str]:
     """Run pdftotext on a PDF and assert its text layer.
 
@@ -250,6 +340,7 @@ def verify_pdf(
     assertions = assert_text_layer(
         text, name=name, email=email, phone=phone,
         linkedin_url=linkedin_url, sections=sections,
+        date_ranges=date_ranges,
     )
     return assertions, text
 
