@@ -10,6 +10,8 @@ one code path, not two.
 Usage:
     python3 heartbeat_cli.py send [--dry-run] [--signal-file PATH]
         [--via smtp|gmail-api]
+    python3 heartbeat_cli.py whatsapp send [--dry-run]
+    python3 heartbeat_cli.py whatsapp status
     python3 heartbeat_cli.py list-times
     python3 heartbeat_cli.py show-schedule [--format crontab|launchd|actions|space]
 
@@ -21,6 +23,15 @@ also writes the digest summary as JSON for the Space watch-hook.
 refuses unless a live Gmail API sender is wired in (none is on this
 machine — see heartbeat.send_via_gmail_api), so the flag is a
 test-gated route, not a live send.
+
+``whatsapp send`` sends the same digest through the WhatsApp Business
+Cloud API as the configured utility template (see
+channels.whatsapp). It refuses unless the channel is linked —
+Meta Business setup, permanent token, Phone Number ID, recipient —
+and it never sends free-form messages: without an inbound webhook
+the sidecar can never know whether Meta's 24-hour window is open,
+so templates are the only route. ``whatsapp status`` reports what
+is still missing, with the setup guide.
 """
 
 from __future__ import annotations
@@ -82,6 +93,51 @@ def _cmd_send(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_whatsapp_send(args: argparse.Namespace) -> int:
+    from channels.whatsapp import (
+        WhatsAppConfig,
+        WhatsAppError,
+        send_digest_via_whatsapp,
+    )
+    from heartbeat.heartbeat import build_digest
+
+    try:
+        config = WhatsAppConfig.from_env_and_file()
+        digest = build_digest(Store().tracker_rows())
+        if args.dry_run:
+            print(digest.to_text())
+            print(f"(dry run — nothing sent; template: {config.template_name})")
+            return 0
+        result = send_digest_via_whatsapp(digest, config)
+    except WhatsAppError as exc:
+        print(f"whatsapp send failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"WhatsApp digest sent as template {result['template']!r} "
+          f"(message {result.get('message_id')})")
+    return 0
+
+
+def _cmd_whatsapp_status(args: argparse.Namespace) -> int:
+    from channels.whatsapp import WhatsAppConfig, setup_state
+
+    config = WhatsAppConfig.from_env_and_file()
+    state = setup_state(config)
+    print("WhatsApp channel:", "ready" if state["ready"] else "not ready")
+    print("Enabled:", config.enabled)
+    print("Token present:", config.token_present())
+    print("Phone Number ID:", config.phone_number_id or "(not set)")
+    print("Recipient:", config.recipient or "(not set)")
+    print("Template:", config.template_name)
+    if state["missing"]:
+        print("Still missing:")
+        for item in state["missing"]:
+            print(f"  - {item}")
+    if args.guide:
+        print()
+        print(state["setup_guide"])
+    return 0
+
+
 def _cmd_list_times(args: argparse.Namespace) -> int:
     config = HeartbeatConfig.from_env_and_file()
     try:
@@ -135,6 +191,17 @@ def main(argv: list[str] | None = None) -> int:
                       help="send route: smtp (default, MVP) or gmail-api "
                            "(refuses unless a live Gmail API sender is wired in)")
     send.set_defaults(func=_cmd_send)
+
+    whatsapp = sub.add_parser("whatsapp", help="WhatsApp digest channel")
+    whatsapp_sub = whatsapp.add_subparsers(dest="whatsapp_command", required=True)
+    wa_send = whatsapp_sub.add_parser("send", help="send one digest via WhatsApp")
+    wa_send.add_argument("--dry-run", action="store_true",
+                         help="print the digest instead of sending it")
+    wa_send.set_defaults(func=_cmd_whatsapp_send)
+    wa_status = whatsapp_sub.add_parser("status", help="show WhatsApp setup state")
+    wa_status.add_argument("--guide", action="store_true",
+                           help="also print the setup guide")
+    wa_status.set_defaults(func=_cmd_whatsapp_status)
 
     list_times = sub.add_parser("list-times", help="list configured digest times")
     list_times.set_defaults(func=_cmd_list_times)

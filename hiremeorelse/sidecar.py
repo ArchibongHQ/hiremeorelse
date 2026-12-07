@@ -908,6 +908,75 @@ def create_app(state: SidecarState | None = None,
         saved["configured"] = True
         return saved
 
+    # -- WhatsApp channel ---------------------------------------------------
+    # Official Cloud API only (channels.whatsapp). The token is never
+    # returned by any endpoint — only token_present true/false. The
+    # channel is an independent opt-in; it never touches email,
+    # notifications, or Telegram settings.
+    @app.get("/api/v1/channels/whatsapp")
+    def get_whatsapp() -> dict:
+        from channels.whatsapp import WhatsAppConfig
+
+        return WhatsAppConfig.from_env_and_file(st.data_dir).to_dict()
+
+    @app.patch("/api/v1/channels/whatsapp")
+    def patch_whatsapp(body: dict) -> dict:
+        from channels.whatsapp import WhatsAppConfig, WhatsAppError
+
+        _mock_guard()
+        cfg = WhatsAppConfig.from_env_and_file(st.data_dir)
+        for field_name in ("enabled", "phone_number_id", "recipient",
+                           "template_name", "test_template_name",
+                           "notify_digest", "notify_approvals",
+                           "notify_submission", "notify_new_role"):
+            if field_name in body:
+                setattr(cfg, field_name, body[field_name])
+        try:
+            cfg.save()
+        except WhatsAppError as exc:
+            raise _error(400, "bad_settings", str(exc)) from exc
+        return cfg.to_dict()
+
+    @app.post("/api/v1/channels/whatsapp/test")
+    def test_whatsapp(body: dict) -> dict:
+        from channels.whatsapp import (
+            WhatsAppConfig,
+            WhatsAppError,
+            WhatsAppNotConfigured,
+            send_test_message,
+        )
+
+        _mock_guard()
+        cfg = WhatsAppConfig.from_env_and_file(st.data_dir)
+        try:
+            return send_test_message(cfg)
+        except WhatsAppNotConfigured as exc:
+            raise _error(409, "whatsapp_not_configured", str(exc)) from exc
+        except WhatsAppError as exc:
+            raise _error(502, "whatsapp_send_failed", str(exc)) from exc
+
+    @app.post("/api/v1/channels/whatsapp/send-digest")
+    def send_whatsapp_digest(body: dict) -> dict:
+        from channels.whatsapp import (
+            WhatsAppConfig,
+            WhatsAppError,
+            WhatsAppNotConfigured,
+            send_digest_via_whatsapp,
+        )
+        from heartbeat.heartbeat import build_digest
+
+        _mock_guard()
+        cfg = WhatsAppConfig.from_env_and_file(st.data_dir)
+        digest = build_digest(st.tracker_rows())
+        try:
+            result = send_digest_via_whatsapp(digest, cfg)
+        except WhatsAppNotConfigured as exc:
+            raise _error(409, "whatsapp_not_configured", str(exc)) from exc
+        except WhatsAppError as exc:
+            raise _error(502, "whatsapp_send_failed", str(exc)) from exc
+        result["digest"] = digest.to_dict()
+        return result
+
     @app.post("/api/v1/settings/master-resume")
     async def upload_master_resume(file: UploadFile = File(...)) -> dict:
         _mock_guard()
