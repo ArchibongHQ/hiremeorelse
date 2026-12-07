@@ -108,6 +108,13 @@ interface TrackerRow { job_id: string; position_title: string;
 | PATCH | `/api/v1/settings` | Preferences (roles, locations, seniority, salary, daily cap ≤100, heartbeat 1–5, autonomy L1/L2/L3). L2/L3 are rejected (`409 autonomy_not_proven`) until Phase 3 Tier A proof is recorded |
 | POST | `/api/v1/settings/master-resume` | Upload master resume (PDF/DOCX/text) → P2 master builder |
 | GET | `/api/v1/mcp/tools` | The 7 MCP tools (P4) and their schemas, for agents driving the app |
+| GET | `/api/v1/telegram/settings` | Telegram channel settings — chat ID + per-kind toggles + `linked`/`token_present` flags. Never a token value |
+| PATCH | `/api/v1/telegram/settings` | Toggles + chat ID only. Any token key is `400 bad_settings` — the token is stored in the OS keychain only |
+| GET | `/api/v1/telegram/chats` | Chats the linked bot has seen (from getUpdates) — the setup guide's "find your chat ID" step |
+| POST | `/api/v1/telegram/link` | `{ "token", "chat_id" }` — called by the Rust backend over loopback after it stored the token in the keychain. Verifies with getMe + sends a test message; the token is held in sidecar memory only |
+| POST | `/api/v1/telegram/unlink` | Clear the in-memory token + disable the channel (the keychain entry is deleted by the Rust backend) |
+| POST | `/api/v1/telegram/test` | Send one test message to the linked chat |
+| POST | `/api/v1/telegram/send-digest` | Build the digest from the tracker and send it to Telegram (fail-closed: a send failure is `502` and never touches the queue) |
 
 ## 4. Sidecar entrypoint (to be built — not in P0–P4)
 
