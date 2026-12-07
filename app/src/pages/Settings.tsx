@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { ApiClient } from "../lib/api";
-import type { Settings } from "../lib/types";
+import type { Settings, WhatsAppStatus } from "../lib/types";
 
 const CLI_TOS_WARNING =
   "This backend routes your consumer CLI subscription through its command-line tool. " +
@@ -16,11 +17,14 @@ const CLI_BACKENDS = ["claude-code", "codex", "gemini", "copilot"];
     master resume upload, preferences, submission behaviour L1/L2/L3. */
 export default function SettingsPage({ api }: { api: ApiClient }) {
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [whatsapp, setWhatsapp] = useState<WhatsAppStatus | null>(null);
+  const [waToken, setWaToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     api.getSettings().then(setSettings).catch((e: Error) => setError(e.message));
+    api.getWhatsApp().then(setWhatsapp).catch((e: Error) => setError(e.message));
   }, [api]);
 
   async function save(patch: Partial<Settings>) {
@@ -28,6 +32,43 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
       const updated = await api.updateSettings(patch);
       setSettings(updated);
       setNotice("Settings saved.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function saveWhatsApp(patch: Parameters<ApiClient["updateWhatsApp"]>[0]) {
+    try {
+      const updated = await api.updateWhatsApp(patch);
+      setWhatsapp(updated);
+      setNotice("WhatsApp settings saved.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /** Store the WhatsApp token in the OS keychain (Rust backend,
+      provider "whatsapp") — the frontend never sees it again, and
+      the sidecar receives it from the keychain at startup. In the
+      demo (no Tauri shell) the invoke fails and the error says so. */
+  async function saveWhatsAppToken() {
+    if (!waToken.trim()) { setError("Paste the permanent System User token first."); return; }
+    try {
+      await invoke("keychain_set", { provider: "whatsapp", secret: waToken });
+      setWaToken("");
+      const updated = await api.getWhatsApp();
+      setWhatsapp(updated);
+      setNotice("WhatsApp token saved in the OS keychain. Restart the app so the sidecar picks it up, then tap Link.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function linkWhatsApp() {
+    try {
+      const result = await api.testWhatsApp();
+      setNotice(`WhatsApp linked — test message sent (message ${result.message_id ?? "unknown"}). Now create your hiremeorelse_digest template for digests.`);
+      setWhatsapp(await api.getWhatsApp());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -109,6 +150,69 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
         <label style={{ display: "block" }}>Heartbeat times (comma-separated HH:MM, 1–5 — the digests go out at these local times){" "}
           <input value={settings.heartbeat_times.join(", ")} onChange={(e) => save({ heartbeat_times: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
         </label>
+      </section>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>WhatsApp <span style={{ color: "#4b5565", fontSize: 13 }}>(opt-in — off until you turn it on)</span></h2>
+        {whatsapp === null ? <p>Loading…</p> : (
+          <>
+            <label style={{ display: "block", marginBottom: 12 }}>
+              <input type="checkbox" checked={whatsapp.enabled} onChange={(e) => saveWhatsApp({ enabled: e.target.checked })} />{" "}
+              Send digests and reminders on WhatsApp
+            </label>
+            <p style={{ color: "#4b5565" }}>
+              Access token: {whatsapp.token_present ? "saved in the OS keychain." : "not saved."}{" "}
+              The token is stored by the Rust backend and handed to the sidecar when the app starts
+              (restart after saving); this screen never shows it.
+              In the demo the token field is disabled — link the channel in the desktop app.
+            </p>
+            <label style={{ display: "block", marginBottom: 12 }}>Access token (permanent System User token from Meta){" "}
+              <input type="password" value={waToken} placeholder="EAAB…" autoComplete="off" disabled={!isTauri()}
+                onChange={(e) => setWaToken(e.target.value)} />
+              {" "}<button type="button" onClick={saveWhatsAppToken} disabled={!isTauri()}>Save token</button>
+            </label>
+            <label style={{ display: "block", marginBottom: 12 }}>Phone Number ID (numeric ID from WhatsApp &gt; API Setup — not the phone number){" "}
+              <input value={whatsapp.phone_number_id} onChange={(e) => saveWhatsApp({ phone_number_id: e.target.value })} />
+            </label>
+            <label style={{ display: "block", marginBottom: 12 }}>Your WhatsApp number (international format, e.g. +2348012345678){" "}
+              <input value={whatsapp.recipient} onChange={(e) => saveWhatsApp({ recipient: e.target.value })} />
+            </label>
+            <label style={{ display: "block", marginBottom: 12 }}>Digest template (Utility template you create in Meta&apos;s dashboard){" "}
+              <input value={whatsapp.template_name} onChange={(e) => saveWhatsApp({ template_name: e.target.value })} />
+            </label>
+            <div style={{ marginBottom: 12 }}>
+              Send on WhatsApp:{" "}
+              <label><input type="checkbox" checked={whatsapp.notify_digest} onChange={(e) => saveWhatsApp({ notify_digest: e.target.checked })} /> Digests</label>{" "}
+              <label><input type="checkbox" checked={whatsapp.notify_approvals} onChange={(e) => saveWhatsApp({ notify_approvals: e.target.checked })} /> Approvals waiting</label>{" "}
+              <label><input type="checkbox" checked={whatsapp.notify_submission} onChange={(e) => saveWhatsApp({ notify_submission: e.target.checked })} /> Submissions</label>{" "}
+              <label><input type="checkbox" checked={whatsapp.notify_new_role} onChange={(e) => saveWhatsApp({ notify_new_role: e.target.checked })} /> New matching roles</label>
+            </div>
+            {!whatsapp.ready && (
+              <p role="alert" style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: 12 }}>
+                Not ready yet: {whatsapp.missing.join("; ")}
+              </p>
+            )}
+            <p>
+              <button type="button" onClick={linkWhatsApp}>Link — send test message</button>{" "}
+              <button type="button" onClick={async () => {
+                try {
+                  const r = await api.sendWhatsAppDigest();
+                  setNotice(`WhatsApp digest sent (message ${r.message_id ?? "unknown"}).`);
+                } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+              }}>Send test digest</button>
+            </p>
+            <p style={{ color: "#4b5565" }}>
+              Digests go out as your approved Utility template — never as free-form text, because Meta only
+              allows free-form messages inside the 24-hour window after you message the business, and this
+              app has no way to know whether that window is open. Meta charges per delivered template
+              message (Nigeria utility: $0.0067 — about $1 a month at 5 digests a day).
+            </p>
+            <details>
+              <summary style={{ cursor: "pointer" }}>How do I set up WhatsApp? (?)</summary>
+              <pre style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{whatsapp.setup_guide}</pre>
+            </details>
+          </>
+        )}
       </section>
 
       <section className="card">

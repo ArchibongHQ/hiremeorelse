@@ -94,6 +94,21 @@ export interface Settings {
   cli_backend: string | null; autonomy_level: "L1" | "L2" | "L3";
 }
 
+/** WhatsApp channel status (channels.whatsapp). The token is never
+    returned — only token_present true/false. `missing` lists what is
+    still needed before the channel can send; `setup_guide` is the
+    in-app "?" guide text. */
+export interface WhatsAppStatus {
+  enabled: boolean; phone_number_id: string; recipient: string;
+  template_name: string; test_template_name: string;
+  notify_digest: boolean; notify_approvals: boolean;
+  notify_submission: boolean; notify_new_role: boolean;
+  token_present: boolean; ready: boolean; missing: string[];
+  setup_guide: string;
+}
+
+export type WhatsAppPatch = Partial<Omit<WhatsAppStatus, "token_present" | "ready" | "missing" | "setup_guide">>;
+
 export function fitBand(score: number | null): string {
   if (score === null) return "unscored";
   if (score >= 90) return "excellent";

@@ -10,7 +10,7 @@
 //   VITE_HME_API=sidecar (approval wiring, 7 Dec 2026).
 // The UI never knows which adapter it talks to.
 
-import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TrackerRow } from "./types";
+import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TrackerRow, WhatsAppPatch, WhatsAppStatus } from "./types";
 import { MOCK_APPROVALS, MOCK_SETTINGS, MOCK_SOURCES, MOCK_SUMMARY, MOCK_TRACKER } from "./mockData";
 
 export interface ApiClient {
@@ -27,6 +27,10 @@ export interface ApiClient {
   setSourceEnabled(name: string, enabled: boolean): Promise<void>;
   getSettings(): Promise<Settings>;
   updateSettings(patch: Partial<Settings>): Promise<Settings>;
+  getWhatsApp(): Promise<WhatsAppStatus>;
+  updateWhatsApp(patch: WhatsAppPatch): Promise<WhatsAppStatus>;
+  testWhatsApp(): Promise<{ sent: boolean; message_id: string | null }>;
+  sendWhatsAppDigest(): Promise<{ sent: boolean; message_id: string | null }>;
 }
 
 const SIDECAR = "http://127.0.0.1:8765/api/v1";
@@ -59,6 +63,10 @@ export class SidecarApi implements ApiClient {
   setSourceEnabled = (name: string, enabled: boolean) => sidecar<void>(`/sources/${encodeURIComponent(name)}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
   getSettings = () => sidecar<Settings>("/settings");
   updateSettings = (patch: Partial<Settings>) => sidecar<Settings>("/settings", { method: "PATCH", body: JSON.stringify(patch) });
+  getWhatsApp = () => sidecar<WhatsAppStatus>("/channels/whatsapp");
+  updateWhatsApp = (patch: WhatsAppPatch) => sidecar<WhatsAppStatus>("/channels/whatsapp", { method: "PATCH", body: JSON.stringify(patch) });
+  testWhatsApp = () => sidecar<{ sent: boolean; message_id: string | null }>("/channels/whatsapp/test", { method: "POST", body: "{}" });
+  sendWhatsAppDigest = () => sidecar<{ sent: boolean; message_id: string | null }>("/channels/whatsapp/send-digest", { method: "POST", body: "{}" });
 }
 
 /** Mock adapter (DEV/DEMO ONLY): local state seeded from mockData;
@@ -70,6 +78,15 @@ export class MockApi implements ApiClient {
   private approvals = structuredClone(MOCK_APPROVALS);
   private sources = structuredClone(MOCK_SOURCES);
   private settings = structuredClone(MOCK_SETTINGS);
+  private whatsapp: WhatsAppStatus = {
+    enabled: false, phone_number_id: "", recipient: "",
+    template_name: "hiremeorelse_digest", test_template_name: "hello_world",
+    notify_digest: true, notify_approvals: true,
+    notify_submission: true, notify_new_role: true,
+    token_present: false, ready: false,
+    missing: ["channel is off: turn on WhatsApp in Settings"],
+    setup_guide: "WhatsApp linking needs a Meta Business portfolio, a Meta app with the WhatsApp product, a phone number, and a permanent System User token. See the in-app guide in the desktop app — demo mode cannot send real WhatsApp messages.",
+  };
 
   async getSummary(): Promise<DashboardSummary> {
     return { ...MOCK_SUMMARY, pending_approvals: this.approvals.filter((a) => a.status === "pending").length };
@@ -134,6 +151,27 @@ export class MockApi implements ApiClient {
     }
     Object.assign(this.settings, patch);
     return structuredClone(this.settings);
+  }
+  async getWhatsApp(): Promise<WhatsAppStatus> {
+    return structuredClone(this.whatsapp);
+  }
+  async updateWhatsApp(patch: WhatsAppPatch): Promise<WhatsAppStatus> {
+    if (patch.recipient !== undefined && !/^\+?[1-9]\d{7,14}$/.test(patch.recipient.trim())) {
+      throw new Error("bad WhatsApp recipient: use international format, e.g. +2348012345678");
+    }
+    if (patch.template_name !== undefined && !/^[a-z0-9_]{1,512}$/.test(patch.template_name)) {
+      throw new Error("bad WhatsApp template name: lowercase letters, digits and _ only");
+    }
+    Object.assign(this.whatsapp, patch);
+    return structuredClone(this.whatsapp);
+  }
+  async testWhatsApp(): Promise<{ sent: boolean; message_id: string | null }> {
+    // Demo mode cannot send real WhatsApp messages — say so plainly
+    // instead of pretending a test message was sent.
+    throw new Error("WhatsApp test send is disabled in demo mode: link the channel in the desktop app.");
+  }
+  async sendWhatsAppDigest(): Promise<{ sent: boolean; message_id: string | null }> {
+    throw new Error("WhatsApp digest send is disabled in demo mode: link the channel in the desktop app.");
   }
 }
 
