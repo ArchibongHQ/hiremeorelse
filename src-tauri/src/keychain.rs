@@ -2,7 +2,7 @@
 //!
 //! Keys are stored under the service name `hiremeorelse`, one entry per
 //! provider (`anthropic`, `openai`, `google`, `openrouter`, `ollama`,
-//! `jsearch`, `smtp`). The frontend NEVER receives a raw key:
+//! `jsearch`, `smtp`, `whatsapp`, `telegram`). The frontend NEVER receives a raw key:
 //! - `keychain_set` stores a key the user typed in Settings.
 //! - `keychain_get_present` answers only whether a key exists.
 //! - `keychain_delete` removes a key.
