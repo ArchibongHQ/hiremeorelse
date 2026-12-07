@@ -71,6 +71,16 @@ class Preferences:
     llm_model: str = ""
     # D6: L1 approve-each is the default autonomy level.
     autonomy_level: str = "L1"
+    # Native desktop notifications (opt-in, like email): master switch,
+    # one toggle per reminder type, quiet-hours window. Everything
+    # defaults OFF — the app never notifies unless the user asks.
+    notifications_enabled: bool = False
+    notify_approvals: bool = False
+    notify_digest: bool = False
+    notify_submitted: bool = False
+    notify_new_roles: bool = False
+    notify_quiet_start: str = "22:00"
+    notify_quiet_end: str = "07:00"
 
     def __post_init__(self) -> None:
         self.validate()
@@ -125,6 +135,21 @@ class Preferences:
             raise ConfigError("autonomy_level must be L1, L2 or L3")
         if self.llm_provider and not self.llm_model:
             raise ConfigError("llm_model must be set whenever llm_provider is set")
+        # Native notifications: toggles are booleans, quiet hours HH:MM.
+        for name in ("notifications_enabled", "notify_approvals",
+                     "notify_digest", "notify_submitted", "notify_new_roles"):
+            if not isinstance(getattr(self, name), bool):
+                raise ConfigError(f"{name} must be true or false")
+        for name in ("notify_quiet_start", "notify_quiet_end"):
+            value = getattr(self, name)
+            try:
+                hour, minute = value.split(":")
+                hour_i, minute_i = int(hour), int(minute)
+            except (ValueError, AttributeError):
+                raise ConfigError(
+                    f"{name} must be HH:MM, got {value!r}") from None
+            if not (0 <= hour_i <= 23 and 0 <= minute_i <= 59):
+                raise ConfigError(f"{name} must be HH:MM, got {value!r}")
 
     @classmethod
     def from_dict(cls, data: dict) -> "Preferences":
@@ -151,6 +176,13 @@ class Preferences:
             "llm_provider": self.llm_provider,
             "llm_model": self.llm_model,
             "autonomy_level": self.autonomy_level,
+            "notifications_enabled": self.notifications_enabled,
+            "notify_approvals": self.notify_approvals,
+            "notify_digest": self.notify_digest,
+            "notify_submitted": self.notify_submitted,
+            "notify_new_roles": self.notify_new_roles,
+            "notify_quiet_start": self.notify_quiet_start,
+            "notify_quiet_end": self.notify_quiet_end,
         }
 
 

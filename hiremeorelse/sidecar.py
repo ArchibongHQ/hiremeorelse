@@ -304,6 +304,62 @@ def create_app(state: SidecarState | None = None,
         if st.mock:
             raise _error(409, "mock_mode", "Mock mode serves demo fixtures read-only.")
 
+    def _notification_scheduler():
+        """Reminder scheduler built from stored preferences, fresh on
+        every call so a Settings save takes effect immediately."""
+        from notifications.notifications import (
+            NotificationSettings,
+            NotificationStore,
+            ReminderScheduler,
+        )
+        loaded = st.load_preferences()["preferences"] or {}
+        prefs = {
+            "enabled": bool(loaded.get("notifications_enabled", False)),
+            "approvals": bool(loaded.get("notify_approvals", False)),
+            "digest": bool(loaded.get("notify_digest", False)),
+            "submitted": bool(loaded.get("notify_submitted", False)),
+            "new_roles": bool(loaded.get("notify_new_roles", False)),
+            "quiet_start": str(loaded.get("notify_quiet_start", "22:00")),
+            "quiet_end": str(loaded.get("notify_quiet_end", "07:00")),
+        }
+        settings = NotificationSettings.from_dict(prefs)
+        store = NotificationStore(st.data_dir / "notifications.json")
+        times = loaded.get("heartbeat_times") or ["07:00", "10:00",
+                                                  "13:00", "16:00", "19:00"]
+        return settings, store, ReminderScheduler(settings, store), times
+
+    def _notification_snapshot() -> dict:
+        """Live state the scheduler decides from: counts and role
+        titles only — never CV text, keys, or secrets."""
+        from datetime import date
+        today = date.today().isoformat()
+        pending = 0
+        try:
+            pending = len(st.queue.pending())
+        except Exception:
+            pending = 0
+        submitted = manual = 0
+        new_roles: list[dict] = []
+        try:
+            for row in st.tracker_rows():
+                if row.get("date_applied") == today:
+                    if row.get("status") == "Submitted":
+                        submitted += 1
+                    elif row.get("status") == "Manual Submission Required":
+                        manual += 1
+                if (row.get("date_found") == today
+                        and row.get("status") == "Discovered"):
+                    new_roles.append({
+                        "title": row.get("position_title", ""),
+                        "company": row.get("company", ""),
+                    })
+        except Exception:
+            pass
+        return {"pending_approvals": pending,
+                "submitted_today": submitted,
+                "manual_today": manual,
+                "new_roles_today": new_roles[:10]}
+
     def _mock_fixture(name: str) -> list[dict]:
         path = Path(__file__).resolve().parent.parent / "demo" / "fixtures" / name
         if not path.exists():
@@ -1153,6 +1209,37 @@ def create_app(state: SidecarState | None = None,
         except TelegramError as exc:
             raise _error(502, "telegram_send_failed", str(exc)) from exc
         return {**digest.to_dict(), **result}
+
+    # -- native desktop notifications --------------------------------------
+    # The sidecar decides what is due; the React frontend delivers each
+    # due event through the Tauri notification plugin. The frontend
+    # polls /due (every 60s) while the app is open. Opt-in only.
+    @app.get("/api/v1/notifications/due")
+    def get_notifications_due() -> dict:
+        if st.mock:
+            return {"enabled": False, "events": []}
+        settings, _store, scheduler, times = _notification_scheduler()
+        from datetime import datetime
+        now = datetime.now()
+        scheduler.check(now, _notification_snapshot(), times)
+        return {"enabled": settings.enabled,
+                "events": [e.to_dict() for e in scheduler.due(now)]}
+
+    @app.post("/api/v1/notifications/test")
+    def post_notification_test() -> dict:
+        _mock_guard()
+        _settings, _store, scheduler, _times = _notification_scheduler()
+        from datetime import datetime
+        event = scheduler.test_event(datetime.now())
+        return {"event": event.to_dict()}
+
+    @app.post("/api/v1/notifications/due/{event_id}/ack")
+    def ack_notification(event_id: str) -> dict:
+        _mock_guard()
+        _settings, _store, scheduler, _times = _notification_scheduler()
+        if not scheduler.ack(event_id):
+            raise _error(404, "not_found", f"no pending notification {event_id!r}")
+        return {"acked": event_id}
 
     @app.post("/api/v1/settings/master-resume")
     async def upload_master_resume(file: UploadFile = File(...)) -> dict:

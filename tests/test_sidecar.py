@@ -762,5 +762,89 @@ class TestSidecarAuth(unittest.TestCase):
                 pass
 
 
+class TestNotifications(unittest.TestCase):
+    """Native desktop notification endpoints (notifications/)."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name)
+        self.state = SidecarState(
+            db_path=tmp / "test.db", data_dir=tmp / "data")
+        self.client = TestClient(create_app(self.state))
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_notifications_due_empty_when_off(self) -> None:
+        # Default: notifications are off, so nothing is ever due.
+        r = self.client.get("/api/v1/notifications/due")
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(r.json()["enabled"])
+        self.assertEqual(r.json()["events"], [])
+
+    def _enable_notifications(self) -> None:
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid",
+            "notifications_enabled": True, "notify_approvals": True,
+            # 00:00-00:00 is an empty quiet window, so the test never
+            # depends on the time of day it runs.
+            "notify_quiet_start": "00:00", "notify_quiet_end": "00:00",
+        })
+        self.assertEqual(ok.status_code, 200, ok.text)
+
+    def test_notifications_due_and_ack(self) -> None:
+        self._enable_notifications()
+        self.state.queue.add(make_card("card-n1"))
+        r = self.client.get("/api/v1/notifications/due")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["enabled"])
+        events = r.json()["events"]
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["kind"], "approvals")
+        self.assertIn("1", events[0]["body"])
+        # Undelivered events stay pending until acked.
+        again = self.client.get("/api/v1/notifications/due").json()["events"]
+        self.assertEqual(len(again), 1)
+        ack = self.client.post(
+            f"/api/v1/notifications/due/{events[0]['id']}/ack")
+        self.assertEqual(ack.status_code, 200, ack.text)
+        self.assertEqual(
+            self.client.get("/api/v1/notifications/due").json()["events"], [])
+        missing = self.client.post("/api/v1/notifications/due/nope/ack")
+        self.assertEqual(missing.status_code, 404)
+
+    def test_notifications_test_event_bypasses_master_switch(self) -> None:
+        # "Send test notification" is an explicit user action: it works
+        # even with notifications off, so it proves the channel.
+        r = self.client.post("/api/v1/notifications/test")
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["event"]["kind"], "test")
+        due = self.client.get("/api/v1/notifications/due").json()
+        self.assertEqual(len(due["events"]), 1)
+        self.assertEqual(due["events"][0]["kind"], "test")
+
+    def test_notifications_settings_do_not_touch_heartbeat(self) -> None:
+        # Regression: adding notification fields must not change the
+        # email heartbeat's schedule or behaviour.
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid", "heartbeat_times": ["08:00", "20:00"],
+            "notifications_enabled": True, "notify_digest": True,
+        })
+        self.assertEqual(ok.status_code, 200, ok.text)
+        got = self.client.get("/api/v1/settings").json()
+        self.assertEqual(got["heartbeat_times"], ["08:00", "20:00"])
+        self.assertEqual(got["heartbeat_per_day"], 2)
+        self.assertTrue(got["notifications_enabled"])
+        self.assertTrue(got["notify_digest"])
+        self.assertFalse(got["notify_approvals"])
+        bad = self.client.patch("/api/v1/settings", json={
+            "notify_quiet_start": "25:00",
+        })
+        self.assertEqual(bad.status_code, 400)
+
+
+
 if __name__ == "__main__":
     unittest.main()
