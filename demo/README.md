@@ -51,7 +51,7 @@ submission server-side (the mock adapter already does).
   seniority-mismatched, 1 suspect ghost risk).
 - `demo/fixtures/approvals.json` — 3 pending approval cards with diffs,
   cover letters, verification badges, and per-application cost.
-- `demo/fixtures/tracker.json` — the same 5 rows in 19-column form.
+- `demo/fixtures/tracker.json` — the same 5 rows in 20-column form.
 - `demo/fixtures/events.json` — the "watch it think" event stream.
 
 Regenerate them from the app mock data with
