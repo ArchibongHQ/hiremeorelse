@@ -198,6 +198,9 @@ class SidecarState:
                 data[key] = json.loads(raw)
             except (TypeError, ValueError):
                 data[key] = {}
+        # SQLite stores the flag as INTEGER 0/1; the API speaks bool.
+        # Rows from a v1 database (pre-migration) have no key at all.
+        data["resume_via_form"] = bool(data.get("resume_via_form") or False)
         return data
 
     # -- events -------------------------------------------------------------
@@ -310,7 +313,7 @@ def create_app(state: SidecarState | None = None,
         # with the quarantine path instead of a lying 200 or a dead
         # 503 — the app works, and the data loss is visible.
         if st.mock:
-            return {"status": "ok", "schema_version": 1}
+            return {"status": "ok", "schema_version": dbmod.SCHEMA_VERSION}
         try:
             conn = st.connect()
             try:
@@ -321,9 +324,9 @@ def create_app(state: SidecarState | None = None,
             raise _error(503, "database_unavailable",
                          f"tracker database is unreadable: {exc}") from exc
         if st.db_quarantined:
-            return {"status": "degraded", "schema_version": 1,
+            return {"status": "degraded", "schema_version": dbmod.SCHEMA_VERSION,
                     "database_quarantined": st.db_quarantined}
-        return {"status": "ok", "schema_version": 1}
+        return {"status": "ok", "schema_version": dbmod.SCHEMA_VERSION}
 
     @app.get("/api/v1/dashboard/summary")
     def dashboard_summary() -> dict:
@@ -395,10 +398,17 @@ def create_app(state: SidecarState | None = None,
     async def patch_tracker(job_id: str, patch: dict) -> dict:
         _mock_guard()
         allowed = {"status", "notes", "priority", "follow_up_date",
-                   "salary_normalised", "contacts"}
+                   "salary_normalised", "contacts", "resume_via_form"}
         unknown = set(patch) - allowed
         if unknown:
             raise _error(400, "bad_patch", f"unknown fields: {sorted(unknown)}")
+        if "resume_via_form" in patch and not isinstance(
+            patch["resume_via_form"], bool
+        ):
+            raise _error(
+                400, "bad_patch",
+                "resume_via_form must be a boolean",
+            )
         conn = st.connect()
         try:
             # BEGIN IMMEDIATE (review fix, 7 Dec 2026): the read + mutate +
@@ -440,14 +450,17 @@ def create_app(state: SidecarState | None = None,
             data["assessment_json"] = json.dumps(assessment)
             if "contacts" in patch:
                 data["contacts_json"] = json.dumps(patch["contacts"])
+            if "resume_via_form" in patch:
+                data["resume_via_form"] = 1 if patch["resume_via_form"] else 0
             data["last_update"] = _today().isoformat()
             conn.execute(
                 "UPDATE tracker SET status=?, notes=?, follow_up_date=?,"
                 " salary_normalised=?, assessment_json=?, contacts_json=?,"
-                " last_update=? WHERE job_id=?",
+                " resume_via_form=?, last_update=? WHERE job_id=?",
                 (data["status"], data["notes"], data["follow_up_date"],
                  data["salary_normalised"], data["assessment_json"],
-                 data["contacts_json"], data["last_update"], job_id),
+                 data["contacts_json"], data.get("resume_via_form", 0),
+                 data["last_update"], job_id),
             )
             conn.commit()
             row = conn.execute(
