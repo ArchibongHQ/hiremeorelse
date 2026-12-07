@@ -135,6 +135,42 @@ class TestHttpServer(unittest.TestCase):
         status, _ = get(self.base + "/")
         self.assertEqual(status, 405)
 
+    def test_post_sse_accept_rejected(self):
+        # Review fix (7 Dec 2026): a POST carrying Accept: text/event-stream
+        # is rejected, not just GET.
+        status, _ = post(
+            self.base + "/mcp",
+            {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+            headers={"Accept": "text/event-stream"},
+        )
+        self.assertEqual(status, 405)
+
+    def test_post_oversize_body_rejected(self):
+        # Review fix (7 Dec 2026): a huge Content-Length is refused with
+        # 413 instead of allocating unbounded memory.
+        req = urllib.request.Request(
+            self.base + "/mcp", data=b"{}",
+            headers={"Content-Type": "application/json",
+                     "Content-Length": str(2 * 1024 * 1024)},
+            method="POST")
+        try:
+            urllib.request.urlopen(req, timeout=10)
+            self.fail("expected HTTPError")
+        except urllib.error.HTTPError as exc:
+            self.assertEqual(exc.code, 413)
+
+    def test_post_bad_content_length_400(self):
+        req = urllib.request.Request(
+            self.base + "/mcp", data=b"{}",
+            headers={"Content-Type": "application/json",
+                     "Content-Length": "not-a-number"},
+            method="POST")
+        try:
+            urllib.request.urlopen(req, timeout=10)
+            self.fail("expected HTTPError")
+        except urllib.error.HTTPError as exc:
+            self.assertEqual(exc.code, 400)
+
     def test_initialize_rejected_over_http(self):
         status, body = post(
             self.base + "/mcp",

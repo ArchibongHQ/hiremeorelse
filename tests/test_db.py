@@ -104,6 +104,14 @@ class TestSchema(unittest.TestCase):
         self.assertIn("quiet_follow_ups", table_columns(self.conn, "heartbeat_log"))
         self.assertIn("cost_usd", table_columns(self.conn, "costs"))
 
+    def test_table_columns_rejects_unknown_table(self):
+        # Review fix (7 Dec 2026): PRAGMA identifiers cannot be
+        # parameterised, so the table name is allowlisted.
+        with self.assertRaises(ValueError):
+            table_columns(self.conn, "tracker; DROP TABLE tracker; --")
+        with self.assertRaises(ValueError):
+            table_columns(self.conn, "sqlite_master")
+
 
 if __name__ == "__main__":
     unittest.main()

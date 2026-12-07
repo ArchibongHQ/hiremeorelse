@@ -702,7 +702,9 @@ class SubmissionEngine:
         """Take a failure screenshot via the driver; never raises."""
         if driver is None:
             return ""
-        path = f"/tmp/hiremeorelse-failure-{lead_id}.png"
+        # Sanitize the lead id: it is caller-supplied and lands in a path.
+        safe_id = re.sub(r"[^A-Za-z0-9_-]", "_", lead_id)[:64]
+        path = f"/tmp/hiremeorelse-failure-{safe_id}.png"
         try:
             return driver.screenshot(path)
         except Exception:

@@ -35,11 +35,16 @@ Run:
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+# Largest MCP request body accepted (review fix, 7 Dec 2026): without a
+# cap a huge Content-Length allocates unbounded memory in the handler.
+MAX_BODY_BYTES = 1_048_576
 
 # Same path bootstrap as mcp_server.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -81,7 +86,7 @@ def _check_auth(handler: BaseHTTPRequestHandler, token: str | None) -> bool:
     if not token:
         return True
     presented = handler.headers.get("Authorization") or ""
-    return presented == f"Bearer {token}"
+    return hmac.compare_digest(presented, f"Bearer {token}")
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -127,7 +132,17 @@ class _Handler(BaseHTTPRequestHandler):
         if not _check_auth(self, self.token):
             self._reject(401, "Unauthorized: Bearer token required")
             return
-        length = int(self.headers.get("Content-Length") or 0)
+        if (self.headers.get("Accept") or "").startswith("text/event-stream"):
+            self._reject(405, "SSE is not supported (protocol 2026-07-28)")
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self._reject(400, "Invalid Content-Length")
+            return
+        if length > MAX_BODY_BYTES:
+            self._reject(413, f"Request body over {MAX_BODY_BYTES} bytes")
+            return
         raw = self.rfile.read(length) if length else b""
         try:
             message = json.loads(raw.decode("utf-8"))

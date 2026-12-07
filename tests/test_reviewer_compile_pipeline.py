@@ -173,6 +173,33 @@ class TestCompileVerify(unittest.TestCase):
         self.assertEqual(result.tool, "none")
         self.assertIn("no LaTeX tool", result.reason)
 
+    def test_compile_rejects_shell_escape_and_file_input(self):
+        # Review fix (7 Dec 2026): LLM/user LaTeX is compiled, so a
+        # prompt-injected \write18 or \input must be refused before any
+        # compiler runs. No compiler exists on this VM, so the rejection
+        # itself is the assertion — the tool check is never reached.
+        for bad in (r"\write18{cat ~/.ssh/id_rsa}",
+                    r"\input{~/.ssh/id_rsa}",
+                    r"\include{/etc/passwd}",
+                    r"\catcode`\|=0",
+                    r"\openout\myfile=secrets.txt"):
+            result = compile_latex(
+                "\\documentclass{article}\\begin{document}" + bad +
+                "\\end{document}")
+            self.assertFalse(result.success, bad)
+            self.assertIn("rejected", result.reason, bad)
+        # Our own template's one allowed input still passes the scan
+        # (it then reports the missing compiler honestly, not a rejection).
+        result = compile_latex(
+            "\\input{glyphtounicode}\n\\documentclass{article}")
+        self.assertNotIn("rejected", result.reason)
+        self.assertEqual(result.tool, "none")
+
+    def test_compile_rejects_bad_basename(self):
+        result = compile_latex("hello", basename="../../evil")
+        self.assertFalse(result.success)
+        self.assertIn("invalid basename", result.reason)
+
     def test_fixture_extraction_passes(self):
         assertions = assert_text_layer(
             GOOD_EXTRACTION, name="Ada Lovelace", email="ada@example.com",
