@@ -1,30 +1,29 @@
 # Seed-list validation report
 
-Generated: 2026-12-07 10:30 WAT (Africa/Lagos).
-Candidates probed: 665. Seed list: 506 boards (50 top-50).
-Estimated open roles covered: ~328,007 (dataset snapshot counts where available, else live probe counts/totals — an estimate, not a live census).
+Generated: 2026-12-07 10:58 WAT (Africa/Lagos).
+Candidates probed: 665. Seed list: 599 boards (50 top-50).
+Estimated open roles covered: ~351,661 (dataset snapshot counts where available, else live probe counts/totals — an estimate, not a live census).
 
 ## Summary by status
 
 | Status | Count | Meaning |
 |---|---|---|
-| adapter-blocked | 93 | feed live, repo adapter cannot fetch it (see note) |
 | empty-unvalidated | 1 | SmartRecruiters 200 + empty — unknown looks identical |
 | error | 1 | transient failure (timeout / 5xx); re-probe before adding |
 | unvalidated | 64 | board does not resolve (404 / bad payload / DNS) |
 | valid-empty | 7 | live feed, 0 jobs right now (kept in the seed list) |
-| validated | 499 | live feed, >= 1 job via the repo adapter |
+| validated | 592 | live feed, >= 1 job via the repo adapter |
 
 ## Summary by source
 
 | Source | validated | valid-empty | unvalidated | empty-unv. | adapter-blocked | oversize | error |
 |---|---|---|---|---|---|---|---|
-| ashby | 108 | 1 | 6 | 0 | 5 | 0 | 0 |
-| breezy | 0 | 0 | 0 | 0 | 43 | 0 | 0 |
+| ashby | 113 | 1 | 6 | 0 | 0 | 0 | 0 |
+| breezy | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
 | greenhouse | 157 | 1 | 48 | 0 | 0 | 0 | 0 |
 | lever | 43 | 0 | 5 | 0 | 0 | 0 | 0 |
 | personio | 43 | 0 | 1 | 0 | 0 | 0 | 0 |
-| recruitee | 0 | 0 | 0 | 0 | 45 | 0 | 0 |
+| recruitee | 45 | 0 | 0 | 0 | 0 | 0 | 0 |
 | smartrecruiters | 47 | 0 | 0 | 1 | 0 | 0 | 0 |
 | workable | 45 | 4 | 0 | 0 | 0 | 0 | 0 |
 | workday | 56 | 1 | 4 | 0 | 0 | 0 | 1 |
@@ -32,105 +31,13 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 ## Method
 
 - Candidates: top-40 boards per platform by open jobs from the storesignalhq/ats-job-boards directory (CC BY 4.0, snapshot 2026-12-04), plus curated employer names resolved against it, plus Workday triples from the public ApplyPilot employer registry and live myworkdayjobs.com job URLs, plus a small manual list (see `data/seed_candidates.json`, `provenance` per entry).
-- Each board was probed live through the repo's Tier A adapter (Greenhouse / Lever with an EU-host retry on 404; Workday one page plus a limit-1 total; SmartRecruiters one page; Recruitee, Breezy and Ashby dotted slugs by raw probe because the repo adapter cannot fetch them — see Blockers).
+- Each board was probed live through the repo's Tier A adapter (Greenhouse / Lever with an EU-host retry on 404; Workday one page plus a limit-1 total; SmartRecruiters one page).
 - A board that did not resolve is reported as unvalidated, never re-guessed under another slug.
 - `top50` marks the 50 seed boards with the most open roles (dataset count where available, else live probe count).
 
 ## Blockers (boards validated at the feed level but NOT shippable)
 
-- **Checkout.com** (ashby/checkout.com): adapter-blocked — feed live with 165 jobs; repo board-field validator rejects '.' in slug
-- **Kraken** (ashby/kraken.com): adapter-blocked — feed live with 46 jobs; repo board-field validator rejects '.' in slug
-- **Mistral.ai** (ashby/mistral.ai): adapter-blocked — feed live with 287 jobs; repo board-field validator rejects '.' in slug
-- **Monday.com** (ashby/monday.com): adapter-blocked — feed live with 131 jobs; repo board-field validator rejects '.' in slug
-- **Rivianvw.tech** (ashby/rivianvw.tech): adapter-blocked — feed live with 168 jobs; repo board-field validator rejects '.' in slug
-- **ASB Freight Co.** (breezy/asb-freight-co): adapter-blocked — feed live with 150 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Alchemy Financial Group** (breezy/alchemy-financial-group): adapter-blocked — feed live with 183 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **American Logistics Authority** (breezy/american-logistics-authority): adapter-blocked — feed live with 2760 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Beacon Inspection** (breezy/beacon-inspection): adapter-blocked — feed live with 121 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Bitdeer Technologies Group** (breezy/bitdeer): adapter-blocked — feed live with 126 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Blue Sky Hospitality Solutions** (breezy/blue-sky-hospitality-solutions): adapter-blocked — feed live with 175 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Busha** (breezy/busha): adapter-blocked — feed live with 8 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **CENSUS SA** (breezy/census): adapter-blocked — feed live with 13 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Caring Senior Service** (breezy/caring): adapter-blocked — feed live with 251 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Chess Wizards** (breezy/chess-wizards): adapter-blocked — feed live with 254 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Comprehensive Rehab Consultants** (breezy/comprehensive-rehab-consultants): adapter-blocked — feed live with 211 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Dentsu Creative (MKTG)** (breezy/mktg): adapter-blocked — feed live with 203 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **DrHouse, Inc.** (breezy/drhouse-inc): adapter-blocked — feed live with 227 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Ensemble Performing Arts** (breezy/ensemble-performing-arts): adapter-blocked — feed live with 169 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Everstar** (breezy/everstar): adapter-blocked — feed live with 395 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Family Resource Home Care** (breezy/family-resource-home-care): adapter-blocked — feed live with 295 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Gold Care Homes** (breezy/gold-care-homes): adapter-blocked — feed live with 171 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Haystack** (breezy/hstk): adapter-blocked — feed live with 1 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Home Genius Exteriors** (breezy/home-genius-exteriors): adapter-blocked — feed live with 425 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **ISMIRA RECRUITMENT AGENCY** (breezy/ismira): adapter-blocked — feed live with 393 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **KARE** (breezy/kare): adapter-blocked — feed live with 436 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **KMG Prestige** (breezy/kmg-prestige): adapter-blocked — feed live with 185 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Kimmel & Associates** (breezy/kimmel-associates): adapter-blocked — feed live with 515 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **MTM LLC** (breezy/mtm-llc): adapter-blocked — feed live with 88 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Meron Financial Agency** (breezy/meron-financial-agency): adapter-blocked — feed live with 250 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **National Assemblers** (breezy/national-assemblers-inc): adapter-blocked — feed live with 236 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Prep Academy Tutors** (breezy/prep-academy-tutors): adapter-blocked — feed live with 337 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Reiss** (breezy/reiss): adapter-blocked — feed live with 224 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Rinvio** (breezy/rinvio): adapter-blocked — feed live with 312 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **SRS Merchandising** (breezy/srs-merchandising): adapter-blocked — feed live with 274 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Sage Haus** (breezy/sage-haus): adapter-blocked — feed live with 313 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Salmonjobs** (breezy/salmonjobs): adapter-blocked — feed live with 149 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Salt City Trucking** (breezy/salt-city-trucking): adapter-blocked — feed live with 272 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Seek Now** (breezy/seeknow): adapter-blocked — feed live with 130 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Small Potato Trucking** (breezy/small-potato-trucking): adapter-blocked — feed live with 275 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Surge Staffing** (breezy/surge): adapter-blocked — feed live with 244 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **TalentMovers** (breezy/talentmovers): adapter-blocked — feed live with 131 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Terrestris Global Solutions** (breezy/terrestris-global-solutions): adapter-blocked — feed live with 156 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **ThirdChannel** (breezy/thirdchannel-inc): adapter-blocked — feed live with 796 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Trueline** (breezy/trueline): adapter-blocked — feed live with 167 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Turner Mining Group** (breezy/turner-mining-group): adapter-blocked — feed live with 204 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Vanguard-IP** (breezy/vanguard-ip): adapter-blocked — feed live with 294 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Zifty** (breezy/zifty): adapter-blocked — feed live with 127 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)
-- **Arc** (recruitee/vacancies): adapter-blocked — feed live with 5 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Arsipa GmbH** (recruitee/arsipa): adapter-blocked — feed live with 138 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Avedo - Eine Marke der Ströer X GmbH** (recruitee/avedo): adapter-blocked — feed live with 148 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Baker Tilly (Netherlands) B.V.** (recruitee/bakertilly): adapter-blocked — feed live with 132 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Ballast Nedam** (recruitee/ballastnedam): adapter-blocked — feed live with 144 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Bikeshift** (recruitee/bikeshift): adapter-blocked — feed live with 136 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Boulangerie Ange** (recruitee/boulangerieange): adapter-blocked — feed live with 268 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Careyn** (recruitee/careyn): adapter-blocked — feed live with 318 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Clay Hospitality** (recruitee/clay): adapter-blocked — feed live with 13 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Conclusion Services B.V.** (recruitee/conclusion): adapter-blocked — feed live with 134 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Die Grenze BV** (recruitee/diegrenze): adapter-blocked — feed live with 155 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Dura Vermeer** (recruitee/duravermeer): adapter-blocked — feed live with 383 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **EWOR GmbH** (recruitee/eworgmbh): adapter-blocked — feed live with 500 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Florence** (recruitee/florence): adapter-blocked — feed live with 171 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **GGZ Rivierduinen** (recruitee/rivierduinen): adapter-blocked — feed live with 183 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **GGz Breburg** (recruitee/ggzbreburg): adapter-blocked — feed live with 130 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **GGz Centraal** (recruitee/ggzcentraal): adapter-blocked — feed live with 286 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Huawei Technologies Canada Co., Ltd.** (recruitee/huaweicanada): adapter-blocked — feed live with 189 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Hudson Manpower** (recruitee/hudsonmanpower): adapter-blocked — feed live with 194 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Kenniscentrum Sociaal Domein** (recruitee/kenniscentrumsociaaldomein): adapter-blocked — feed live with 192 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Koninklijke Sportfondsen Nederland B.V.** (recruitee/koninklijkesportfondsennederlandbv): adapter-blocked — feed live with 152 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Kruger NearShore LLC - Rekluti** (recruitee/easyapplyrekluti): adapter-blocked — feed live with 247 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Kruger NearShore LLC - Rekluti** (recruitee/easyapplyrimutee): adapter-blocked — feed live with 247 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **L'Univers NOZ** (recruitee/nozrecrute): adapter-blocked — feed live with 152 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Nord-Ostsee Automobile** (recruitee/nordostseeautomobile): adapter-blocked — feed live with 127 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **PHW-Gruppe** (recruitee/phw): adapter-blocked — feed live with 214 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **PIA Group Nederland** (recruitee/piagroupnetherlands): adapter-blocked — feed live with 135 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **RTL** (recruitee/rtl): adapter-blocked — feed live with 4 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Ritter von Gral GmbH** (recruitee/rittervongralgmbh): adapter-blocked — feed live with 125 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Stichting Kwintes** (recruitee/stichtingkwintes): adapter-blocked — feed live with 107 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Tab med GmbH** (recruitee/tabmed): adapter-blocked — feed live with 293 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **TechBiz Global GmbH** (recruitee/techbizglobal): adapter-blocked — feed live with 227 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Tether Operations Limited** (recruitee/tether): adapter-blocked — feed live with 188 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Thuisgenoten** (recruitee/werkenbijthuisgenoten): adapter-blocked — feed live with 132 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **TransPerfect** (recruitee/tgs): adapter-blocked — feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **TransPerfect** (recruitee/transperfect): adapter-blocked — feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **TransPerfect** (recruitee/transperfect4): adapter-blocked — feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **VDK Groep B.V.** (recruitee/vdkgroep): adapter-blocked — feed live with 719 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **Vebego Facility Services Germany** (recruitee/vebegofacilityservices3): adapter-blocked — feed live with 89 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **VluchtelingenWerk | Vrijwilligers** (recruitee/vluchtelingenwerkvrijwilligers): adapter-blocked — feed live with 292 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **aaff B.V.** (recruitee/aaff): adapter-blocked — feed live with 333 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **bunq** (recruitee/bunq): adapter-blocked — feed live with 16 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **cbs Corporate Business Solutions GmbH** (recruitee/cbsconsulting): adapter-blocked — feed live with 201 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **deCircle** (recruitee/decircletalentpartner): adapter-blocked — feed live with 252 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
-- **zara** (recruitee/zara): adapter-blocked — feed live with 8 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())
+None.
 
 ## Per-board results
 
@@ -162,7 +69,7 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 | Buffer | ashby | buffer | validated | 2 | 2 | 6.66 |  |
 | Bun | ashby | bun | unvalidated | 0 | None | 6.02 | Ashby board not found: bun |
 | Capchase | ashby | capchase | validated | 10 | 7 | 4.77 |  |
-| Checkout.com | ashby | checkout.com | adapter-blocked | 165 | 172 | 8.11 | feed live with 165 jobs; repo board-field validator rejects '.' in slug |
+| Checkout.com | ashby | checkout.com | validated | 165 | 172 | 5.68 |  |
 | Circle | ashby | circle | validated | 3 | 4 | 5.0 |  |
 | Clearco | ashby | clearco | validated | 4 | 6 | 5.23 |  |
 | Clera | ashby | Clera | validated | 275 | 257 | 5.79 |  |
@@ -194,7 +101,7 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 | Horizon3ai | ashby | horizon3ai | validated | 203 | 200 | 7.49 |  |
 | Iceye | ashby | iceye | validated | 198 | 199 | 7.89 |  |
 | KAYAK | ashby | KAYAK | validated | 42 | 47 | 6.51 |  |
-| Kraken | ashby | kraken.com | adapter-blocked | 46 | None | 7.34 | feed live with 46 jobs; repo board-field validator rejects '.' in slug |
+| Kraken | ashby | kraken.com | validated | 46 | None | 3.78 |  |
 | Kraken Tech | ashby | krakentech | validated | 70 | None | 6.38 |  |
 | Lambda | ashby | lambda | validated | 106 | 95 | 7.09 |  |
 | Langchain | ashby | langchain | validated | 103 | 103 | 8.91 |  |
@@ -208,10 +115,10 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 | Maintainx | ashby | maintainx | validated | 206 | 210 | 6.71 |  |
 | Materialize | ashby | materialize | validated | 5 | 4 | 6.65 |  |
 | Midjourney | ashby | midjourney | validated | 12 | 16 | 6.66 |  |
-| Mistral.ai | ashby | mistral.ai | adapter-blocked | 287 | 252 | 7.9 | feed live with 287 jobs; repo board-field validator rejects '.' in slug |
+| Mistral.ai | ashby | mistral.ai | validated | 287 | 252 | 6.14 |  |
 | Modal | ashby | modal | validated | 54 | 43 | 5.41 |  |
 | Mollie | ashby | Mollie | validated | 43 | 48 | 7.1 |  |
-| Monday.com | ashby | monday.com | adapter-blocked | 131 | 125 | 7.77 | feed live with 131 jobs; repo board-field validator rejects '.' in slug |
+| Monday.com | ashby | monday.com | validated | 131 | 125 | 8.24 |  |
 | MotherDuck | ashby | MotherDuck | validated | 5 | 6 | 5.72 |  |
 | N8n | ashby | n8n | validated | 87 | 55 | 8.83 |  |
 | Neon | ashby | neon | validated | 1 | 1 | 7.08 |  |
@@ -231,7 +138,7 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 | Renuity | ashby | renuity | validated | 375 | 408 | 7.21 |  |
 | Replicate | ashby | replicate | unvalidated | 0 | None | 6.6 | Ashby board not found: replicate |
 | Resend | ashby | resend | validated | 8 | 14 | 7.07 |  |
-| Rivianvw.tech | ashby | rivianvw.tech | adapter-blocked | 168 | 182 | 4.58 | feed live with 168 jobs; repo board-field validator rejects '.' in slug |
+| Rivianvw.tech | ashby | rivianvw.tech | validated | 168 | 182 | 6.31 |  |
 | Runpod | ashby | runpod | validated | 18 | 22 | 8.65 |  |
 | Runway | ashby | Runway | validated | 3 | 3 | 7.28 |  |
 | Sanity | ashby | sanity | validated | 34 | 31 | 7.61 |  |
@@ -256,49 +163,49 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 | Workos | ashby | workos | validated | 26 | 27 | 6.62 |  |
 | Zapier | ashby | zapier | validated | 6 | 10 | 7.3 |  |
 | Zed | ashby | zed | valid-empty | 0 | 2 | 5.96 |  |
-| ASB Freight Co. | breezy | asb-freight-co | adapter-blocked | 150 | 150 | 5.9 | feed live with 150 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Alchemy Financial Group | breezy | alchemy-financial-group | adapter-blocked | 183 | 183 | 7.14 | feed live with 183 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| American Logistics Authority | breezy | american-logistics-authority | adapter-blocked | 2760 | 2760 | 9.77 | feed live with 2760 jobs; repo adapter crashes on real payloads (location/company are dicts, title i |
-| Beacon Inspection | breezy | beacon-inspection | adapter-blocked | 121 | 121 | 5.89 | feed live with 121 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Bitdeer Technologies Group | breezy | bitdeer | adapter-blocked | 126 | 125 | 5.47 | feed live with 126 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Blue Sky Hospitality Solutions | breezy | blue-sky-hospitality-solutions | adapter-blocked | 175 | 181 | 5.88 | feed live with 175 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Busha | breezy | busha | adapter-blocked | 8 | 8 | 5.64 | feed live with 8 jobs; repo adapter crashes on real payloads (location/company are dicts, title is ` |
-| CENSUS SA | breezy | census | adapter-blocked | 13 | 14 | 5.52 | feed live with 13 jobs; repo adapter crashes on real payloads (location/company are dicts, title is  |
-| Caring Senior Service | breezy | caring | adapter-blocked | 251 | 255 | 6.21 | feed live with 251 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Chess Wizards | breezy | chess-wizards | adapter-blocked | 254 | 250 | 6.2 | feed live with 254 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Comprehensive Rehab Consultants | breezy | comprehensive-rehab-consultants | adapter-blocked | 211 | 206 | 4.96 | feed live with 211 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Dentsu Creative (MKTG) | breezy | mktg | adapter-blocked | 203 | 203 | 4.35 | feed live with 203 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| DrHouse, Inc. | breezy | drhouse-inc | adapter-blocked | 227 | 227 | 5.98 | feed live with 227 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Ensemble Performing Arts | breezy | ensemble-performing-arts | adapter-blocked | 169 | 171 | 5.02 | feed live with 169 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Everstar | breezy | everstar | adapter-blocked | 395 | 403 | 5.88 | feed live with 395 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Family Resource Home Care | breezy | family-resource-home-care | adapter-blocked | 295 | 295 | 6.1 | feed live with 295 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Gold Care Homes | breezy | gold-care-homes | adapter-blocked | 171 | 171 | 5.98 | feed live with 171 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Haystack | breezy | hstk | adapter-blocked | 1 | 1 | 4.36 | feed live with 1 jobs; repo adapter crashes on real payloads (location/company are dicts, title is ` |
-| Home Genius Exteriors | breezy | home-genius-exteriors | adapter-blocked | 425 | 422 | 5.36 | feed live with 425 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| ISMIRA RECRUITMENT AGENCY | breezy | ismira | adapter-blocked | 393 | 393 | 8.36 | feed live with 393 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| KARE | breezy | kare | adapter-blocked | 436 | 436 | 7.69 | feed live with 436 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| KMG Prestige | breezy | kmg-prestige | adapter-blocked | 185 | 197 | 8.85 | feed live with 185 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Kimmel & Associates | breezy | kimmel-associates | adapter-blocked | 515 | 526 | 7.89 | feed live with 515 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| MTM LLC | breezy | mtm-llc | adapter-blocked | 88 | 117 | 7.11 | feed live with 88 jobs; repo adapter crashes on real payloads (location/company are dicts, title is  |
-| Meron Financial Agency | breezy | meron-financial-agency | adapter-blocked | 250 | 250 | 6.94 | feed live with 250 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| National Assemblers | breezy | national-assemblers-inc | adapter-blocked | 236 | 238 | 8.02 | feed live with 236 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Prep Academy Tutors | breezy | prep-academy-tutors | adapter-blocked | 337 | 337 | 6.69 | feed live with 337 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Reiss | breezy | reiss | adapter-blocked | 224 | 237 | 6.81 | feed live with 224 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Rinvio | breezy | rinvio | adapter-blocked | 312 | 312 | 7.38 | feed live with 312 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| SRS Merchandising | breezy | srs-merchandising | adapter-blocked | 274 | 468 | 6.43 | feed live with 274 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Sage Haus | breezy | sage-haus | adapter-blocked | 313 | 313 | 4.6 | feed live with 313 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Salmonjobs | breezy | salmonjobs | adapter-blocked | 149 | 149 | 5.82 | feed live with 149 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Salt City Trucking | breezy | salt-city-trucking | adapter-blocked | 272 | 260 | 5.64 | feed live with 272 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Seek Now | breezy | seeknow | adapter-blocked | 130 | 130 | 4.21 | feed live with 130 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Small Potato Trucking | breezy | small-potato-trucking | adapter-blocked | 275 | 284 | 4.71 | feed live with 275 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Surge Staffing | breezy | surge | adapter-blocked | 244 | 228 | 4.04 | feed live with 244 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| TalentMovers | breezy | talentmovers | adapter-blocked | 131 | 130 | 4.22 | feed live with 131 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Terrestris Global Solutions | breezy | terrestris-global-solutions | adapter-blocked | 156 | 155 | 4.68 | feed live with 156 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| ThirdChannel | breezy | thirdchannel-inc | adapter-blocked | 796 | 773 | 5.19 | feed live with 796 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Trueline | breezy | trueline | adapter-blocked | 167 | 168 | 4.52 | feed live with 167 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Turner Mining Group | breezy | turner-mining-group | adapter-blocked | 204 | 200 | 5.62 | feed live with 204 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Vanguard-IP | breezy | vanguard-ip | adapter-blocked | 294 | 283 | 4.52 | feed live with 294 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
-| Zifty | breezy | zifty | adapter-blocked | 127 | 128 | 4.76 | feed live with 127 jobs; repo adapter crashes on real payloads (location/company are dicts, title is |
+| ASB Freight Co. | breezy | asb-freight-co | validated | 150 | 150 | 4.89 |  |
+| Alchemy Financial Group | breezy | alchemy-financial-group | validated | 183 | 183 | 3.99 |  |
+| American Logistics Authority | breezy | american-logistics-authority | validated | 2760 | 2760 | 6.1 |  |
+| Beacon Inspection | breezy | beacon-inspection | validated | 121 | 121 | 5.01 |  |
+| Bitdeer Technologies Group | breezy | bitdeer | validated | 126 | 125 | 3.97 |  |
+| Blue Sky Hospitality Solutions | breezy | blue-sky-hospitality-solutions | validated | 175 | 181 | 3.43 |  |
+| Busha | breezy | busha | validated | 8 | 8 | 7.46 |  |
+| CENSUS SA | breezy | census | validated | 13 | 14 | 3.6 |  |
+| Caring Senior Service | breezy | caring | validated | 251 | 255 | 4.56 |  |
+| Chess Wizards | breezy | chess-wizards | validated | 254 | 250 | 3.75 |  |
+| Comprehensive Rehab Consultants | breezy | comprehensive-rehab-consultants | validated | 211 | 206 | 4.05 |  |
+| Dentsu Creative (MKTG) | breezy | mktg | validated | 203 | 203 | 4.25 |  |
+| DrHouse, Inc. | breezy | drhouse-inc | validated | 227 | 227 | 5.09 |  |
+| Ensemble Performing Arts | breezy | ensemble-performing-arts | validated | 169 | 171 | 3.67 |  |
+| Everstar | breezy | everstar | validated | 394 | 403 | 3.94 |  |
+| Family Resource Home Care | breezy | family-resource-home-care | validated | 295 | 295 | 4.43 |  |
+| Gold Care Homes | breezy | gold-care-homes | validated | 171 | 171 | 4.29 |  |
+| Haystack | breezy | hstk | validated | 1 | 1 | 4.86 |  |
+| Home Genius Exteriors | breezy | home-genius-exteriors | validated | 425 | 422 | 4.04 |  |
+| ISMIRA RECRUITMENT AGENCY | breezy | ismira | validated | 393 | 393 | 5.63 |  |
+| KARE | breezy | kare | validated | 436 | 436 | 3.76 |  |
+| KMG Prestige | breezy | kmg-prestige | validated | 185 | 197 | 4.43 |  |
+| Kimmel & Associates | breezy | kimmel-associates | validated | 515 | 526 | 4.11 |  |
+| MTM LLC | breezy | mtm-llc | validated | 88 | 117 | 4.13 |  |
+| Meron Financial Agency | breezy | meron-financial-agency | validated | 250 | 250 | 3.65 |  |
+| National Assemblers | breezy | national-assemblers-inc | validated | 236 | 238 | 4.99 |  |
+| Prep Academy Tutors | breezy | prep-academy-tutors | validated | 337 | 337 | 4.59 |  |
+| Reiss | breezy | reiss | validated | 224 | 237 | 4.57 |  |
+| Rinvio | breezy | rinvio | validated | 312 | 312 | 4.78 |  |
+| SRS Merchandising | breezy | srs-merchandising | validated | 274 | 468 | 3.02 |  |
+| Sage Haus | breezy | sage-haus | validated | 313 | 313 | 5.91 |  |
+| Salmonjobs | breezy | salmonjobs | validated | 149 | 149 | 4.04 |  |
+| Salt City Trucking | breezy | salt-city-trucking | validated | 271 | 260 | 4.14 |  |
+| Seek Now | breezy | seeknow | validated | 130 | 130 | 4.31 |  |
+| Small Potato Trucking | breezy | small-potato-trucking | validated | 275 | 284 | 4.29 |  |
+| Surge Staffing | breezy | surge | validated | 244 | 228 | 5.57 |  |
+| TalentMovers | breezy | talentmovers | validated | 131 | 130 | 4.36 |  |
+| Terrestris Global Solutions | breezy | terrestris-global-solutions | validated | 156 | 155 | 4.35 |  |
+| ThirdChannel | breezy | thirdchannel-inc | validated | 796 | 773 | 5.12 |  |
+| Trueline | breezy | trueline | validated | 167 | 168 | 3.88 |  |
+| Turner Mining Group | breezy | turner-mining-group | validated | 204 | 200 | 5.01 |  |
+| Vanguard-IP | breezy | vanguard-ip | validated | 294 | 283 | 4.38 |  |
+| Zifty | breezy | zifty | validated | 127 | 128 | 3.51 |  |
 |  ALO | greenhouse | aloyoga | validated | 668 | 763 | 9.25 |  |
 | AB InBev  | Growth Group | greenhouse | abinbev | validated | 47 | 60 | 5.1 |  |
 | ASM | greenhouse | asm | validated | 553 | 528 | 8.36 |  |
@@ -597,51 +504,51 @@ Estimated open roles covered: ~328,007 (dataset snapshot counts where available,
 | pmX GmbH | personio | pmx | validated | 126 | 124 | 8.59 |  |
 | rund ums grün AG | personio | garla | validated | 116 | 116 | 7.3 |  |
 | zahneins GmbH | personio | zahneinsgmbh | validated | 168 | 171 | 6.71 |  |
-| Arc | recruitee | vacancies | adapter-blocked | 5 | 2 | 6.89 | feed live with 5 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Arsipa GmbH | recruitee | arsipa | adapter-blocked | 138 | 117 | 8.78 | feed live with 138 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Avedo - Eine Marke der Ströer X GmbH | recruitee | avedo | adapter-blocked | 148 | 178 | 7.58 | feed live with 148 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Baker Tilly (Netherlands) B.V. | recruitee | bakertilly | adapter-blocked | 132 | 142 | 7.92 | feed live with 132 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Ballast Nedam | recruitee | ballastnedam | adapter-blocked | 144 | 142 | 9.59 | feed live with 144 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Bikeshift | recruitee | bikeshift | adapter-blocked | 136 | 134 | 7.41 | feed live with 136 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Boulangerie Ange | recruitee | boulangerieange | adapter-blocked | 268 | 287 | 6.19 | feed live with 268 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Careyn | recruitee | careyn | adapter-blocked | 318 | 320 | 4.29 | feed live with 318 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Clay Hospitality | recruitee | clay | adapter-blocked | 13 | 15 | 6.68 | feed live with 13 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Conclusion Services B.V. | recruitee | conclusion | adapter-blocked | 134 | 139 | 10.97 | feed live with 134 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Die Grenze BV | recruitee | diegrenze | adapter-blocked | 155 | 156 | 9.1 | feed live with 155 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Dura Vermeer | recruitee | duravermeer | adapter-blocked | 383 | 374 | 5.79 | feed live with 383 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| EWOR GmbH | recruitee | eworgmbh | adapter-blocked | 500 | 243 | 8.86 | feed live with 500 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Florence | recruitee | florence | adapter-blocked | 171 | 169 | 8.42 | feed live with 171 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| GGZ Rivierduinen | recruitee | rivierduinen | adapter-blocked | 183 | 188 | 12.73 | feed live with 183 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| GGz Breburg | recruitee | ggzbreburg | adapter-blocked | 130 | 123 | 9.66 | feed live with 130 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| GGz Centraal | recruitee | ggzcentraal | adapter-blocked | 286 | 276 | 10.44 | feed live with 286 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Huawei Technologies Canada Co., Ltd. | recruitee | huaweicanada | adapter-blocked | 189 | 186 | 9.45 | feed live with 189 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Hudson Manpower | recruitee | hudsonmanpower | adapter-blocked | 194 | 195 | 8.44 | feed live with 194 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Kenniscentrum Sociaal Domein | recruitee | kenniscentrumsociaaldomein | adapter-blocked | 192 | 172 | 8.98 | feed live with 192 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Koninklijke Sportfondsen Nederland B.V. | recruitee | koninklijkesportfondsennederlandbv | adapter-blocked | 152 | 165 | 9.01 | feed live with 152 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Kruger NearShore LLC - Rekluti | recruitee | easyapplyrekluti | adapter-blocked | 247 | 242 | 7.04 | feed live with 247 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Kruger NearShore LLC - Rekluti | recruitee | easyapplyrimutee | adapter-blocked | 247 | 242 | 15.41 | feed live with 247 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| L'Univers NOZ | recruitee | nozrecrute | adapter-blocked | 152 | 129 | 8.03 | feed live with 152 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Nord-Ostsee Automobile | recruitee | nordostseeautomobile | adapter-blocked | 127 | 128 | 10.93 | feed live with 127 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| PHW-Gruppe | recruitee | phw | adapter-blocked | 214 | 214 | 8.12 | feed live with 214 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| PIA Group Nederland | recruitee | piagroupnetherlands | adapter-blocked | 135 | 139 | 10.15 | feed live with 135 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| RTL | recruitee | rtl | adapter-blocked | 4 | 5 | 7.93 | feed live with 4 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Ritter von Gral GmbH | recruitee | rittervongralgmbh | adapter-blocked | 125 | 125 | 6.97 | feed live with 125 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Stichting Kwintes | recruitee | stichtingkwintes | adapter-blocked | 107 | 127 | 8.0 | feed live with 107 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Tab med GmbH | recruitee | tabmed | adapter-blocked | 293 | 293 | 6.67 | feed live with 293 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| TechBiz Global GmbH | recruitee | techbizglobal | adapter-blocked | 227 | 217 | 8.84 | feed live with 227 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Tether Operations Limited | recruitee | tether | adapter-blocked | 188 | 234 | 6.78 | feed live with 188 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Thuisgenoten | recruitee | werkenbijthuisgenoten | adapter-blocked | 132 | 128 | 9.31 | feed live with 132 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| TransPerfect | recruitee | tgs | adapter-blocked | 809 | 715 | 15.73 | feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| TransPerfect | recruitee | transperfect | adapter-blocked | 809 | 715 | 13.23 | feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| TransPerfect | recruitee | transperfect4 | adapter-blocked | 809 | 715 | 14.93 | feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| VDK Groep B.V. | recruitee | vdkgroep | adapter-blocked | 719 | 704 | 10.2 | feed live with 719 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| Vebego Facility Services Germany | recruitee | vebegofacilityservices3 | adapter-blocked | 89 | 120 | 8.47 | feed live with 89 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| VluchtelingenWerk | Vrijwilligers | recruitee | vluchtelingenwerkvrijwilligers | adapter-blocked | 292 | 287 | 7.18 | feed live with 292 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| aaff B.V. | recruitee | aaff | adapter-blocked | 333 | 349 | 5.89 | feed live with 333 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| bunq | recruitee | bunq | adapter-blocked | 16 | 23 | 6.3 | feed live with 16 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| cbs Corporate Business Solutions GmbH | recruitee | cbsconsulting | adapter-blocked | 201 | 185 | 11.43 | feed live with 201 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| deCircle | recruitee | decircletalentpartner | adapter-blocked | 252 | 252 | 8.25 | feed live with 252 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
-| zara | recruitee | zara | adapter-blocked | 8 | 8 | 8.58 | feed live with 8 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip()) |
+| Arc | recruitee | vacancies | validated | 5 | 2 | 5.7 |  |
+| Arsipa GmbH | recruitee | arsipa | validated | 138 | 117 | 6.33 |  |
+| Avedo - Eine Marke der Ströer X GmbH | recruitee | avedo | validated | 148 | 178 | 7.22 |  |
+| Baker Tilly (Netherlands) B.V. | recruitee | bakertilly | validated | 132 | 142 | 7.88 |  |
+| Ballast Nedam | recruitee | ballastnedam | validated | 144 | 142 | 9.67 |  |
+| Bikeshift | recruitee | bikeshift | validated | 136 | 134 | 7.72 |  |
+| Boulangerie Ange | recruitee | boulangerieange | validated | 266 | 287 | 4.24 |  |
+| Careyn | recruitee | careyn | validated | 316 | 320 | 3.15 |  |
+| Clay Hospitality | recruitee | clay | validated | 12 | 15 | 4.66 |  |
+| Conclusion Services B.V. | recruitee | conclusion | validated | 135 | 139 | 9.75 |  |
+| Die Grenze BV | recruitee | diegrenze | validated | 155 | 156 | 8.72 |  |
+| Dura Vermeer | recruitee | duravermeer | validated | 380 | 374 | 6.13 |  |
+| EWOR GmbH | recruitee | eworgmbh | validated | 500 | 243 | 4.9 |  |
+| Florence | recruitee | florence | validated | 171 | 169 | 7.44 |  |
+| GGZ Rivierduinen | recruitee | rivierduinen | validated | 182 | 188 | 7.02 |  |
+| GGz Breburg | recruitee | ggzbreburg | validated | 131 | 123 | 4.56 |  |
+| GGz Centraal | recruitee | ggzcentraal | validated | 286 | 276 | 6.72 |  |
+| Huawei Technologies Canada Co., Ltd. | recruitee | huaweicanada | validated | 189 | 186 | 7.4 |  |
+| Hudson Manpower | recruitee | hudsonmanpower | validated | 194 | 195 | 6.72 |  |
+| Kenniscentrum Sociaal Domein | recruitee | kenniscentrumsociaaldomein | validated | 192 | 172 | 7.19 |  |
+| Koninklijke Sportfondsen Nederland B.V. | recruitee | koninklijkesportfondsennederlandbv | validated | 150 | 165 | 6.86 |  |
+| Kruger NearShore LLC - Rekluti | recruitee | easyapplyrekluti | validated | 247 | 242 | 3.59 |  |
+| Kruger NearShore LLC - Rekluti | recruitee | easyapplyrimutee | validated | 247 | 242 | 9.05 |  |
+| L'Univers NOZ | recruitee | nozrecrute | validated | 152 | 129 | 4.49 |  |
+| Nord-Ostsee Automobile | recruitee | nordostseeautomobile | validated | 127 | 128 | 4.32 |  |
+| PHW-Gruppe | recruitee | phw | validated | 214 | 214 | 7.09 |  |
+| PIA Group Nederland | recruitee | piagroupnetherlands | validated | 135 | 139 | 8.34 |  |
+| RTL | recruitee | rtl | validated | 4 | 5 | 6.57 |  |
+| Ritter von Gral GmbH | recruitee | rittervongralgmbh | validated | 125 | 125 | 3.53 |  |
+| Stichting Kwintes | recruitee | stichtingkwintes | validated | 105 | 127 | 3.57 |  |
+| Tab med GmbH | recruitee | tabmed | validated | 293 | 293 | 6.01 |  |
+| TechBiz Global GmbH | recruitee | techbizglobal | validated | 227 | 217 | 7.68 |  |
+| Tether Operations Limited | recruitee | tether | validated | 188 | 234 | 7.88 |  |
+| Thuisgenoten | recruitee | werkenbijthuisgenoten | validated | 132 | 128 | 3.5 |  |
+| TransPerfect | recruitee | tgs | validated | 809 | 715 | 14.63 |  |
+| TransPerfect | recruitee | transperfect | validated | 809 | 715 | 8.86 |  |
+| TransPerfect | recruitee | transperfect4 | validated | 809 | 715 | 13.32 |  |
+| VDK Groep B.V. | recruitee | vdkgroep | validated | 720 | 704 | 8.02 |  |
+| Vebego Facility Services Germany | recruitee | vebegofacilityservices3 | validated | 89 | 120 | 6.03 |  |
+| VluchtelingenWerk | Vrijwilligers | recruitee | vluchtelingenwerkvrijwilligers | validated | 292 | 287 | 7.1 |  |
+| aaff B.V. | recruitee | aaff | validated | 333 | 349 | 6.38 |  |
+| bunq | recruitee | bunq | validated | 15 | 23 | 8.41 |  |
+| cbs Corporate Business Solutions GmbH | recruitee | cbsconsulting | validated | 201 | 185 | 7.62 |  |
+| deCircle | recruitee | decircletalentpartner | validated | 252 | 252 | 5.83 |  |
+| zara | recruitee | zara | validated | 8 | 8 | 8.0 |  |
 | AECOM | smartrecruiters | AECOM2 | validated | 1 | 5498 | 10.02 |  |
 | ALTEN | smartrecruiters | ALTEN | validated | 1 | 1192 | 12.34 |  |
 | ASOS | smartrecruiters | ASOS | validated | 1 | 67 | 13.69 |  |

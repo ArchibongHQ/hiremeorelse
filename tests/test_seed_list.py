@@ -62,23 +62,20 @@ class TestSeedList(unittest.TestCase):
 
     def test_every_shippable_source_has_boards(self):
         sources = {e["source"] for e in self.entries}
-        # Seven of the nine Tier A adapters are represented. Recruitee and
-        # Breezy are absent on purpose: their feeds are live but the repo
-        # adapters crash on real payloads (see docs/seed-list-validation.md
-        # "Blockers"), so no board of theirs can ship until the adapters
-        # are fixed. The seed list must not contain boards the scheduler
+        # All nine Tier A adapters are represented, Recruitee and Breezy
+        # included: their adapters were fixed 7 Dec 2026 for real payload
+        # shapes (bool `remote`, dict location/company, `name` title), and
+        # the 93 previously adapter-blocked boards now validate through
+        # them. The seed list must not contain boards the scheduler
         # cannot fetch.
-        self.assertEqual(sources, set(TIER_A) - {"recruitee", "breezy"})
-        self.assertNotIn("recruitee", sources)
-        self.assertNotIn("breezy", sources)
+        self.assertEqual(sources, set(TIER_A))
 
     def test_register_seed_list_registers_all_adapters(self):
         reg = registry.Registry()
         added = reg.register_seed_list(SEED)
         self.assertEqual(added, len(self.entries))
         self.assertEqual(len(reg.all_boards()), len(self.entries))
-        # Only the sources present in the seed list register an adapter
-        # (Recruitee/Breezy have no boards — see above).
+        # Every source present in the seed list registers an adapter.
         for name in {e["source"] for e in self.entries}:
             self.assertIsNotNone(reg.get(name))
             self.assertEqual(reg.get(name).tier, "A")
