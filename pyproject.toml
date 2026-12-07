@@ -19,6 +19,7 @@ sidecar = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9"]
 # to the labelled hash fallback without it (see discovery/ranking.py).
 vector = ["onnxruntime>=1.17", "transformers>=4.40", "tokenizers>=0.15",
           "lancedb>=0.18", "numpy>=1.26"]
+live = ["playwright>=1.40"]  # real browser driver (approval/live_driver.py); needs `playwright install chromium` once
 
 [tool.setuptools.packages.find]
 include = ["hiremeorelse", "hiremeorelse.*", "discovery", "discovery.*",
