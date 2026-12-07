@@ -8,6 +8,7 @@ Database file lives under the user's data directory, never in the repo.
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 
 SCHEMA_VERSION = 1
 
@@ -209,6 +210,31 @@ def total_cost_usd(conn: sqlite3.Connection, since: str | None = None) -> float:
             (since,),
         ).fetchone()
     return float(row[0])
+
+
+def quarantine_corrupt_db(path: str | Path) -> Path:
+    """Rename a corrupt database file aside — never delete it.
+
+    The corrupt file is kept at ``<name>.corrupt-<UTC timestamp>`` so
+    nothing is lost: the damage can be inspected or recovered by hand,
+    and a fresh database takes the original path. Returns the new
+    path. Raises :class:`FileNotFoundError` when there is no file to
+    quarantine.
+    """
+    import os
+    from datetime import datetime, timezone
+
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"no database file to quarantine: {path}")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    target = path.with_name(f"{path.name}.corrupt-{stamp}")
+    counter = 1
+    while target.exists():
+        counter += 1
+        target = path.with_name(f"{path.name}.corrupt-{stamp}-{counter}")
+    os.replace(path, target)
+    return target
 
 
 # ---------------------------------------------------------------------------

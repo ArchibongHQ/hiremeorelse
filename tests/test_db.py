@@ -8,6 +8,7 @@ from hiremeorelse.db import (
     TRACKER_COLUMNS,
     connect,
     init_db,
+    quarantine_corrupt_db,
     table_columns,
     total_cost_usd,
     tracker_columns,
@@ -111,6 +112,34 @@ class TestSchema(unittest.TestCase):
             table_columns(self.conn, "tracker; DROP TABLE tracker; --")
         with self.assertRaises(ValueError):
             table_columns(self.conn, "sqlite_master")
+
+    def test_approval_cards_table_exists(self):
+        # Approval wiring (7 Dec 2026): the queue's SQLite store.
+        self.assertIn("payload", table_columns(self.conn, "approval_cards"))
+        self.assertIn("status", table_columns(self.conn, "approval_cards"))
+
+
+class TestQuarantine(unittest.TestCase):
+    def test_quarantine_renames_and_preserves_bytes(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hiremeorelse.db"
+            path.write_bytes(b"garbage, not sqlite")
+            target = quarantine_corrupt_db(path)
+            self.assertFalse(path.exists())
+            self.assertTrue(target.exists())
+            self.assertEqual(target.read_bytes(), b"garbage, not sqlite")
+            self.assertTrue(target.name.startswith("hiremeorelse.db.corrupt-"))
+
+    def test_quarantine_missing_file_raises(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                quarantine_corrupt_db(Path(tmp) / "nope.db")
 
 
 if __name__ == "__main__":

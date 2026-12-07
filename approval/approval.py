@@ -618,7 +618,19 @@ class ApprovalQueue:
         self.store = store
         self.load_errors: list[str] = []
         if store is not None:
-            for data in store.load_all():
+            # The queue must never kill startup: a store that cannot be
+            # read right now (locked database, transient I/O) leaves
+            # the queue empty and records the failure. A corrupt store
+            # file is quarantined by the store's own connect path
+            # before this runs, so "cannot load" here is never
+            # corruption being silently swallowed.
+            try:
+                stored = store.load_all()
+            except Exception as exc:  # noqa: BLE001 - recorded, not raised
+                self.load_errors.append(
+                    f"queue store failed to load: {exc}")
+                stored = []
+            for data in stored:
                 try:
                     card = ApprovalCard.from_storage_dict(data)
                 except (ApprovalError, KeyError, TypeError, ValueError) as exc:

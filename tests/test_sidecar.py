@@ -423,26 +423,63 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(ok.status_code, 200)
         self.assertTrue(ok.json()["configured"])
 
-    def test_corrupt_database_is_503(self) -> None:
-        # Review fix (7 Dec 2026): a corrupt DB 500'd while /health lied
-        # ok. Now both the tracker read and /health report 503.
+    def test_corrupt_database_is_quarantined_not_503(self) -> None:
+        # Approval wiring (7 Dec 2026): a corrupt DB used to 503 every
+        # endpoint with no way back short of hand-deleting the file.
+        # Now the corrupt file is renamed aside (never deleted), a
+        # fresh database takes its place, /health reports "degraded"
+        # with the quarantine path, and reads work again.
         from fastapi.testclient import TestClient as _TC
 
         import tempfile as _tf
 
         tmp = _tf.TemporaryDirectory()
         db_path = Path(tmp.name) / "corrupt.db"
-        db_path.write_bytes(b"this is not a sqlite database at all")
+        garbage = b"this is not a sqlite database at all"
+        db_path.write_bytes(garbage)
         state = SidecarState(db_path=db_path, data_dir=Path(tmp.name) / "data")
         client = _TC(create_app(state))
         try:
-            self.assertEqual(client.get("/api/v1/health").status_code, 503)
+            health = client.get("/api/v1/health")
+            self.assertEqual(health.status_code, 200)
+            self.assertEqual(health.json()["status"], "degraded")
+            quarantined = Path(health.json()["database_quarantined"])
+            self.assertTrue(quarantined.exists())
+            self.assertEqual(quarantined.read_bytes(), garbage)
+            self.assertEqual(quarantined.name[: len("corrupt.db.corrupt-")],
+                             "corrupt.db.corrupt-")
             r = client.get("/api/v1/tracker")
-            self.assertEqual(r.status_code, 503)
-            self.assertEqual(r.json()["error"]["code"], "database_unavailable")
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.json(), [])
+            # The original path is a fresh, working database now.
+            self.assertTrue(db_path.exists())
+            self.assertEqual(client.get("/api/v1/health").json()["status"],
+                             "degraded")
         finally:
             client.close()
             tmp.cleanup()
+
+    def test_locked_database_is_not_quarantined(self) -> None:
+        # A locked database is NOT corruption: the file must never be
+        # renamed, and startup must not fail — the queue just starts
+        # empty and records the load failure.
+        import sqlite3 as _sqlite3
+
+        conn = self.state.connect()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            state2 = SidecarState(db_path=self.state.db_path,
+                                  data_dir=self.state.data_dir)
+        finally:
+            conn.rollback()
+            conn.close()
+        self.assertIsNone(state2.db_quarantined)
+        self.assertTrue(state2.queue.load_errors)
+        self.assertEqual(
+            [p for p in Path(self._tmp.name).glob("*.corrupt-*")], [])
+        # Once the lock clears, the same state reads the database.
+        rows = state2.tracker_rows()
+        self.assertEqual(rows, [])
 
     def test_master_resume_reupload_replaces_first(self) -> None:
         # Review fix (7 Dec 2026): the old code always INSERTed a new

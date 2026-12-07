@@ -66,6 +66,18 @@ def _iso_days_ago(days: int) -> str:
     return (_today() - timedelta(days=days)).isoformat()
 
 
+# Corruption signatures: only these quarantine the database file. A
+# locked, busy, read-only, or unreachable database is NOT corruption
+# — renaming it would destroy a healthy database another process is
+# using. Anything else re-raises and surfaces as 503, as before.
+_CORRUPT_DB_MARKERS = ("not a database", "malformed", "is encrypted")
+
+
+def _is_db_corruption(exc: sqlite3.DatabaseError) -> bool:
+    message = str(exc).lower()
+    return any(marker in message for marker in _CORRUPT_DB_MARKERS)
+
+
 class SidecarState:
     """Mutable sidecar state: DB, queue, registry, settings, sockets."""
 
@@ -83,6 +95,11 @@ class SidecarState:
             or (self.data_dir / "hiremeorelse.db")
         )
         self.preferences_path = self.data_dir / "preferences.json"
+        # Path of the quarantined database file, when the database this
+        # process opened turned out corrupt (see connect()). None when
+        # no quarantine happened; the flag lasts the process lifetime
+        # so /health keeps reporting the data loss.
+        self.db_quarantined: str | None = None
         # Persistent queue (approval wiring, 7 Dec 2026): cards live in
         # the approval_cards table, so a restart no longer empties the
         # queue. The store uses this state's quarantine-aware connect.
@@ -103,10 +120,39 @@ class SidecarState:
 
     # -- DB ---------------------------------------------------------------
     def connect(self) -> sqlite3.Connection:
-        conn = dbmod.connect(str(self.db_path))
-        dbmod.init_db(conn)
-        conn.row_factory = sqlite3.Row
-        return conn
+        """Open the database, quarantining a corrupt file first.
+
+        A corrupt database used to 503 every endpoint with no way back
+        short of hand-deleting the file. Now, when the open fails with
+        a corruption signature (not-a-database / malformed / encrypted),
+        the file is renamed aside (never deleted — see
+        ``dbmod.quarantine_corrupt_db``) and a fresh database is
+        created at the original path, so the app starts and keeps
+        working; /health reports ``degraded`` with the quarantine
+        path. Any other database error (locked, read-only, I/O) is
+        NOT quarantined and re-raises as before.
+        """
+        conn: sqlite3.Connection | None = None
+        try:
+            conn = dbmod.connect(str(self.db_path))
+            dbmod.init_db(conn)
+            conn.row_factory = sqlite3.Row
+            conn.execute("SELECT 1").fetchone()
+            return conn
+        except sqlite3.DatabaseError as exc:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:  # noqa: BLE001 - best-effort close
+                    pass
+            if (self.db_path.is_file() and _is_db_corruption(exc)):
+                quarantined = dbmod.quarantine_corrupt_db(self.db_path)
+                self.db_quarantined = str(quarantined)
+                conn = dbmod.connect(str(self.db_path))
+                dbmod.init_db(conn)
+                conn.row_factory = sqlite3.Row
+                return conn
+            raise
 
     def tracker_rows(self) -> list[dict]:
         conn = self.connect()
@@ -215,8 +261,11 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
     @app.get("/api/v1/health")
     def health() -> dict:
         # Review fix (7 Dec 2026): /health used to say ok while the DB
-        # was corrupt, because it never touched it. It now probes the DB;
-        # a corrupt/unreadable DB is 503, not a lying 200.
+        # was corrupt, because it never touched it. It now probes the DB.
+        # Approval wiring (7 Dec 2026): a corrupt DB is quarantined on
+        # open and a fresh one created, so health reports "degraded"
+        # with the quarantine path instead of a lying 200 or a dead
+        # 503 — the app works, and the data loss is visible.
         if st.mock:
             return {"status": "ok", "schema_version": 1}
         try:
@@ -228,6 +277,9 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
         except sqlite3.DatabaseError as exc:
             raise _error(503, "database_unavailable",
                          f"tracker database is unreadable: {exc}") from exc
+        if st.db_quarantined:
+            return {"status": "degraded", "schema_version": 1,
+                    "database_quarantined": st.db_quarantined}
         return {"status": "ok", "schema_version": 1}
 
     @app.get("/api/v1/dashboard/summary")
