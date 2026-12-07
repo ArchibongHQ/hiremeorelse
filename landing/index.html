@@ -30,9 +30,9 @@
   .dark .stat b { color: #eef0f5; }
   .dark .stat span { color: #c3cad6; }
   .dark section { max-width: 960px; }
-  .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; font-size: 17px; padding: 14px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
-  .btn-secondary { display: inline-block; background: #ffffff; color: #111827; border: 2px solid #111827; font-weight: 600; font-size: 17px; padding: 12px 22px; border-radius: 10px; text-decoration: none; min-height: 48px; }
-  .badge { display: inline-block; background: #111827; color: #ffffff; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; padding: 12px 16px; border: 1px solid transparent; border-radius: 8px; text-decoration: none; min-height: 48px; }
+  .btn-secondary { display: inline-block; background: #ffffff; color: #111827; border: 2px solid #111827; font-weight: 600; font-size: 17px; padding: 12px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
+  .badge { display: inline-block; background: #111827; color: #ffffff; border-radius: 6px; padding: 4px 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .hero { position: relative; overflow: hidden; padding: 96px 24px 80px; max-width: 960px; margin: 0 auto; }
   .hero-plane { position: absolute; inset: 0; pointer-events: none; }
   .hero-plane-back { background: #f5f7fa; transform: translateY(0px); }
@@ -46,28 +46,28 @@
   .loop li::before { counter-increment: step; content: counter(step); font-size: 28px; font-weight: 600; color: #92400e; }
   .tiers { grid-template-columns: repeat(3, 1fr); }
   .card { border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; }
-  .card h3 { margin-top: 0; }
+  h3 { margin-top: 0; }
   .stamp { display: inline-block; border: 3px solid #16a34a; color: #14532d; border-radius: 8px; padding: 8px 16px; font-weight: 700; letter-spacing: 0.08em; }
   .stats { display: flex; flex-wrap: wrap; gap: 24px; }
   .stat b { display: block; font-size: 32px; font-variant-numeric: tabular-nums; color: #111827; }
-  .stat span { color: #4b5565; font-size: 15px; }
+  .stat span { color: #4b5565; font-size: 16px; }
   .stream { background: #111827; color: #eef0f5; border-radius: 12px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.8; }
   .stream span { color: #c3cad6; }
   .stream b { color: #ffb800; font-weight: 600; }
   .demo-video { width: 100%; height: auto; display: block; border: 1px solid #e2e5ea; border-radius: 12px; background: #111827; }
   details { border-top: 1px solid #e2e5ea; padding: 16px 0; }
   summary { cursor: pointer; font-weight: 600; }
-  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; }
+  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 16px; }
   @media (max-width: 640px) {
     h1 { font-size: 34px; }
     h2 { font-size: 26px; }
-    section { padding: 56px 20px; }
+    section { padding: 64px 20px; }
     .steps, .tiers { grid-template-columns: 1fr; }
-    .hero { padding: 64px 20px 56px; }
+    .hero { padding: 64px 20px 64px; }
   }
   /* Motion: transform/opacity only, gated by prefers-reduced-motion. */
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1); }
     .reveal.in { opacity: 1; transform: translateY(0); }
     .stamp { opacity: 0; transform: scale(1.4) rotate(-8deg); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
     .stamp.in { opacity: 1; transform: scale(1) rotate(-4deg); }
@@ -80,9 +80,11 @@
 <body>
 
 <header class="hero" id="top">
-  <div class="hero-plane hero-plane-back" data-parallax="0.10"></div>
-  <div class="hero-plane hero-plane-mid" data-parallax="0.22"></div>
-  <div class="hero-plane hero-plane-fore" data-parallax="0.35"></div>
+  <div class="hero-planes" role="img" aria-label="Layered amber and blue planes over a pale background">
+    <div class="hero-plane hero-plane-back" data-parallax="0.10"></div>
+    <div class="hero-plane hero-plane-mid" data-parallax="0.22"></div>
+    <div class="hero-plane hero-plane-fore" data-parallax="0.35"></div>
+  </div>
   <div class="hero-copy">
     <p><a class="badge" href="https://github.com/ArchibongHQ/hiremeorelse">AGPL-3.0 — open source</a></p>
     <h1>Apply to 100 jobs. Every one tailored. Every one yours to approve.</h1>
@@ -182,7 +184,7 @@
 
 <section class="reveal">
   <h2>Questions, answered</h2>
-  <details><summary>Will it apply to jobs without asking me?</summary><p>No. L1 approve-each is the default. L2 and L3 are opt-in only and unlock only after Tier A submission reliability is proven.</p></details>
+  <details><summary>Will it apply to jobs without asking me?</summary><p>No. L1 approve-each is the default. L2 and L3 are opt-in only and become available only after Tier A submission reliability is proven.</p></details>
   <details><summary>Does it work with LinkedIn?</summary><p>It lists LinkedIn roles through JSearch, the only lawful route used. It does not automate LinkedIn Easy Apply. For LinkedIn roles you submit yourself, with the tailored PDF ready.</p></details>
   <details><summary>Where does my data live?</summary><p>On your machine: SQLite for profile, leads, and tracker; documents under your HireMeOrElse folder; API keys in the OS keychain. The hosted demo uses mock data only and cannot submit.</p></details>
   <details><summary>Which language models can it use?</summary><p>Any, through one interface: Anthropic, OpenAI, Google, OpenRouter, Ollama, plus opt-in CLI-subscription backends (Claude Code, Codex, Gemini, Copilot CLIs) with a ToS and account-risk warning. Model IDs are never hardcoded.</p></details>
@@ -190,7 +192,7 @@
   <details><summary>How do I know the CV will parse?</summary><p>Every generated PDF is compiled from the Jake's Resume template and checked with text extraction: your name first, contact details as literal text, no broken characters. A PDF that fails never reaches the approval queue.</p></details>
 </section>
 
-<section class="reveal">
+<section class="reveal" id="offer">
   <h2>Read the code, then run it</h2>
   <p class="muted">HireMeOrElse is AGPL-3.0. The repository carries a verified feature comparison and an honest note about what it learned from JustHireMe, AutoApplyr, and ai-job-search. It is a clean-room re-implementation: no competitor code is copied.</p>
   <p>
