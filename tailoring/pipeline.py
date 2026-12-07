@@ -39,6 +39,24 @@ from .tailor import TailoredResume, reorder_experience, tailor_resume
 from .templates import latex_to_text, render_cover_letter_latex, render_resume_latex
 from .writing import humanize_latex, lint_latex
 
+from hiremeorelse.llm import BudgetCapExceeded
+
+
+def _is_budget_cap(exc: BaseException) -> bool:
+    """True when ``exc`` is a BudgetCapExceeded, by module + name.
+
+    Identity (``isinstance``) is not enough: the heartbeat suite
+    deliberately evicts ``hiremeorelse.llm`` from ``sys.modules`` to
+    prove the digest path never imports it, so a later import creates
+    a second module object — and a second exception class. A budget
+    error must still stop the run no matter which copy raised it.
+    """
+    cls = type(exc)
+    return (
+        cls.__name__ == "BudgetCapExceeded"
+        and cls.__module__ == "hiremeorelse.llm"
+    ) or isinstance(exc, BudgetCapExceeded)
+
 
 @dataclass
 class TailoredDraft:
@@ -104,6 +122,8 @@ def tailor_application(
         state["attempt"] = attempt
         if client is None:
             tailored, letter_latex = _deterministic_draft(master, analysis, jd_text)
+            state["tailored"] = tailored
+            state["letter_latex"] = letter_latex
             return TailoredDraft(
                 tailored.latex, letter_latex,
                 tailored.keyword_coverage_pct, tailored.grounding_issues,
@@ -111,32 +131,51 @@ def tailor_application(
         try:
             tailored = tailor_resume(master, analysis, jd_text, client, style=style)
             letter = generate_cover_letter(master, analysis, jd_text, client)
-        except Exception:
+        except Exception as exc:
+            if _is_budget_cap(exc):
+                # A spent budget is not a transient failure: spend stops
+                # and the run reports failed (see the review_loop call
+                # below). It must not be swallowed into a fallback.
+                raise
             # Non-transient LLM failure inside a draft: fall back to the
             # deterministic package for this attempt, flagged below.
             tailored, letter_latex = _deterministic_draft(master, analysis, jd_text)
             state["deterministic"] = True
+            state["tailored"] = tailored
+            state["letter_latex"] = letter_latex
             return TailoredDraft(
                 tailored.latex, letter_latex,
                 tailored.keyword_coverage_pct, tailored.grounding_issues,
             )
+        state["tailored"] = tailored
+        state["letter_latex"] = letter.latex
         return TailoredDraft(
             tailored.latex, letter.latex,
             tailored.keyword_coverage_pct,
             list(tailored.grounding_issues) + list(letter.grounding_issues),
         )
 
-    review = review_loop(master, analysis, jd_text, drafter, review_client)
-    # Rebuild the final draft deterministically from the last attempt so
-    # the package holds the exact text that was reviewed.
-    if client is None or state.get("deterministic"):
+    try:
+        review = review_loop(master, analysis, jd_text, drafter, review_client)
+    except Exception as exc:
+        if _is_budget_cap(exc):
+            return TailoringPackage(
+                status="failed",
+                reasons=[f"LLM budget cap reached during tailoring: {exc}"],
+            )
+        raise
+    # Keep the last reviewed draft. The previous code rebuilt the final
+    # draft from scratch after the loop (2 extra LLM calls, up to 12 per
+    # JD) — and the rebuilt text was never the text that was reviewed.
+    # The drafter stashes each attempt's package in state; the last one
+    # is exactly what the reviewer passed or flagged.
+    tailored = state.get("tailored")
+    letter_latex = state.get("letter_latex", "")
+    if tailored is None:  # defensive: the loop always drafts at least once
         tailored, letter_latex = _deterministic_draft(master, analysis, jd_text)
         deterministic = True
     else:
-        tailored = tailor_resume(master, analysis, jd_text, client, style=style)
-        letter = generate_cover_letter(master, analysis, jd_text, client)
-        letter_latex = letter.latex
-        deterministic = False
+        deterministic = client is None or bool(state.get("deterministic"))
 
     # Writing layer on the final drafts (lint + humanizer; the humanizer
     # pass is reported, LaTeX is only mechanically adjusted).
