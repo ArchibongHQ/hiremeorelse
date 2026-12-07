@@ -3,6 +3,7 @@
 """Tests: reviewer loop, compile/verify, pipeline."""
 
 import unittest
+from unittest import mock
 
 from helpers_p2 import JD_TEXT, MASTER_DICT, REVIEW_FAIL_JSON, FakeLLMClient
 
@@ -160,14 +161,21 @@ class TestCoverLetterChecks(unittest.TestCase):
 
 class TestCompileVerify(unittest.TestCase):
     def test_tool_availability_checked_honestly(self):
+        # Honest, environment-independent: available_tools() must report
+        # exactly what the host actually has — no assumption about which
+        # tools are installed. (TeX Live was installed on this VM after
+        # these tests were written, so asserting "absent" is wrong here.)
+        import shutil
+
         tools = available_tools()
-        self.assertTrue(tools["pdftotext"])  # present on this VM
-        self.assertFalse(tools["pdflatex"])  # absent on this VM
-        self.assertFalse(tools["tectonic"])
-        self.assertFalse(tools["typst"])
+        for name in ("pdflatex", "tectonic", "typst", "pdftotext"):
+            self.assertEqual(tools[name], shutil.which(name) is not None, name)
 
     def test_compile_without_tool_reports_missing_not_success(self):
-        result = compile_latex("\\documentclass{article}\\begin{document}Hi\\end{document}")
+        # Deterministic no-tool scenario: hide every tool lookup instead
+        # of assuming the host has none installed.
+        with mock.patch("shutil.which", return_value=None):
+            result = compile_latex("\\documentclass{article}\\begin{document}Hi\\end{document}")
         self.assertFalse(result.success)
         self.assertFalse(result.tool_available)
         self.assertEqual(result.tool, "none")
@@ -224,10 +232,13 @@ class TestCompileVerify(unittest.TestCase):
 
 class TestPipeline(unittest.TestCase):
     def test_full_pipeline_ready_for_approval(self):
-        package = tailor_application(_master(), JD_TEXT, FakeLLMClient())
+        # No-tool scenario is forced deterministically (hide tool lookup)
+        # instead of assuming the host has no LaTeX compiler installed.
+        with mock.patch("shutil.which", return_value=None):
+            package = tailor_application(_master(), JD_TEXT, FakeLLMClient())
         self.assertEqual(package.status, "ready_for_approval")
         self.assertTrue(package.verification_passed)
-        self.assertFalse(package.compiled)  # no LaTeX tool on this VM
+        self.assertFalse(package.compiled)  # no LaTeX tool in this scenario
         self.assertEqual(package.compile_tool, "none")
         self.assertTrue(any("no LaTeX compiler" in r for r in package.reasons))
         self.assertIsNotNone(package.diff)
