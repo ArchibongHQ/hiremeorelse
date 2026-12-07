@@ -18,6 +18,7 @@ from tailoring.tailor import (
 )
 from tailoring.templates import (
     escape_latex,
+    escape_typst,
     latex_to_text,
     render_cover_letter_latex,
     render_resume_latex,
@@ -96,6 +97,13 @@ class TestTemplates(unittest.TestCase):
 
     def test_escape_latex(self):
         self.assertEqual(escape_latex("100% & co."), "100\\% \\& co.")
+
+    def test_escape_typst_braces(self):
+        # Gstack informational (7 Dec 2026): escape_typst() missed
+        # { and }, so a brace in a name/company broke the Typst
+        # preview compile (fail-visible, preview only).
+        self.assertEqual(escape_typst("Ada {Lovelace}"), "Ada \\{Lovelace\\}")
+        self.assertEqual(escape_typst("A * B # C"), "A \\* B \\# C")
 
     def test_cover_letter_paragraph_count_enforced(self):
         with self.assertRaises(ValueError):
