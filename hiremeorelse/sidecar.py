@@ -57,7 +57,7 @@ try:  # FastAPI is an optional dependency (sidecar extra).
         WebSocket,
         WebSocketDisconnect,
     )
-    from fastapi.responses import JSONResponse
+    from fastapi.responses import JSONResponse, Response
 except ImportError:  # pragma: no cover - import-time guard for stdlib-only installs
     FastAPI = None  # type: ignore[assignment]
 
@@ -446,7 +446,7 @@ def create_app(state: SidecarState | None = None,
         return rows
 
     @app.get("/api/v1/tracker/export")
-    def export_tracker(format: str = "json") -> str:
+    def export_tracker(format: str = "json") -> Response:
         rows = get_tracker()
         if format == "csv":
             buf = io.StringIO()
@@ -457,9 +457,14 @@ def create_app(state: SidecarState | None = None,
                     k: (json.dumps(v) if isinstance(v, (dict, list)) else v)
                     for k, v in r.items() if k in dbmod.TRACKER_COLUMNS
                 })
-            return buf.getvalue()
+            # A plain Response, not a bare str: FastAPI JSON-encodes a
+            # returned str, which wrapped the whole export in quotes
+            # and escaped every inner quote (the JSON export came back
+            # as a JSON string, not a JSON array).
+            return Response(content=buf.getvalue(), media_type="text/csv")
         if format == "json":
-            return json.dumps(rows, indent=2)
+            return Response(content=json.dumps(rows, indent=2),
+                            media_type="application/json")
         raise _error(400, "bad_format", "format must be csv or json")
 
     @app.patch("/api/v1/tracker/{job_id}")

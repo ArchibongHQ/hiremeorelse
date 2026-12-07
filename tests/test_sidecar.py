@@ -762,8 +762,15 @@ class TestSidecarAuth(unittest.TestCase):
                 pass
 
 
+@unittest.skipUnless(HAS_FASTAPI, "FastAPI not installed (sidecar extra)")
 class TestNotifications(unittest.TestCase):
-    """Native desktop notification endpoints (notifications/)."""
+    """Native desktop notification endpoints (notifications/).
+
+    Skipped with the rest of the sidecar tests when FastAPI is
+    absent — the sidecar is an optional extra. (Without this
+    decorator the four tests below errored with NameError on a
+    machine without FastAPI, because SidecarState is only imported
+    when HAS_FASTAPI.)"""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
