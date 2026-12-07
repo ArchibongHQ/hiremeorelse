@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HireMeOrElse — Apply to 100 jobs. Every one tailored. Every one yours to approve.</title>
 <meta name="description" content="HireMeOrElse is a local-first, open-source job application workbench. It discovers roles, tailors a CV and cover letter for each one, and submits only after you approve.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffb800'/%3E%3Ctext x='32' y='45' font-size='36' font-family='system-ui' font-weight='700' text-anchor='middle' fill='%23111827'%3EH%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hiremeorelse-archibonghq.netlify.app/">
+<meta property="og:title" content="HireMeOrElse — Apply to 100 jobs. Every one tailored. Every one yours to approve.">
+<meta property="og:description" content="HireMeOrElse finds open roles, tailors a CV and cover letter for each one, and submits only after you approve. Free and open source under AGPL-3.0.">
+<meta name="twitter:card" content="summary">
 <style>
   /* Persuade mode, minimal brief only. Literal hex colours, never var()
      for text/background. All text 4.5:1 or better against its background.
@@ -12,7 +19,7 @@
      and only when the visitor has not asked for reduced motion. */
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
-  body { background: #ffffff; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.6; }
+  body { background-color: #ffffff; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.6; }
   h1, h2, h3 { line-height: 1.15; font-weight: 600; color: #111827; }
   h1 { font-size: 44px; letter-spacing: -0.02em; }
   h2 { font-size: 32px; }
@@ -22,62 +29,154 @@
   a { color: #1d4ed8; }
   section { padding: 80px 24px; max-width: 960px; margin: 0 auto; }
   .dark { background: #111827; color: #eef0f5; }
-  .dark h2, .dark h3, .dark p { color: #eef0f5; }
-  .dark .muted { color: #c3cad6; }
-  /* Stats strip lives inside .dark: the light-theme ink colours on
-     .stat b / .stat span below are invisible on #111827 (1.00:1),
-     so the strip gets the dark-section palette already used above. */
-  .dark .stat b { color: #eef0f5; }
-  .dark .stat span { color: #c3cad6; }
+  .dark h2, .dark h3, .dark p { color: #eef0f5; background-color: #111827; }
+  .dark .muted { color: #c3cad6; background-color: #111827; }
+  /* Live stat fix, ported from the deployed page: the dark section's stat
+     numbers must be light on dark, never ink on ink (was 1.00:1). */
+  .dark .stat b { color: #eef0f5; background-color: #111827; }
+  .dark .stat span { color: #c3cad6; background-color: #111827; }
   .dark section { max-width: 960px; }
-  .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; padding: 12px 16px; border: 1px solid transparent; border-radius: 8px; text-decoration: none; min-height: 48px; }
+  .skip-link { position: absolute; left: 16px; top: -56px; background: #111827; color: #ffffff; padding: 12px 16px; border-radius: 8px; z-index: 10; }
+  .skip-link:focus { top: 8px; color: #ffffff; background-color: #111827; }
+  .text-link { display: inline-flex; align-items: center; min-height: 44px; color: #1d4ed8; font-weight: 600; }
+  .final-actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; font-size: 17px; padding: 16px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
   .btn-secondary { display: inline-block; background: #ffffff; color: #111827; border: 2px solid #111827; font-weight: 600; font-size: 17px; padding: 12px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
   .badge { display: inline-block; background: #111827; color: #ffffff; border-radius: 6px; padding: 4px 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
-  .hero { position: relative; overflow: hidden; padding: 96px 24px 80px; max-width: 960px; margin: 0 auto; }
+  .hero { position: relative; overflow: hidden; padding: 96px 24px 80px; max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: center; }
   .hero-plane { position: absolute; inset: 0; pointer-events: none; }
   .hero-plane-back { background: #f5f7fa; transform: translateY(0px); }
   .hero-plane-mid { background: radial-gradient(circle at 80% 20%, #fef3c7 0, #fef3c7 180px, transparent 181px); }
   .hero-plane-fore { background: radial-gradient(circle at 12% 85%, #dbeafe 0, #dbeafe 140px, transparent 141px); }
   .hero-copy { position: relative; }
-  .steps, .loop, .tiers, .pledges, .faq, .works { display: grid; gap: 16px; }
+  /* Subject plane: a real approval-queue card between the mid and foreground
+     planes. It sits in front of the blobs (occlusion) and moves at the
+     foreground rate; the mini stamp overlaps its edge. */
+  .hero-subject { position: relative; }
+  .queue-panel { position: relative; background: #ffffff; border: 1px solid #e2e5ea; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); transform: rotate(-2deg); }
+  .queue-panel p { margin: 0 0 12px; }
+  .queue-label { font-size: 14px; font-weight: 600; color: #4b5565; letter-spacing: 0.04em; }
+  .queue-role strong { display: block; font-size: 20px; }
+  .queue-role span { color: #4b5565; font-size: 15px; }
+  .queue-fit { font-size: 15px; }
+  .queue-fit b { font-variant-numeric: tabular-nums; }
+  .queue-actions span { display: inline-block; font-weight: 600; font-size: 15px; padding: 8px 16px; border-radius: 8px; }
+  .queue-approve { background: #ffb800; color: #111827; margin-right: 8px; }
+  .queue-skip { border: 2px solid #111827; color: #111827; }
+  .queue-stamp { position: absolute; right: 16px; bottom: -16px; margin: 0; border: 3px solid #16a34a; color: #14532d; background: #ffffff; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; transform: rotate(-4deg); }
+  .steps, .tiers, .pledges { display: grid; gap: 16px; }
   .steps { grid-template-columns: repeat(3, 1fr); }
-  .loop { counter-reset: step; }
+  /* Loop chapter: sticky rail on the left, the seven steps on the right. */
+  .loop-section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+  .loop-rail h2 { position: sticky; top: 24px; margin-top: 0; }
+  .loop { counter-reset: step; margin: 0; padding: 0; }
   .loop li { list-style: none; display: flex; gap: 16px; align-items: baseline; border-top: 1px solid #e2e5ea; padding-top: 16px; }
   .loop li::before { counter-increment: step; content: counter(step); font-size: 28px; font-weight: 600; color: #92400e; }
   .tiers { grid-template-columns: repeat(3, 1fr); }
   .card { border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; }
-  h3 { margin-top: 0; }
-  .stamp { display: inline-block; border: 3px solid #16a34a; color: #14532d; border-radius: 8px; padding: 8px 16px; font-weight: 700; letter-spacing: 0.08em; }
+  .steps h3, .tiers h3, .conventions h3, .pricing-narrow h3 { margin-top: 0; }
+  /* The stamp is the peak: its own act, a full-width centred stage, 2–3x
+     size, quiet space before it, the explainer after it. */
+  .stamp-stage { text-align: center; padding: 64px 0 48px; grid-column: 1 / -1; }
+  .stamp-explainer { grid-column: 1 / -1; text-align: center; }
+  .stamp { display: inline-block; border: 4px solid #16a34a; color: #14532d; border-radius: 8px; padding: 16px 32px; font-size: 40px; font-weight: 700; letter-spacing: 0.08em; }
+  /* Proof devices: architecture diagram, resume library, conventions. */
+  .diagram { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .diagram-node { border: 1px solid #e2e5ea; border-radius: 8px; padding: 8px 12px; font-size: 15px; font-weight: 600; background: #ffffff; }
+  .diagram-node-you { border: 2px solid #ffb800; background: #fffbeb; }
+  .diagram-arrow { color: #4b5565; font-weight: 600; }
+  .library { display: grid; grid-template-columns: 220px 32px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .library-source, .library-variant { border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; }
+  .library-source h3, .library-variant h3 { margin-top: 0; }
+  .library-arrow { text-align: center; font-size: 28px; font-weight: 600; color: #4b5565; padding-top: 16px; }
+  .coverage-bar { position: relative; height: 12px; background: #eef0f5; border-radius: 6px; margin: 12px 0 8px; }
+  .coverage-fill { display: block; width: 60%; height: 12px; background: #ffb800; border-radius: 6px; }
+  .coverage-mark { position: absolute; left: 60%; top: -22px; transform: translateX(-50%); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .conventions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .pricing-narrow { max-width: 640px; margin: 0 auto; }
+  /* Works with: a name grid, one cell per source, not a run-on paragraph. */
+  .works-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; align-items: start; }
+  .works-grid li { border: 1px solid #e2e5ea; border-radius: 10px; padding: 12px 16px; font-weight: 600; background: #ffffff; }
+  /* Never pledges: ruled cards, two columns. The rule draws on entry. */
+  .pledges { grid-template-columns: repeat(2, 1fr); }
+  .pledge-card { position: relative; border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; margin: 0; }
+  .pledge-card::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 3px; background: #111827; }
   .stats { display: flex; flex-wrap: wrap; gap: 24px; }
   .stat b { display: block; font-size: 32px; font-variant-numeric: tabular-nums; color: #111827; }
   .stat span { color: #4b5565; font-size: 16px; }
   .stream { background: #111827; color: #eef0f5; border-radius: 12px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.8; }
-  .stream span { color: #c3cad6; }
-  .stream b { color: #ffb800; font-weight: 600; }
+  .stream span { color: #c3cad6; background-color: #111827; }
+  .stream b { color: #ffb800; background-color: #111827; font-weight: 600; }
   .demo-video { width: 100%; height: auto; display: block; border: 1px solid #e2e5ea; border-radius: 12px; background: #111827; }
+  .stream-line { border-left: 3px solid transparent; padding-left: 8px; margin-left: -12px; }
+  .stream-line.live { background: rgba(255, 184, 0, 0.12); border-left-color: #ffb800; }
   details { border-top: 1px solid #e2e5ea; padding: 16px 0; }
-  summary { cursor: pointer; font-weight: 600; }
-  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 16px; }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; }
   @media (max-width: 640px) {
     h1 { font-size: 34px; }
     h2 { font-size: 26px; }
     section { padding: 64px 20px; }
     .steps, .tiers { grid-template-columns: 1fr; }
-    .hero { padding: 64px 20px 64px; }
+    .hero { padding: 64px 20px 64px; grid-template-columns: 1fr; gap: 32px; }
+    .queue-panel { transform: none; }
+    .queue-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    .loop-section { grid-template-columns: 1fr; gap: 16px; }
+    .loop-rail h2 { position: static; }
+    .pledges, .conventions { grid-template-columns: 1fr; }
+    .works-grid { grid-template-columns: 1fr; }
+    .library { grid-template-columns: 1fr; }
+    .library-arrow { transform: rotate(90deg); padding-top: 0; }
+    .stats { flex-direction: column; }
+    .diagram { flex-direction: column; align-items: flex-start; }
+    .diagram-arrow { transform: rotate(90deg); }
+    .stamp-stage { padding: 48px 0 40px; }
+    .stamp { font-size: 18px; padding: 12px 20px; }
+    /* Netlify injects a fixed "Powered by Netlify" badge (194x64) that is
+       not in this repo; on mobile it covers content, so the footer reserves
+       room for it instead of letting it sit over the last lines. */
+    footer { padding-bottom: 96px; }
   }
-  /* Motion: transform/opacity only, gated by prefers-reduced-motion. */
+  @media (max-width: 400px) {
+    /* Measured: the bold caps stamp is ~358px wide at 20px on this stack,
+       wider than a 320px viewport's 280px content width. 15px fits. */
+    .stamp { font-size: 15px; padding: 8px 12px; letter-spacing: 0.04em; }
+  }
+  /* Motion: transform/opacity only, gated by prefers-reduced-motion.
+     Default state is VISIBLE: the hidden state exists only when JS is
+     running (html.js), so a failed or blocked scroll.js never blanks the
+     page. Reveals are at most 300ms and vary by section: rise, stagger,
+     rule-draw, stream lines — never the same fade on every section. */
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1); }
-    .reveal.in { opacity: 1; transform: translateY(0); }
-    .stamp { opacity: 0; transform: scale(1.4) rotate(-8deg); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
-    .stamp.in { opacity: 1; transform: scale(1) rotate(-4deg); }
+    html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    html.js .reveal.in { opacity: 1; transform: translateY(0); }
+    html.js .reveal-rise { transform: translateY(24px); }
+    html.js .steps > :nth-child(2), html.js .tiers > :nth-child(2) { transition-delay: 40ms; }
+    html.js .steps > :nth-child(3), html.js .tiers > :nth-child(3) { transition-delay: 80ms; }
+    html.js .stats .stat:nth-child(2) { transition-delay: 40ms; }
+    html.js .stats .stat:nth-child(3) { transition-delay: 80ms; }
+    html.js .stats .stat:nth-child(5) { transition-delay: 40ms; }
+    html.js .stats .stat:nth-child(6) { transition-delay: 80ms; }
+    html.js .pledge-card::before { clip-path: inset(0 100% 0 0); transition: clip-path 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    html.js .pledge-card.in::before { clip-path: inset(0 0 0 0); }
+    html.js .pledge-card:nth-child(2)::before { transition-delay: 40ms; }
+    html.js .pledge-card:nth-child(3)::before { transition-delay: 80ms; }
+    html.js .pledge-card:nth-child(5)::before { transition-delay: 40ms; }
+    html.js .pledge-card:nth-child(6)::before { transition-delay: 80ms; }
+    html.js .stamp { opacity: 0; transform: scale(1.4) rotate(-8deg); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    html.js .stamp.in { opacity: 1; transform: scale(1) rotate(-4deg); }
+    html.js .stream-line { opacity: 0; transform: translateY(8px); transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease, border-color 250ms ease; }
+    html.js .stream.in .stream-line { opacity: 1; transform: translateY(0); }
+    html.js .stream.settled .stream-line { transition-delay: 0ms; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .reveal, .stamp { opacity: 1; transform: none; transition: none; }
+    .reveal, .stamp, .stream-line { opacity: 1; transform: none; transition: none; }
+    .pledge-card::before { clip-path: inset(0 0 0 0); transition: none; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="hero" id="top">
   <div class="hero-planes" role="img" aria-label="Layered amber and blue planes over a pale background">
@@ -86,31 +185,45 @@
     <div class="hero-plane hero-plane-fore" data-parallax="0.35"></div>
   </div>
   <div class="hero-copy">
-    <p><a class="badge" href="https://github.com/ArchibongHQ/hiremeorelse">AGPL-3.0 — open source</a></p>
+    <p><span class="badge">AGPL-3.0 — open source</span></p>
     <h1>Apply to 100 jobs. Every one tailored. Every one yours to approve.</h1>
     <p class="muted">HireMeOrElse finds open roles, checks each one is real and fresh, writes a CV and cover letter tailored to that exact job, and waits for your yes before anything is sent. It can prepare up to 100 tailored applications a day. Success is measured at 20 to 50 submitted a week.</p>
     <p><a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a></p>
     <p class="muted">Free and open source under AGPL-3.0. Desktop app for Windows, macOS, and Linux. No account needed to read the code.</p>
   </div>
+  <div class="hero-subject" data-parallax="0.35" role="img" aria-label="Approval queue card: Software Engineer, Backend at Greenhouse, fit score 88, waiting for approval">
+    <div class="queue-panel" aria-hidden="true">
+      <p class="queue-label">Approval queue · Demo</p>
+      <p class="queue-role"><strong>Software Engineer, Backend</strong><span>Greenhouse</span></p>
+      <p class="queue-fit">Fit score <b>88</b> — strong, worth tailoring</p>
+      <p class="queue-actions"><span class="queue-approve">Approve &amp; apply</span><span class="queue-skip">Skip</span></p>
+      <p class="queue-stamp">APPROVED BY YOU</p>
+    </div>
+  </div>
 </header>
 
+<main id="main">
 <section class="reveal">
   <h2>Watch it work</h2>
   <video class="demo-video" controls preload="metadata" poster="demo-poster.jpg" src="demo-video.mp4" aria-label="Demo video: the HireMeOrElse landing page, dashboard, approval queue, and tracker"></video>
   <p class="muted">32 seconds, no sound. Recorded from the mock-data demo — no real jobs, nothing submitted. Discover, tailor, approve, track.</p>
 </section>
 
-<section class="reveal">
+<section>
   <h2>Three steps, in order</h2>
   <div class="steps">
-    <div class="card"><h3>1. Discover</h3><p>Official ATS feeds first — Greenhouse, Lever, Ashby, Workday, and more — then RSS and community feeds. Fresh roles under 24 hours old come first.</p></div>
-    <div class="card"><h3>2. Tailor</h3><p>A tailored CV and cover letter for each role, built from your master resume only. Every PDF is checked so an ATS can read it before you ever see it.</p></div>
-    <div class="card"><h3>3. Approve</h3><p>You review the diff against your master resume, the cover letter, and the fit score. Nothing is submitted without your approval.</p></div>
+    <div class="card reveal"><h3>1. Discover</h3><p>Official ATS feeds first — Greenhouse, Lever, Ashby, Workday, and more — then RSS and community feeds. Fresh roles under 24 hours old come first.</p></div>
+    <div class="card reveal"><h3>2. Tailor</h3><p>A tailored CV and cover letter for each role, built from your master resume only. Every PDF is checked so an ATS can read it before you ever see it.</p></div>
+    <div class="card reveal"><h3>3. Approve</h3><p>You review the diff against your master resume, the cover letter, and the fit score. Nothing is submitted without your approval.</p></div>
   </div>
 </section>
 
-<section class="reveal">
-  <h2>What happens to each job</h2>
+<section class="reveal reveal-rise loop-section">
+  <div class="loop-rail">
+    <h2>What happens to each job</h2>
+    <p class="muted">Seven steps, every one visible. Nothing is hidden, nothing is sent without you.</p>
+  </div>
+  <div>
   <ol class="loop">
     <li><div><strong>Discover.</strong> <span class="muted">Adapters query official ATS feeds and RSS. No LinkedIn Easy Apply automation.</span></div></li>
     <li><div><strong>Quality gate.</strong> <span class="muted">Stale, thin, or red-flag postings are rejected before any language-model cost, with the reason logged.</span></div></li>
@@ -120,71 +233,131 @@
     <li><div><strong>Submit.</strong> <span class="muted">Clean submission on supported ATSs, graceful handoff where automation is not safe. Never more than 5 submissions an hour per source domain.</span></div></li>
     <li><div><strong>Track.</strong> <span class="muted">A 19-column spreadsheet records every application, with follow-up dates set automatically.</span></div></li>
   </ol>
-  <p><span class="stamp" id="approval-stamp">APPROVED BY YOU</span></p>
-  <p class="muted">The approval step is the product. The stamp above is the one moment to remember: a machine that does the drafting, and a person who does the deciding.</p>
+  </div>
+  <div class="stamp-stage"><span class="stamp" id="approval-stamp">APPROVED BY YOU</span></div>
+  <p class="muted stamp-explainer">The approval step is the product. The stamp above is the one moment to remember: a machine that does the drafting, and a person who does the deciding.</p>
 </section>
 
-<section class="reveal">
+<section>
   <h2>How much automation do you want?</h2>
   <div class="tiers">
-    <div class="card"><h3>L1 — Approve each</h3><p>The default, on every plan including free. Every application waits for your yes.</p></div>
-    <div class="card"><h3>L2 — Auto-apply above a score</h3><p>Opt-in only, on supported ATSs, after Tier A reliability is proven.</p></div>
-    <div class="card"><h3>L3 — Full autopilot</h3><p>Opt-in only, up to the daily cap, after Tier A reliability is proven.</p></div>
+    <div class="card reveal"><h3>L1 — Approve each</h3><p>The default, on every plan including free. Every application waits for your yes.</p></div>
+    <div class="card reveal"><h3>L2 — Auto-apply above a score</h3><p>Opt-in only, on supported ATSs, after Tier A reliability is proven.</p></div>
+    <div class="card reveal"><h3>L3 — Full autopilot</h3><p>Opt-in only, up to the daily cap, after Tier A reliability is proven.</p></div>
   </div>
 </section>
 
 <div class="dark">
-<section class="reveal">
+<section>
   <h2>Live from the demo</h2>
   <p class="muted">Demo data only. No real jobs, no real submissions. This is what the app shows while it works.</p>
   <div class="stats">
-    <div class="stat"><b>100</b><span>tailored applications per day, maximum</span></div>
-    <div class="stat"><b>20–50</b><span>submitted per week, the success measure</span></div>
-    <div class="stat"><b>5</b><span>digest emails a day, configurable 1–5</span></div>
-    <div class="stat"><b>19</b><span>columns in the tracker</span></div>
-    <div class="stat"><b>7</b><span>tools on the MCP server</span></div>
-    <div class="stat"><b>$0.046</b><span>estimated cost per application, recommended model mix</span></div>
+    <div class="stat reveal"><b>100</b><span>tailored applications per day, maximum</span></div>
+    <div class="stat reveal"><b>20–50</b><span>submitted per week, the success measure</span></div>
+    <div class="stat reveal"><b>5</b><span>digest emails a day, configurable 1–5</span></div>
+    <div class="stat reveal"><b>19</b><span>columns in the tracker</span></div>
+    <div class="stat reveal"><b>7</b><span>tools on the MCP server</span></div>
+    <div class="stat reveal"><b>$0.046</b><span>estimated cost per application, recommended model mix</span></div>
   </div>
   <h3 style="margin-top: 32px;">Watch it think</h3>
   <div class="stream" id="event-stream" aria-label="Demo event stream">
-    <div><b>discovered</b> <span>Greenhouse — Software Engineer, Backend</span></div>
-    <div><b>gate passed</b> <span>fresh posting, 240 words, no red flags</span></div>
-    <div><b>ranked</b> <span>fit score 88 — strong, worth tailoring</span></div>
-    <div><b>tailored</b> <span>resume + cover letter, cost $0.046</span></div>
-    <div><b>awaiting approval</b> <span>PDF verified for ATS text extraction</span></div>
+    <div class="stream-line"><b>discovered</b> <span>Greenhouse — Software Engineer, Backend</span></div>
+    <div class="stream-line"><b>gate passed</b> <span>fresh posting, 240 words, no red flags</span></div>
+    <div class="stream-line"><b>ranked</b> <span>fit score 88 — strong, worth tailoring</span></div>
+    <div class="stream-line"><b>tailored</b> <span>resume + cover letter, cost $0.046</span></div>
+    <div class="stream-line"><b>awaiting approval</b> <span>PDF verified for ATS text extraction</span></div>
   </div>
 </section>
 </div>
 
 <section class="reveal">
+  <h2>How a role moves through the app</h2>
+  <p class="muted">One pipeline, seven stages. The approval stage is yours — the app stops there until you say yes.</p>
+  <div class="diagram" role="list" aria-label="How a role moves through the app">
+    <span class="diagram-node" role="listitem">Discover</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node" role="listitem">Quality gate</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node" role="listitem">Rank</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node" role="listitem">Tailor</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node diagram-node-you" role="listitem">Approve — you decide</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node" role="listitem">Submit</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node" role="listitem">Track</span>
+  </div>
+</section>
+
+<section>
+  <h2>One master resume, every role tailored</h2>
+  <p class="muted">Your master resume is the one source. Every tailored version is built from it, checked, and shown to you before anything is sent.</p>
+  <div class="library">
+    <div class="library-source">
+      <h3>Master resume</h3>
+      <p>One source, never rewritten by the app. Every claim in a tailored CV must trace back to it.</p>
+    </div>
+    <div class="library-arrow" aria-hidden="true">→</div>
+    <div class="library-variant">
+      <h3>Software Engineer, Backend — Greenhouse</h3>
+      <p>Fit score 88 — strong, worth tailoring. Resume 2 pages or fewer, cover letter 1 page.</p>
+      <p>Keyword coverage: <b>60% minimum required</b></p>
+      <div class="coverage-bar"><span class="coverage-fill"></span><span class="coverage-mark">Minimum 60%</span></div>
+      <p class="muted">A draft below the minimum never reaches the approval queue. Keywords are added only where your resume truthfully supports them — never stuffed in after drafting.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Resume or CV — the same master, tailored per market</h2>
+  <p class="muted">Different markets call the same document by different names. The app builds it the same way either way: from your master resume only.</p>
+  <div class="conventions">
+    <div class="card"><h3>United States — resume</h3><p>Called a resume. Tailored to the role, checked so an ATS can read it, and shown to you for approval.</p></div>
+    <div class="card"><h3>United Kingdom and Ireland — CV</h3><p>Called a CV. The same tailored document, built the same way, from the same master resume.</p></div>
+  </div>
+  <p class="muted">Every tailored document is checked before you see it: your name first, contact details as literal text, no broken characters. A document that fails never reaches the approval queue.</p>
+</section>
+
+<section>
   <h2>Works with</h2>
-  <p>Greenhouse · Lever · Ashby · Workday · SmartRecruiters · Workable · Recruitee · Personio · Breezy · RSS feeds · Hacker News Who is Hiring · JSearch (the only route to LinkedIn, Indeed, and Glassdoor listings)</p>
+  <ul class="works-grid">
+    <li>Greenhouse</li>
+    <li>Lever</li>
+    <li>Ashby</li>
+    <li>Workday</li>
+    <li>SmartRecruiters</li>
+    <li>Workable</li>
+    <li>Recruitee</li>
+    <li>Personio</li>
+    <li>Breezy</li>
+    <li>RSS feeds</li>
+    <li>Hacker News Who is Hiring</li>
+    <li>JSearch — the only route to LinkedIn, Indeed, and Glassdoor listings</li>
+  </ul>
   <p class="muted">Nigerian boards (Jobberman, MyJobMag, Hot Nigerian Jobs) are in scope, pending a live probe. Until then, Nigeria coverage comes via JSearch and Google for Jobs, which index them.</p>
 </section>
 
-<section class="reveal">
+<section>
   <h2>Never</h2>
   <div class="pledges">
-    <p><strong>Never submits without your approval.</strong> L1 approve-each is the default.</p>
-    <p><strong>Never automates LinkedIn Easy Apply or Indeed apply.</strong> Those are covered by link-out or autofill, with you submitting.</p>
-    <p><strong>Never solves a CAPTCHA or evades fingerprinting.</strong> When an ATS blocks automation, the app hands off to your browser with the PDF already downloaded.</p>
-    <p><strong>Never invents a detail in your CV.</strong> No claim appears unless it is traceable to your master resume.</p>
-    <p><strong>Never promises to pass AI detectors.</strong> Detection evidence is mixed and unreliable; the app makes no such claim.</p>
-    <p><strong>Never hides its pricing.</strong> See below.</p>
+    <p class="pledge-card reveal"><strong>Never submits without your approval.</strong> L1 approve-each is the default.</p>
+    <p class="pledge-card reveal"><strong>Never automates LinkedIn Easy Apply or Indeed apply.</strong> Those are covered by link-out or autofill, with you submitting.</p>
+    <p class="pledge-card reveal"><strong>Never solves a CAPTCHA or evades fingerprinting.</strong> When an ATS blocks automation, the app hands off to your browser with the PDF already downloaded.</p>
+    <p class="pledge-card reveal"><strong>Never invents a detail in your CV.</strong> No claim appears unless it is traceable to your master resume.</p>
+    <p class="pledge-card reveal"><strong>Never promises to pass AI detectors.</strong> Detection evidence is mixed and unreliable; the app makes no such claim.</p>
+    <p class="pledge-card reveal"><strong>Never hides its pricing.</strong> See below.</p>
   </div>
 </section>
 
-<section class="reveal">
+<section id="offer">
   <h2>Pricing</h2>
+  <div class="pricing-narrow">
   <div class="card">
     <h3>Free — AGPL-3.0</h3>
     <p>The desktop app is free and open source. You bring your own language-model API key (or your own logged-in CLI, opt-in, with a warning about account risk). There is no paid tier and no subscription. Language-model usage costs about $0.046 per application on the recommended model mix, paid to your provider, capped by a daily budget you set.</p>
+    <p><a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a></p>
+  </div>
   </div>
 </section>
 
-<section class="reveal">
+<section>
   <h2>Questions, answered</h2>
-  <details><summary>Will it apply to jobs without asking me?</summary><p>No. L1 approve-each is the default. L2 and L3 are opt-in only and become available only after Tier A submission reliability is proven.</p></details>
+  <details><summary>Will it apply to jobs without asking me?</summary><p>No. L1 approve-each is the default. L2 and L3 are opt-in only and available only after Tier A submission reliability is proven.</p></details>
   <details><summary>Does it work with LinkedIn?</summary><p>It lists LinkedIn roles through JSearch, the only lawful route used. It does not automate LinkedIn Easy Apply. For LinkedIn roles you submit yourself, with the tailored PDF ready.</p></details>
   <details><summary>Where does my data live?</summary><p>On your machine: SQLite for profile, leads, and tracker; documents under your HireMeOrElse folder; API keys in the OS keychain. The hosted demo uses mock data only and cannot submit.</p></details>
   <details><summary>Which language models can it use?</summary><p>Any, through one interface: Anthropic, OpenAI, Google, OpenRouter, Ollama, plus opt-in CLI-subscription backends (Claude Code, Codex, Gemini, Copilot CLIs) with a ToS and account-risk warning. Model IDs are never hardcoded.</p></details>
@@ -195,12 +368,13 @@
 <section class="reveal" id="offer">
   <h2>Read the code, then run it</h2>
   <p class="muted">HireMeOrElse is AGPL-3.0. The repository carries a verified feature comparison and an honest note about what it learned from JustHireMe, AutoApplyr, and ai-job-search. It is a clean-room re-implementation: no competitor code is copied.</p>
-  <p>
+  <p class="final-actions">
     <a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a>
-    &nbsp;<a class="btn-secondary" href="https://github.com/ArchibongHQ/hiremeorelse">Star it on GitHub</a>
+    <a class="text-link" href="https://github.com/ArchibongHQ/hiremeorelse">Star it on GitHub</a>
   </p>
   <p class="muted">Maintainer: Peter Archibong (ArchibongHQ).</p>
 </section>
+</main>
 
 <footer>
   <p>HireMeOrElse — local-first job application workbench. Apply to 100 jobs. Every one tailored. Every one yours to approve.</p>
