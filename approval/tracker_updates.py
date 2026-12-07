@@ -2,7 +2,7 @@
 # HireMeOrElse — Phase 3 Approval Interface + Submission Engine. AGPL-3.0.
 """Tracker updates (PRD §10; Plan §8).
 
-Wires submission outcomes into the 19-column tracker (P0
+Wires submission outcomes into the 20-column tracker (P0
 ``hiremeorelse.tracker`` / ``hiremeorelse.db``). Rules:
 
 - Status transitions go ONLY through the controlled vocabulary —
