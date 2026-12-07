@@ -98,6 +98,66 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(r.status_code, 409)
         self.assertEqual(r.json()["error"]["code"], "latex_unavailable")
 
+    def test_edit_with_stubbed_compiler_verifies_against_profile(self) -> None:
+        # Regression test: the edit endpoint once passed the card id
+        # positionally to assert_text_layer (whose name is keyword-only)
+        # and read result.stderr (CompileResult has .log) — both raised
+        # before any verification ran, so edit always 500'd. With the
+        # compiler stubbed, a good edit must return 200.
+        from unittest.mock import patch
+
+        from tailoring.compile_verify import CompileResult
+
+        conn = self.state.connect()
+        conn.execute(
+            "INSERT INTO profiles (full_name, email, phone, linkedin_url,"
+            " master_resume_text) VALUES (?,?,?,?,?)",
+            ("Ada Lovelace", "ada@example.com", "+234 800 000 0000", "",
+             "Ada Lovelace"),
+        )
+        conn.commit()
+        conn.close()
+        self.state.queue.add(make_card("lead-004"))
+        fake = CompileResult(tool="pdflatex", tool_available=True,
+                             success=True, pdf_path="/tmp/fake-resume.pdf",
+                             log="")
+        extracted = ("Ada Lovelace\nada@example.com\n+234 800 000 0000\n"
+                     "Summary\nSkills\nExperience\n")
+        with patch("tailoring.compile_verify.available_tools",
+                   return_value={"latex": True}), \
+            patch("tailoring.compile_verify.compile_latex",
+                  return_value=fake), \
+            patch("tailoring.compile_verify.extract_text_from_pdf",
+                  return_value=extracted):
+            r = self.client.post("/api/v1/approvals/lead-004/edit",
+                                 json={"latex": "\\documentclass{article}"})
+        self.assertEqual(r.status_code, 200, r.text)
+        # The card stays pending after an edit (by design — the new diff
+        # must be reviewed before approval); the materials were replaced.
+        self.assertEqual(r.json()["status"], "pending")
+        self.assertIn("documentclass", self.state.queue.get("lead-004").resume_latex)
+
+    def test_edit_compile_failure_reports_log_not_500(self) -> None:
+        # The compile-failed branch reads result.log (CompileResult has no
+        # .stderr); a failure must be an honest 409, never a 500.
+        from unittest.mock import patch
+
+        from tailoring.compile_verify import CompileResult
+
+        self.state.queue.add(make_card("lead-005"))
+        fake = CompileResult(tool="pdflatex", tool_available=True,
+                             success=False, pdf_path=None,
+                             log="Emergency stop.")
+        with patch("tailoring.compile_verify.available_tools",
+                   return_value={"latex": True}), \
+            patch("tailoring.compile_verify.compile_latex",
+                  return_value=fake):
+            r = self.client.post("/api/v1/approvals/lead-005/edit",
+                                 json={"latex": "\\documentclass{article}"})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "compile_failed")
+        self.assertIn("Emergency stop", r.json()["error"]["message"])
+
     def test_sources_lists_tier_a(self) -> None:
         names = {s["source"] for s in self.client.get("/api/v1/sources").json()}
         self.assertIn("greenhouse", names)
@@ -119,6 +179,22 @@ class TestSidecar(unittest.TestCase):
                                json={"autonomy_level": "L2"})
         self.assertEqual(l2.status_code, 409)
         self.assertEqual(l2.json()["error"]["code"], "autonomy_not_proven")
+
+    def test_settings_never_echoes_unknown_keys(self) -> None:
+        # Review fix (7 Dec 2026): a stray key in the stored preferences
+        # file (e.g. an api_key copied in from an example config) must
+        # never be echoed back by GET /api/v1/settings.
+        import json as _json
+
+        poisoned = {
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid", "api_key": "sk-live-should-never-appear",
+        }
+        self.state.preferences_path.write_text(_json.dumps(poisoned))
+        got = self.client.get("/api/v1/settings").json()
+        self.assertNotIn("api_key", got)
+        self.assertNotIn("sk-live-should-never-appear", _json.dumps(got))
+        self.assertIn("error", got)  # invalid file: reported, not echoed
 
     def test_mcp_tools_seven(self) -> None:
         tools = self.client.get("/api/v1/mcp/tools").json()

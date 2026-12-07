@@ -377,11 +377,30 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
                          "document cannot be re-verified.")
         result = compile_latex(latex, basename="resume")
         if not result.pdf_path:
-            raise _error(409, "compile_failed", result.stderr or "LaTeX compile failed")
+            raise _error(409, "compile_failed", result.log or "LaTeX compile failed")
         text = ""
         from tailoring.compile_verify import extract_text_from_pdf
         text = extract_text_from_pdf(result.pdf_path)
-        assertions = assert_text_layer(text, card_id)
+        # The text-layer assertions need the candidate's identity from the
+        # stored master profile — the card id is not a name (a previous
+        # version passed it positionally, which raised before any check ran).
+        conn = st.connect()
+        try:
+            row = conn.execute(
+                "SELECT full_name, email, phone, linkedin_url FROM profiles"
+                " ORDER BY rowid DESC LIMIT 1"
+            ).fetchone()
+        finally:
+            conn.close()
+        if not row or not row[0]:
+            raise _error(409, "no_master_resume",
+                         "No master resume is stored, so the edited document"
+                         " cannot be verified against your name. Upload a"
+                         " master resume first.")
+        assertions = assert_text_layer(
+            text, name=row[0], email=row[1] or "", phone=row[2] or "",
+            linkedin_url=row[3] or "",
+        )
         if not all(a.passed for a in assertions):
             failed = [a.name for a in assertions if not a.passed]
             raise _error(409, "verification_failed",
@@ -421,8 +440,23 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
 
     @app.get("/api/v1/settings")
     def get_settings() -> dict:
+        # Review fix (7 Dec 2026): the stored file is validated on load
+        # and only known preference fields are returned — a stray key
+        # (e.g. an api_key copied in from an example config) is never
+        # echoed back to a localhost caller.
+        from hiremeorelse.config import ConfigError, Preferences
+
         loaded = st.load_preferences()
-        settings = loaded["preferences"] or {}
+        settings: dict
+        if loaded["preferences"] is None:
+            settings = {}
+        else:
+            try:
+                settings = Preferences.from_dict(
+                    loaded["preferences"]).to_dict()
+            except ConfigError:
+                settings = {"error": "stored preferences file is invalid; "
+                                     "re-save settings to repair it"}
         settings["configured"] = loaded["configured"]
         settings["llm_key_present"] = bool(
             os.environ.get("HIREMEORELSE_LLM_API_KEY")
