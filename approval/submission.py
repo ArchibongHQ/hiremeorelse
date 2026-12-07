@@ -251,6 +251,20 @@ def open_ashby_gate(flags: ReliabilityFlags, forms_tested: int) -> None:
 
     Requires ``forms_tested >= 20`` real Ashby forms (R9); fewer raises
     and leaves the gate closed.
+
+    SAFE DEFAULT (decision, 7 Dec 2026 — do not weaken it): the 20-form
+    live matrix ran that day and came back 0/20 automatable — every
+    form carries a dormant invisible reCAPTCHA badge (Enterprise
+    anchor iframe, ``recaptcha.net``, 256x60, ``visibility:hidden``,
+    same site key ``6LezdY0tAAAAAEnollNLCAI0z1VDGwM7AzGrU4XZ`` on all
+    probed forms; evidence in
+    ``live_proof/results/ashby_matrix_2026-12-07.md``). A dormant
+    badge counts as CAPTCHA present: the detector was NOT changed to
+    ignore it, and this function must NOT be called on the strength
+    of "20 forms tested" alone — the gate opens only after a matrix
+    that actually passes (forms automatable, no challenge in the DOM)
+    and a human decision. Until then the gate stays closed and Ashby
+    submissions hand off.
     """
     if forms_tested < ASHBY_TEST_MATRIX_MIN_FORMS:
         raise ReliabilityNotProvenError(
@@ -304,6 +318,33 @@ def tier_for_source(source: str) -> str:
     if source in ("email", "smtp"):
         return "email"
     return "unknown"
+
+
+# ---------------------------------------------------------------------------
+# Submit-button selectors — per ATS source (live-proved 7 Dec 2026)
+# ---------------------------------------------------------------------------
+# The engine used to hardcode ``button[type=submit]``. That matches
+# Greenhouse and Ashby forms, but Lever's real submit button is
+# ``type="button"`` with the text "SUBMIT APPLICATION" — the hardcoded
+# selector matched only Lever's empty hidden ``type="submit"`` button,
+# so the engine could never click submit on Lever (live observation,
+# ``live_proof/results/lever_hcaptcha_2026-12-07.md``). Each source
+# gets the selector its real forms use; unknown sources keep the
+# default. The dangerous-click guard still runs on the label read
+# through the same selector before any click, and the CAPTCHA rules
+# are untouched: a Lever form with hCaptcha in the DOM still hands
+# off before this selector is ever used.
+DEFAULT_SUBMIT_SELECTOR = "button[type=submit]"
+SUBMIT_SELECTORS = {
+    "lever": 'button[type=button]:has-text("SUBMIT APPLICATION")',
+}
+
+
+def submit_selector_for_source(source: str) -> str:
+    """CSS selector for the submit button on ``source``'s real forms."""
+    return SUBMIT_SELECTORS.get(
+        (source or "").strip().lower(), DEFAULT_SUBMIT_SELECTOR
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -504,7 +545,13 @@ class FakeDriver:
 
     def element_label(self, selector: str) -> str:
         self.calls.append(("element_label", selector))
-        return self.submit_label if selector == "button[type=submit]" else ""
+        # The label of the submit button, whatever per-source selector
+        # the engine used to address it (default ``button[type=submit]``
+        # or a per-source selector such as Lever's ``type="button"``
+        # one). Any other selector returns "".
+        if selector in (DEFAULT_SUBMIT_SELECTOR, *SUBMIT_SELECTORS.values()):
+            return self.submit_label
+        return ""
 
     def current_url(self) -> str:
         self.calls.append(("current_url",))
@@ -1023,10 +1070,13 @@ class SubmissionEngine:
         # — the guard was dead in the engine path (review fix, 7 Dec 2026).
         # An empty label falls back to the declared one; a real driver is
         # contractually required to return the actual text.
-        label = driver.element_label("button[type=submit]") or "submit application"
+        # The selector is per-source: Lever's real submit button is
+        # type="button", not type="submit" (live observation, 7 Dec 2026).
+        selector = submit_selector_for_source(request.source)
+        label = driver.element_label(selector) or "submit application"
         check_click_target(label)
         self._check_deadline(started)
-        driver.click("button[type=submit]", label=label)
+        driver.click(selector, label=label)
         self._check_deadline(started)
 
 
