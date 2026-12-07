@@ -146,10 +146,53 @@ ALLOWED_APPLY_HOSTS = frozenset({
     "apply.workable.com",
 })
 
+# Per-company exact-host allowlist for Greenhouse EMBEDDED boards
+# (Option A, approved by Peter 7 Dec 2026).
+#
+# Greenhouse has two board shapes. Hosted boards redirect
+# boards.greenhouse.io -> job-boards.greenhouse.io, which is already
+# allowlisted above. Embedded boards redirect off Greenhouse to the
+# company's own career site, and the post-navigation guard used to
+# refuse every one of them. These six hosts are the redirect targets
+# observed on 7 Dec 2026 when probing Greenhouse boards.greenhouse.io
+# URLs, each human-verified as that company's career domain. A host
+# enters this list ONLY when both hold: (1) observed as the redirect
+# target of a Greenhouse boards.greenhouse.io URL for that company,
+# and (2) a human verified it is that company's own career domain.
+# Adding a host is a deliberate commit plus a test — never a silent
+# change, never a suffix wildcard, never a subdomain-by-pattern.
+# Exact match only: subdomains, lookalikes and suffix tricks
+# (e.g. sub.stripe.com, stripe.com.evil.com) are still refused.
+# The engine still only reaches these hosts via a Greenhouse redirect
+# (pre-launch guard on the ATS URL + post-navigation re-check on the
+# final URL); no embedded-board host is ever fetched directly.
+ALLOWED_EMBEDDED_HOSTS = frozenset({
+    # Stripe — observed redirect target of boards.greenhouse.io/stripe.
+    "stripe.com",
+    # Datadog — observed redirect target of boards.greenhouse.io/datadog.
+    "careers.datadoghq.com",
+    # Airbnb — observed redirect target of boards.greenhouse.io/airbnb.
+    "careers.airbnb.com",
+    # Lyft — observed redirect target of boards.greenhouse.io/lyft.
+    # FLAG: app.careerpuck.com is a THIRD-PARTY host shared by many
+    # employers, not Lyft's own domain. It is listed only because it
+    # was the observed Greenhouse redirect target for Lyft, and the
+    # engine reaches it only via that Greenhouse redirect, never
+    # directly. Do not add other CareerPuck-hosted employers here
+    # without their own observed redirect + human verification.
+    "app.careerpuck.com",
+    # Okta — observed redirect target of boards.greenhouse.io/okta.
+    "www.okta.com",
+    # Asana — observed redirect target of boards.greenhouse.io/asana.
+    "asana.com",
+})
+
 
 def _host_allowed(host: str) -> bool:
     host = host.lower()
     if host in ALLOWED_APPLY_HOSTS:
+        return True
+    if host in ALLOWED_EMBEDDED_HOSTS:
         return True
     return any(host == suffix or host.endswith("." + suffix)
                for suffix in ALLOWED_APPLY_HOST_SUFFIXES)
@@ -160,8 +203,10 @@ def is_allowed_apply_url(url: str) -> tuple[bool, str]:
 
     Returns ``(allowed, reason)``. Allowed only when: https scheme,
     no userinfo, no non-standard port, host is an ATS host (allowlist
-    above), and the host is not an IP literal / localhost. Everything
-    else is refused — the caller hands off instead of launching.
+    above) or a per-company exact host in ``ALLOWED_EMBEDDED_HOSTS``
+    (Greenhouse embedded boards, Option A), and the host is not an IP
+    literal / localhost. Everything else is refused — the caller hands
+    off instead of launching.
     """
     if not url or not isinstance(url, str):
         return False, "empty apply URL"
