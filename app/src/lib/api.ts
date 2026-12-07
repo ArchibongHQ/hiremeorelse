@@ -10,7 +10,7 @@
 //   VITE_HME_API=sidecar (approval wiring, 7 Dec 2026).
 // The UI never knows which adapter it talks to.
 
-import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TrackerRow, WhatsAppPatch, WhatsAppStatus } from "./types";
+import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TelegramSettings, TrackerRow, WhatsAppPatch, WhatsAppStatus } from "./types";
 import { MOCK_APPROVALS, MOCK_SETTINGS, MOCK_SOURCES, MOCK_SUMMARY, MOCK_TRACKER } from "./mockData";
 
 export interface ApiClient {
@@ -31,6 +31,14 @@ export interface ApiClient {
   updateWhatsApp(patch: WhatsAppPatch): Promise<WhatsAppStatus>;
   testWhatsApp(): Promise<{ sent: boolean; message_id: string | null }>;
   sendWhatsAppDigest(): Promise<{ sent: boolean; message_id: string | null }>;
+  getTelegramSettings(): Promise<TelegramSettings>;
+  getTelegramChats(): Promise<{ chat_id: string; title: string }[]>;
+  updateTelegramSettings(patch: Partial<TelegramSettings>): Promise<TelegramSettings>;
+  /** Link the user's own Telegram bot. The token goes to the OS keychain
+      via the Rust backend and is never returned by any call. */
+  linkTelegram(botToken: string, chatId: string): Promise<{ linked: boolean; bot_username: string | null }>;
+  unlinkTelegram(): Promise<void>;
+  sendTelegramTest(): Promise<void>;
 }
 
 const SIDECAR = "http://127.0.0.1:8765/api/v1";
@@ -67,6 +75,28 @@ export class SidecarApi implements ApiClient {
   updateWhatsApp = (patch: WhatsAppPatch) => sidecar<WhatsAppStatus>("/channels/whatsapp", { method: "PATCH", body: JSON.stringify(patch) });
   testWhatsApp = () => sidecar<{ sent: boolean; message_id: string | null }>("/channels/whatsapp/test", { method: "POST", body: "{}" });
   sendWhatsAppDigest = () => sidecar<{ sent: boolean; message_id: string | null }>("/channels/whatsapp/send-digest", { method: "POST", body: "{}" });
+  getTelegramSettings = () => sidecar<TelegramSettings>("/telegram/settings");
+  getTelegramChats = () => sidecar<{ chat_id: string; title: string }[]>("/telegram/chats");
+  updateTelegramSettings = (patch: Partial<TelegramSettings>) =>
+    sidecar<TelegramSettings>("/telegram/settings", { method: "PATCH", body: JSON.stringify(patch) });
+  linkTelegram = async (botToken: string, chatId: string) => {
+    // The token goes to the OS keychain through the Rust backend, never
+    // to the sidecar directly from the UI: keychain_set stores it, then
+    // telegram_handshake hands it to the sidecar over loopback. Both
+    // calls need the desktop app — in a plain browser (demo) they fail
+    // with a clear message instead of a silent no-op.
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("keychain_set", { provider: "telegram", secret: botToken });
+    const result = await invoke<{ linked: boolean; bot_username: string | null }>(
+      "telegram_handshake", { chatId });
+    return result;
+  };
+  unlinkTelegram = async () => {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("keychain_delete", { provider: "telegram" });
+    await sidecar<void>("/telegram/unlink", { method: "POST" });
+  };
+  sendTelegramTest = () => sidecar<void>("/telegram/test", { method: "POST" });
 }
 
 /** Mock adapter (DEV/DEMO ONLY): local state seeded from mockData;
@@ -172,6 +202,24 @@ export class MockApi implements ApiClient {
   }
   async sendWhatsAppDigest(): Promise<{ sent: boolean; message_id: string | null }> {
     throw new Error("WhatsApp digest send is disabled in demo mode: link the channel in the desktop app.");
+  }
+  // Demo mode: Telegram linking is disabled — the demo sends nothing
+  // anywhere (see demo/README.md). The section in Settings explains this.
+  async getTelegramSettings(): Promise<TelegramSettings> {
+    return { chat_id: "", enabled: false, send_digest: true, send_approvals: true,
+      send_submissions: true, send_new_roles: true, linked: false, token_present: false };
+  }
+  async getTelegramChats(): Promise<{ chat_id: string; title: string }[]> { return []; }
+  async updateTelegramSettings(patch: Partial<TelegramSettings>): Promise<TelegramSettings> {
+    const current = await this.getTelegramSettings();
+    return { ...current, ...patch };
+  }
+  async linkTelegram(): Promise<{ linked: boolean; bot_username: string | null }> {
+    throw new Error("Telegram linking is disabled in the demo — it sends nothing anywhere. Use the desktop app.");
+  }
+  async unlinkTelegram(): Promise<void> { return; }
+  async sendTelegramTest(): Promise<void> {
+    throw new Error("Telegram is disabled in the demo — it sends nothing anywhere. Use the desktop app.");
   }
 }
 
