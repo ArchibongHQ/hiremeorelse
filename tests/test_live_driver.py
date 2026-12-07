@@ -19,6 +19,7 @@ CAPTCHA. The live tests only load pages and read the DOM.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 import tempfile
@@ -36,7 +37,10 @@ try:
         DriverReadiness,
     )
 
-    _PLAYWRIGHT_AVAILABLE = True
+    # live_driver imports playwright lazily inside PlaywrightDriver.__init__,
+    # so importing it succeeds even when the package is absent — check the
+    # package itself so the skip guard below is honest.
+    _PLAYWRIGHT_AVAILABLE = importlib.util.find_spec("playwright") is not None
 except ImportError:
     _PLAYWRIGHT_AVAILABLE = False
 
