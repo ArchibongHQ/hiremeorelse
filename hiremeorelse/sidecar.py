@@ -142,6 +142,18 @@ class SidecarState:
         # (no live browser driver is configured) — this lock is what
         # the desktop submission step builds its engine with.
         self.submit_lock = SubmitOnceLock(data_dir=self.data_dir)
+        # Telegram bot token — process memory ONLY (see
+        # hiremeorelse/telegram.py). It arrives either from the
+        # HIREMEORELSE_TELEGRAM_BOT_TOKEN environment variable (the
+        # Rust backend injects it from the OS keychain when it spawns
+        # the sidecar) or from the /telegram/link endpoint, which the
+        # Rust backend calls over loopback after the user links a bot
+        # in Settings. It is NEVER written to a file or SQLite, and a
+        # sidecar restart loses it until the Rust backend re-injects
+        # it. None means "not linked".
+        self.telegram_token: str | None = (
+            os.environ.get("HIREMEORELSE_TELEGRAM_BOT_TOKEN") or None
+        )
 
     # -- DB ---------------------------------------------------------------
     def connect(self) -> sqlite3.Connection:
@@ -998,6 +1010,149 @@ def create_app(state: SidecarState | None = None,
             raise _error(502, "whatsapp_send_failed", str(exc)) from exc
         result["digest"] = digest.to_dict()
         return result
+    # -- telegram ---------------------------------------------------------------
+    # Opt-in Telegram channel (independent of email + notifications).
+    # The bot token is NEVER accepted here except by /telegram/link,
+    # which the Rust backend calls over loopback after storing the
+    # token in the OS keychain; the token is held in process memory
+    # only (st.telegram_token) and never written anywhere. PATCH
+    # accepts toggles + chat_id only and refuses any token key.
+    def _telegram_config() -> "TelegramConfig":
+        from hiremeorelse.telegram import TelegramConfig
+
+        return TelegramConfig.from_file(st.data_dir)
+
+    def _telegram_status() -> dict:
+        cfg = _telegram_config()
+        return {
+            **cfg.to_dict(),
+            "linked": bool(st.telegram_token) and bool(cfg.chat_id),
+            "token_present": bool(st.telegram_token),
+        }
+
+    @app.get("/api/v1/telegram/settings")
+    def get_telegram_settings() -> dict:
+        return _telegram_status()
+
+    @app.patch("/api/v1/telegram/settings")
+    def patch_telegram_settings(body: dict) -> dict:
+        _mock_guard()
+        if any(k in body for k in ("token", "bot_token", "botToken")):
+            raise _error(400, "bad_settings",
+                         "the bot token is stored in the OS keychain only; "
+                         "link it from Settings, never here")
+        cfg = _telegram_config()
+        for key in ("enabled", "send_digest", "send_approvals",
+                    "send_submissions", "send_new_roles"):
+            if key in body:
+                setattr(cfg, key, bool(body[key]))
+        if "chat_id" in body:
+            cfg.chat_id = str(body["chat_id"])
+            try:
+                cfg.validate_chat_id()
+            except Exception as exc:
+                raise _error(400, "bad_settings", str(exc)) from exc
+        cfg.save(st.data_dir)
+        return _telegram_status()
+
+    @app.post("/api/v1/telegram/link")
+    def link_telegram(body: dict) -> dict:
+        """Link the user's bot. Called by the Rust backend over
+        loopback (telegram_handshake) after it stored the token in
+        the OS keychain — never called by the frontend directly, so
+        the raw token never crosses the UI. Verifies the token with
+        getMe and proves delivery with a test message before saving
+        anything."""
+        _mock_guard()
+        from hiremeorelse.telegram import TelegramClient, TelegramConfig, TelegramError
+
+        token = str(body.get("token") or "")
+        chat_id = str(body.get("chat_id") or "")
+        cfg = TelegramConfig(chat_id=chat_id)
+        try:
+            cfg.validate_token_shape(token)
+            cfg.validate_chat_id()
+        except TelegramError as exc:
+            raise _error(400, "bad_settings", str(exc)) from exc
+        client = TelegramClient()
+        try:
+            me = client.get_me(token)
+            st.telegram_token = token  # memory only — never persisted
+            client.send_message(
+                token, chat_id,
+                "HireMeOrElse linked — this is a test message. "
+                "Digests and reminders will arrive here when you turn them on.")
+        except TelegramError as exc:
+            st.telegram_token = None
+            raise _error(502, "telegram_link_failed", str(exc)) from exc
+        cfg.enabled = True
+        cfg.save(st.data_dir)
+        return {"linked": True, "bot_username": me.get("username"),
+                "chat_id": chat_id}
+
+    @app.post("/api/v1/telegram/unlink")
+    def unlink_telegram() -> dict:
+        _mock_guard()
+        st.telegram_token = None  # memory only — the keychain entry is
+        # deleted by the Rust backend (keychain_delete) from Settings.
+        cfg = _telegram_config()
+        cfg.enabled = False
+        cfg.chat_id = ""
+        cfg.save(st.data_dir)
+        return {"linked": False}
+
+    @app.get("/api/v1/telegram/chats")
+    def list_telegram_chats() -> list[dict]:
+        """Chats the linked bot has seen (from getUpdates). The setup
+        guide's "find your chat ID" step: the user messages the bot
+        once, then picks their chat from this list instead of typing a
+        number by hand. Needs a linked bot."""
+        from hiremeorelse.telegram import TelegramClient, TelegramError, parse_chat_ids
+
+        if not st.telegram_token:
+            raise _error(400, "telegram_not_linked",
+                         "Telegram is not linked: add your bot in Settings first")
+        try:
+            updates = TelegramClient().get_updates(st.telegram_token)
+        except TelegramError as exc:
+            raise _error(502, "telegram_send_failed", str(exc)) from exc
+        return parse_chat_ids(updates)
+
+    @app.post("/api/v1/telegram/test")
+    def test_telegram() -> dict:
+        _mock_guard()
+        from hiremeorelse.telegram import TelegramClient, TelegramError
+
+        cfg = _telegram_config()
+        try:
+            if not st.telegram_token:
+                raise TelegramError(
+                    "Telegram is not linked: add your bot in Settings first")
+            cfg.validate_chat_id()
+            TelegramClient().send_message(
+                st.telegram_token, cfg.chat_id,
+                "HireMeOrElse test message — your Telegram link works.")
+        except TelegramError as exc:
+            raise _error(502, "telegram_send_failed", str(exc)) from exc
+        return {"sent": True, "chat_id": cfg.chat_id}
+
+    @app.post("/api/v1/telegram/send-digest")
+    def send_telegram_digest() -> dict:
+        """Build the digest from the tracker and send it to Telegram.
+        Fail-closed: a send failure is a 502 and never touches the
+        approval queue or the tracker."""
+        _mock_guard()
+        from heartbeat.heartbeat import build_digest
+        from hiremeorelse.telegram import TelegramError, send_digest_via_telegram
+
+        cfg = _telegram_config()
+        digest = build_digest(st.tracker_rows())
+        try:
+            result = send_digest_via_telegram(
+                digest, cfg, st.telegram_token)
+        except TelegramError as exc:
+            raise _error(502, "telegram_send_failed", str(exc)) from exc
+        return {**digest.to_dict(), **result}
 
     @app.post("/api/v1/settings/master-resume")
     async def upload_master_resume(file: UploadFile = File(...)) -> dict:
