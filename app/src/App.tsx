@@ -24,8 +24,8 @@ export default function App() {
   const isMock = import.meta.env.VITE_HME_API === "mock";
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <nav aria-label="Main" style={{ width: 240, flexShrink: 0, background: "#111827", color: "#eef0f5", padding: "24px 16px", display: "flex", flexDirection: "column", gap: 4 }}>
+    <div className="app-shell">
+      <nav aria-label="Main" className="app-nav">
         <div style={{ fontSize: 18, fontWeight: 600, padding: "0 12px 16px" }}>HireMeOrElse</div>
         {NAV.map((item) => (
           <button
@@ -35,7 +35,7 @@ export default function App() {
             style={{
               textAlign: "left", background: page === item.id ? "#1a2233" : "transparent",
               color: page === item.id ? "#ffffff" : "#a3a9b8",
-              border: "none", borderRadius: 8, padding: "10px 12px",
+              border: "none", borderRadius: 8, padding: "10px 12px", cursor: "pointer",
               borderLeft: page === item.id ? "3px solid #ffb800" : "3px solid transparent",
             }}
           >
@@ -47,7 +47,7 @@ export default function App() {
           <br />100/day is a ceiling, not a quota.
         </div>
       </nav>
-      <main style={{ flex: 1, padding: "24px 32px", maxWidth: 1440 }}>
+      <main className="app-main">
         {page === "dashboard" && <DashboardPage api={api} goToApprovals={() => setPage("approvals")} />}
         {page === "approvals" && <ApprovalsPage api={api} />}
         {page === "tracker" && <TrackerPage api={api} />}
