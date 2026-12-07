@@ -1,0 +1,190 @@
+"""SQLite schema (Plan v2.0 §8, §10).
+
+Tables: profiles, leads, applications, tracker, approvals,
+heartbeat_log, costs. Stdlib sqlite3 only; foreign keys enforced.
+Database file lives under the user's data directory, never in the repo.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+
+SCHEMA_VERSION = 1
+
+# The 19 tracker columns (Plan §8 superset). Order is the spreadsheet
+# column order. See models.TrackerRow for how §8 items map onto them:
+# assessment_json holds fit score + breakdown, gate/rejection reason,
+# ghost-job risk and priority/flag; materials_json holds the tailored
+# resume (PDF + LaTeX links) and cover-letter link; contacts_json holds
+# connections, contact 1 and referral. Next action is auto-suggested
+# (tracker.py), not a stored column.
+TRACKER_COLUMNS = [
+    "job_id",
+    "position_title",
+    "company",
+    "industry",
+    "role_family",
+    "location_work_mode",
+    "source",
+    "apply_url",
+    "date_posted",
+    "date_found",
+    "date_applied",
+    "follow_up_date",
+    "last_update",
+    "assessment_json",
+    "salary_normalised",
+    "materials_json",
+    "contacts_json",
+    "status",
+    "notes",
+]
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS profiles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
+    linkedin_url TEXT NOT NULL DEFAULT '',
+    master_resume_text TEXT NOT NULL DEFAULT '',
+    voice_sample TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS leads (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    company TEXT NOT NULL,
+    location TEXT NOT NULL DEFAULT '',
+    work_mode TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL,
+    apply_url TEXT NOT NULL UNIQUE,
+    date_posted TEXT NOT NULL DEFAULT '',
+    date_found TEXT NOT NULL DEFAULT '',
+    fit_score REAL,
+    gate_passed INTEGER,
+    gate_reason TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lead_id TEXT NOT NULL REFERENCES leads(id),
+    status TEXT NOT NULL DEFAULT 'Discovered',
+    tailored_resume_path TEXT NOT NULL DEFAULT '',
+    tailored_resume_latex_path TEXT NOT NULL DEFAULT '',
+    cover_letter_path TEXT NOT NULL DEFAULT '',
+    cost_usd REAL NOT NULL DEFAULT 0.0,
+    date_applied TEXT NOT NULL DEFAULT '',
+    follow_up_date TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS tracker (
+    job_id TEXT PRIMARY KEY REFERENCES leads(id),
+    position_title TEXT NOT NULL DEFAULT '',
+    company TEXT NOT NULL DEFAULT '',
+    industry TEXT NOT NULL DEFAULT '',
+    role_family TEXT NOT NULL DEFAULT '',
+    location_work_mode TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT '',
+    apply_url TEXT NOT NULL DEFAULT '',
+    date_posted TEXT NOT NULL DEFAULT '',
+    date_found TEXT NOT NULL DEFAULT '',
+    date_applied TEXT NOT NULL DEFAULT '',
+    follow_up_date TEXT NOT NULL DEFAULT '',
+    last_update TEXT NOT NULL DEFAULT '',
+    assessment_json TEXT NOT NULL DEFAULT '{}',
+    salary_normalised TEXT NOT NULL DEFAULT '',
+    materials_json TEXT NOT NULL DEFAULT '{}',
+    contacts_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'Discovered',
+    notes TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS approvals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER NOT NULL REFERENCES applications(id),
+    decision TEXT NOT NULL DEFAULT 'pending',
+    reason TEXT NOT NULL DEFAULT '',
+    decided_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS heartbeat_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sent_at TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'digest',
+    new_high_fit_roles INTEGER NOT NULL DEFAULT 0,
+    pending_approvals INTEGER NOT NULL DEFAULT 0,
+    quiet_follow_ups INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS costs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+    completion_tokens INTEGER NOT NULL DEFAULT 0,
+    cost_usd REAL NOT NULL DEFAULT 0.0,
+    purpose TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_leads_company ON leads(company);
+CREATE INDEX IF NOT EXISTS idx_applications_lead ON applications(lead_id);
+CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);
+CREATE INDEX IF NOT EXISTS idx_tracker_status ON tracker(status);
+CREATE INDEX IF NOT EXISTS idx_costs_created ON costs(created_at);
+"""
+
+EXPECTED_TABLES = {
+    "meta",
+    "profiles",
+    "leads",
+    "applications",
+    "tracker",
+    "approvals",
+    "heartbeat_log",
+    "costs",
+}
+
+
+def connect(path: str) -> sqlite3.Connection:
+    """Open a SQLite connection with foreign keys on. Use ':memory:' for tests."""
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db(conn: sqlite3.Connection) -> None:
+    """Create all tables. Safe to call on an existing database."""
+    conn.executescript(SCHEMA_SQL)
+    conn.execute(
+        "INSERT OR REPLACE INTO meta(key, value) VALUES ('schema_version', ?)",
+        (str(SCHEMA_VERSION),),
+    )
+    conn.commit()
+
+
+def table_columns(conn: sqlite3.Connection, table: str) -> list[str]:
+    return [row[1] for row in conn.execute(f"PRAGMA table_info({table})")]
+
+
+def tracker_columns(conn: sqlite3.Connection) -> list[str]:
+    return table_columns(conn, "tracker")
+
+
+def total_cost_usd(conn: sqlite3.Connection, since: str | None = None) -> float:
+    """Total recorded LLM cost; optionally only rows on/after an ISO date."""
+    if since is None:
+        row = conn.execute("SELECT COALESCE(SUM(cost_usd), 0.0) FROM costs").fetchone()
+    else:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(cost_usd), 0.0) FROM costs WHERE created_at >= ?",
+            (since,),
+        ).fetchone()
+    return float(row[0])
