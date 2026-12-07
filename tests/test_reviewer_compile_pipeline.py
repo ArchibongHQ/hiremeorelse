@@ -2,6 +2,7 @@
 # HireMeOrElse — Phase 2 Tailoring Pipeline. AGPL-3.0.
 """Tests: reviewer loop, compile/verify, pipeline."""
 
+import shutil
 import unittest
 from unittest import mock
 
@@ -165,15 +166,16 @@ class TestCompileVerify(unittest.TestCase):
         # exactly what the host actually has — no assumption about which
         # tools are installed. (TeX Live was installed on this VM after
         # these tests were written, so asserting "absent" is wrong here.)
-        import shutil
-
         tools = available_tools()
-        for name in ("pdflatex", "tectonic", "typst", "pdftotext"):
-            self.assertEqual(tools[name], shutil.which(name) is not None, name)
+        self.assertEqual(
+            set(tools), {"pdflatex", "tectonic", "typst", "pdftotext"})
+        for name, present in tools.items():
+            self.assertEqual(
+                present, shutil.which(name) is not None, name)
 
     def test_compile_without_tool_reports_missing_not_success(self):
-        # Deterministic no-tool scenario: hide every tool lookup instead
-        # of assuming the host has none installed.
+        # No-tool scenario is forced deterministically: patch tool lookup
+        # so no LaTeX tool exists, whatever the host actually has installed.
         with mock.patch("shutil.which", return_value=None):
             result = compile_latex("\\documentclass{article}\\begin{document}Hi\\end{document}")
         self.assertFalse(result.success)
@@ -184,8 +186,9 @@ class TestCompileVerify(unittest.TestCase):
     def test_compile_rejects_shell_escape_and_file_input(self):
         # Review fix (7 Dec 2026): LLM/user LaTeX is compiled, so a
         # prompt-injected \write18 or \input must be refused before any
-        # compiler runs. No compiler exists on this VM, so the rejection
-        # itself is the assertion — the tool check is never reached.
+        # compiler runs. The rejection happens in the scan, before the
+        # tool check is reached, so it holds whether or not a compiler
+        # is installed on the host.
         for bad in (r"\write18{cat ~/.ssh/id_rsa}",
                     r"\input{~/.ssh/id_rsa}",
                     r"\include{/etc/passwd}",
@@ -198,8 +201,12 @@ class TestCompileVerify(unittest.TestCase):
             self.assertIn("rejected", result.reason, bad)
         # Our own template's one allowed input still passes the scan
         # (it then reports the missing compiler honestly, not a rejection).
-        result = compile_latex(
-            "\\input{glyphtounicode}\n\\documentclass{article}")
+        # The compiler check is environment-controlled: with a real
+        # LaTeX tool installed the compile would proceed past the scan,
+        # so simulate the no-tool host for the "no tool" assertion.
+        with mock.patch("shutil.which", return_value=None):
+            result = compile_latex(
+                "\\input{glyphtounicode}\n\\documentclass{article}")
         self.assertNotIn("rejected", result.reason)
         self.assertEqual(result.tool, "none")
 
@@ -259,8 +266,8 @@ class TestCompileVerify(unittest.TestCase):
 
 class TestPipeline(unittest.TestCase):
     def test_full_pipeline_ready_for_approval(self):
-        # No-tool scenario is forced deterministically (hide tool lookup)
-        # instead of assuming the host has no LaTeX compiler installed.
+        # No-tool scenario is forced deterministically: patch tool lookup
+        # so no LaTeX tool exists, whatever the host actually has installed.
         with mock.patch("shutil.which", return_value=None):
             package = tailor_application(_master(), JD_TEXT, FakeLLMClient())
         self.assertEqual(package.status, "ready_for_approval")
@@ -289,6 +296,21 @@ class TestPipeline(unittest.TestCase):
         self.assertFalse(package.compiled)
         self.assertEqual(package.compile_tool, "none")
         self.assertTrue(any("no LaTeX compiler" in r for r in package.reasons))
+
+    @unittest.skipUnless(
+        shutil.which("pdflatex") or shutil.which("tectonic"),
+        "no LaTeX tool on this host — the real-compile path needs one")
+    def test_full_pipeline_compiles_with_real_tool_present(self):
+        # Positive counterpart, added 7 Dec 2026 when TeX Live /
+        # tectonic were installed on this VM: with a real compiler
+        # the pipeline really compiles and verifies against the PDF's
+        # text layer instead of simulated extraction.
+        package = tailor_application(_master(), JD_TEXT, FakeLLMClient())
+        self.assertEqual(package.status, "ready_for_approval")
+        self.assertTrue(package.verification_passed)
+        self.assertTrue(package.compiled)
+        self.assertIn(package.compile_tool, ("pdflatex", "tectonic"))
+        self.assertFalse(any("no LaTeX compiler" in r for r in package.reasons))
 
     def test_pipeline_without_client_is_manual_review(self):
         package = tailor_application(_master(), JD_TEXT, client=None)
