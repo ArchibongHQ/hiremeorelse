@@ -1,0 +1,5651 @@
+{
+  "checked_at_utc": "2026-12-07T09:32:14Z",
+  "read_only": true,
+  "rows": [
+    {
+      "form_no": 1,
+      "company": "openai",
+      "title": "Technical Program Manager, Compute Infrastructure",
+      "department": "Technical Program Management",
+      "location": "San Francisco",
+      "apply_url": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application",
+      "loaded": true,
+      "load_ms": 15378,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Technical Program Manager, Compute Infrastructure @ OpenAI",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "09a328e0-8d57-4f88-86ab-688de1657b17",
+          "id": "09a328e0-8d57-4f88-86ab-688de1657b17",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "tel",
+          "name": "20f8883c-d278-427c-9465-dc614f612e1f",
+          "id": "20f8883c-d278-427c-9465-dc614f612e1f",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": true,
+          "placeholder": "Pick date..."
+        },
+        {
+          "type": "checkbox",
+          "name": "bed95633-1b6e-4cd0-9eaf-c5a9f75ac35d",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "bda78810-f000-4f1c-99c5-f783e161f2f7",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "d33e2a8f-3742-4e5e-b91c-b7607d3cdf63",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I acknowledge that I have opened, read, and understood the Arbitration Agreement. I understand that by submitting my application, I am agreeing to be bound by the terms of the Arbitration Agreement.",
+          "id": "8e8a0444-7af5-4e07-8204-8321e7568322_a90e16d2-baaf-4c31-b3e5-70b53f261040-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I confirm I have read the above.",
+          "id": "8e8a0444-7af5-4e07-8204-8321e7568322_7fe82de7-a1d7-4d8a-95a5-e5cc9adc84ea-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "bf57b337-fbe9-4aeb-bb85-3b9bbf8cc21a_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+          "id": "bf57b337-fbe9-4aeb-bb85-3b9bbf8cc21a_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "bf57b337-fbe9-4aeb-bb85-3b9bbf8cc21a_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+          "id": "bf57b337-fbe9-4aeb-bb85-3b9bbf8cc21a_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "bf57b337-fbe9-4aeb-bb85-3b9bbf8cc21a_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+          "id": "bf57b337-fbe9-4aeb-bb85-3b9bbf8cc21a_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "f189fed2-624b-41a1-a76f-0c67a2611d1a",
+          "id": "f189fed2-624b-41a1-a76f-0c67a2611d1a",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 2,
+      "company": "openai",
+      "title": "Research Engineer",
+      "department": "Research",
+      "location": "San Francisco",
+      "apply_url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application",
+      "loaded": true,
+      "load_ms": 7624,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Research Engineer @ OpenAI",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "id": "phone",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "cover_letter",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "question_10174608004",
+          "id": "question_10174608004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174609004",
+          "id": "question_10174609004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174610004",
+          "id": "question_10174610004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174611004",
+          "id": "question_10174611004",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174612004",
+          "id": "question_10174612004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174613004",
+          "id": "question_10174613004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174614004",
+          "id": "question_10174614004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174615004-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Other source (indicate in Additional Information)",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Wonder Women Tech",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Underdog",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Twitter",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "The Plug - TP Insights",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Techqueria",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "OpenAI Employee",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "OpenAI Blog",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "LinkedIn",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Jopwell",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-9",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Hacker News",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-10",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Glassdoor",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-11",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "GirlGeekX",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-12",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "DiversityX",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-13",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - other",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-14",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - Scale Transform 2021",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-15",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - NeurIPS",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-16",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - ICPR",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-17",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - ICML",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-18",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - ICLR",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-19",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference - AI for Good",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-20",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Breakout List",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-21",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "80,000 Hours",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174616004[]-labeled-checkbox-22",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174617004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174617004-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174617004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174617004-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174617004",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_question_10174617004-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "question_10174618004",
+          "id": "question_10174618004",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "question_10174619004",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "question_10174620004",
+          "id": "question_10174620004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_10174621004",
+          "id": "question_10174621004",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "I acknowledge that I have opened, read, and understood the Arbitration Agreement. I understand that by submitting my application, I am agreeing to be bound by the terms of the Arbitration Agreement.",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_a90e16d2-baaf-4c31-b3e5-70b53f261040-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I confirm I have read the above.",
+          "id": "0e336af8-cd56-464f-bb9e-9e4dac79f10c_7fe82de7-a1d7-4d8a-95a5-e5cc9adc84ea-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "39ebf6e6-b1ff-42b4-a2f8-cd8a3f54d1a9_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+          "id": "39ebf6e6-b1ff-42b4-a2f8-cd8a3f54d1a9_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "39ebf6e6-b1ff-42b4-a2f8-cd8a3f54d1a9_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+          "id": "39ebf6e6-b1ff-42b4-a2f8-cd8a3f54d1a9_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "39ebf6e6-b1ff-42b4-a2f8-cd8a3f54d1a9_e12ab27d-8b91-4297-9f6b-1de415c76ba7",
+          "id": "39ebf6e6-b1ff-42b4-a2f8-cd8a3f54d1a9_e12ab27d-8b91-4297-9f6b-1de415c76ba7-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 3,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 3,
+      "company": "notion",
+      "title": "Head of Global Security Assurance",
+      "department": "Security",
+      "location": "San Francisco, California",
+      "apply_url": "https://jobs.ashbyhq.com/notion/939da8ac-3f55-4e23-8b13-ed4867a8f4e0/application",
+      "loaded": true,
+      "load_ms": 11031,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Head of Global Security Assurance @ Notion",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "8039f8aa-c269-467e-bdea-dec068474224",
+          "id": "8039f8aa-c269-467e-bdea-dec068474224",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "dbb7e595-3d7b-4a1f-b0b6-76497b74b4cb",
+          "id": "dbb7e595-3d7b-4a1f-b0b6-76497b74b4cb",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "e01a85db-feaa-42b3-a9ad-69b1dcbbab3f",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "790b5934-74f5-46f5-897a-675b7f37f2f3",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "LinkedIn",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Glassdoor",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Notion Blog",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Notion Employee",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Notion Website",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Billboard/Outdoor Ads",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference or Meetup",
+          "id": "9dffd9e5-21b5-4ab2-a243-608f0375d581_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_gender",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_gender-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_gender",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_gender-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_gender",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_gender-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_race-labeled-radio-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_veteran_status",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_veteran_status-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_veteran_status",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_veteran_status-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_veteran_status",
+          "id": "a2fb9de5-64af-4c2b-8ae5-71c3650ad69f__systemfield_eeoc_veteran_status-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 4,
+      "company": "notion",
+      "title": "Software Engineer, AI Connections (Developer Platform)",
+      "department": "Engineering",
+      "location": "San Francisco, California",
+      "apply_url": "https://jobs.ashbyhq.com/notion/1fc309c8-da20-4ff2-84c7-8b863ece2b0a/application",
+      "loaded": true,
+      "load_ms": 11630,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Software Engineer, AI Connections (Developer Platform) @ Notion",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "8039f8aa-c269-467e-bdea-dec068474224",
+          "id": "8039f8aa-c269-467e-bdea-dec068474224",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "dbb7e595-3d7b-4a1f-b0b6-76497b74b4cb",
+          "id": "dbb7e595-3d7b-4a1f-b0b6-76497b74b4cb",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_b0a5aba8-dbb7-41a9-b548-f72cc3e48956-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "e01a85db-feaa-42b3-a9ad-69b1dcbbab3f",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "790b5934-74f5-46f5-897a-675b7f37f2f3",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "LinkedIn",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Glassdoor",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Notion Blog",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Notion Employee",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Notion Website",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Billboard/Outdoor Ads",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Conference or Meetup",
+          "id": "2a9ef53e-8980-4202-a9ed-51d35b38d677_0b3b7773-f6d9-4032-9ab1-368c4164e95a-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_gender",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_gender-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_gender",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_gender-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_gender",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_gender-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_race-labeled-radio-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_veteran_status",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_veteran_status-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_veteran_status",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_veteran_status-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_veteran_status",
+          "id": "f82fd13f-c031-451b-a0f2-490445aa9142__systemfield_eeoc_veteran_status-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 5,
+      "company": "linear",
+      "title": "Senior / Staff Fullstack Engineer",
+      "department": "Product",
+      "location": "Europe",
+      "apply_url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application",
+      "loaded": true,
+      "load_ms": 6788,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Senior / Staff Fullstack Engineer @ Linear",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "1c843a13-4fe3-43df-afcf-37a69d88591b",
+          "id": "1c843a13-4fe3-43df-afcf-37a69d88591b",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "ca5c9d78-ec13-4bf2-86b8-bce6ff32e45e",
+          "id": "ca5c9d78-ec13-4bf2-86b8-bce6ff32e45e",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "2165840e-d858-4ff0-ad26-bd48832fe3a7",
+          "id": "2165840e-d858-4ff0-ad26-bd48832fe3a7",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "9fd0020d-14f0-47f3-b076-f31e5eaa8295",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "b617d074-3a16-46ec-bb02-550e30cb0e50",
+          "id": "b617d074-3a16-46ec-bb02-550e30cb0e50",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "ce587bdf-31fa-4768-9e92-7741b7ad2317",
+          "id": "ce587bdf-31fa-4768-9e92-7741b7ad2317",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "018585ea-12fd-472a-bdd6-9ef643dfabdd",
+          "id": "018585ea-12fd-472a-bdd6-9ef643dfabdd",
+          "required": false,
+          "placeholder": "Type here..."
+        }
+      ],
+      "textareas": [
+        {
+          "name": "1ed7df4b-e6d4-484e-92c3-4a5f5e07fd0c",
+          "id": "1ed7df4b-e6d4-484e-92c3-4a5f5e07fd0c",
+          "required": true
+        },
+        {
+          "name": "7d3da580-9e6d-494f-a63b-0a889e0a157a",
+          "id": "7d3da580-9e6d-494f-a63b-0a889e0a157a",
+          "required": true
+        },
+        {
+          "name": "e8a6b6ee-0550-4c69-85ab-05bd9b26c702",
+          "id": "e8a6b6ee-0550-4c69-85ab-05bd9b26c702",
+          "required": true
+        },
+        {
+          "name": "c4b19ee4-d084-47fa-89df-ca00e63a7721",
+          "id": "c4b19ee4-d084-47fa-89df-ca00e63a7721",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 6,
+      "company": "linear",
+      "title": "Product Support Specialist, Pacific/Mountain Time",
+      "department": "GTM",
+      "location": "North America",
+      "apply_url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e/application",
+      "loaded": true,
+      "load_ms": 9986,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Product Support Specialist, Pacific/Mountain Time @ Linear",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "3cbad04e-9006-4fcb-9d8d-6ad50b3298e9",
+          "id": "3cbad04e-9006-4fcb-9d8d-6ad50b3298e9",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "de1a00cd-ceba-4002-8cbf-d98e16362de3",
+          "id": "de1a00cd-ceba-4002-8cbf-d98e16362de3",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "0c454bbc-8db0-42a7-a9e6-c5b991968988",
+          "id": "0c454bbc-8db0-42a7-a9e6-c5b991968988",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "0ab9fed2-fd5e-47a0-9261-687e0f03cc42",
+          "id": "0ab9fed2-fd5e-47a0-9261-687e0f03cc42",
+          "required": false,
+          "placeholder": "Type here..."
+        }
+      ],
+      "textareas": [
+        {
+          "name": "e5e33a6e-c4eb-4611-ba37-407ccebc8b08",
+          "id": "e5e33a6e-c4eb-4611-ba37-407ccebc8b08",
+          "required": true
+        },
+        {
+          "name": "07a89abc-028e-486c-8e2b-10bb12b1f410",
+          "id": "07a89abc-028e-486c-8e2b-10bb12b1f410",
+          "required": true
+        },
+        {
+          "name": "7f998182-f44f-472c-ba7d-b266f9f31e22",
+          "id": "7f998182-f44f-472c-ba7d-b266f9f31e22",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 7,
+      "company": "ramp",
+      "title": " Software Engineer, Security, Cloud",
+      "department": "Engineering",
+      "location": "New York, NY (HQ)",
+      "apply_url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application",
+      "loaded": true,
+      "load_ms": 7430,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Software Engineer, Security, Cloud @ Ramp",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "4b71793a-c95c-4cc9-9d06-02e6ef7c5777",
+          "id": "4b71793a-c95c-4cc9-9d06-02e6ef7c5777",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "radio",
+          "name": "smsConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "smsConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "whatsAppConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "whatsAppConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "dc915b3a-c535-49df-abd6-dc8f3ddf6728",
+          "id": "dc915b3a-c535-49df-abd6-dc8f3ddf6728",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "6686ff1d-a7f9-484b-af56-4c32ff8cd99f",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "3080cfba-13cc-4441-94b9-159da1278e66",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "66d3b6e2-6cef-4cf8-9193-87200193ab98",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "3e666775-f7f9-4eab-bbdb-1a3bb13bc8a4",
+          "id": "3e666775-f7f9-4eab-bbdb-1a3bb13bc8a4",
+          "required": false,
+          "placeholder": "Type here..."
+        }
+      ],
+      "textareas": [
+        {
+          "name": "0086e069-bc0c-467b-8d38-c3f023146e79",
+          "id": "0086e069-bc0c-467b-8d38-c3f023146e79",
+          "required": true
+        },
+        {
+          "name": "c88f753e-ac4c-461c-81ec-3495a671c5bd",
+          "id": "c88f753e-ac4c-461c-81ec-3495a671c5bd",
+          "required": true
+        },
+        {
+          "name": "3285cb76-c9b1-4ac1-92ce-c4059b19e4a0",
+          "id": "3285cb76-c9b1-4ac1-92ce-c4059b19e4a0",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 3,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 8,
+      "company": "ramp",
+      "title": "Account Executive | Strategic ",
+      "department": "Sales",
+      "location": "San Francisco, CA",
+      "apply_url": "https://jobs.ashbyhq.com/ramp/707d5f91-bcf7-42b2-a0e6-8130bf13e56b/application",
+      "loaded": true,
+      "load_ms": 7102,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Account Executive | Strategic @ Ramp",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "c7a75745-e886-49d0-aad4-7aa5904197c7",
+          "id": "c7a75745-e886-49d0-aad4-7aa5904197c7",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "radio",
+          "name": "smsConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "smsConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "whatsAppConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "whatsAppConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "dcb33482-e47e-436b-8b1c-f80d8efafc00",
+          "id": "dcb33482-e47e-436b-8b1c-f80d8efafc00",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "11084668-a172-4f62-a007-f907a4caf7eb",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "156f7247-f95b-4e22-b3e3-4a905a387bf0",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "913987d7-72db-4359-87dd-bf287a43c49b",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "003d8cab-a467-4e89-9a07-4b39f4afeabf",
+          "id": "003d8cab-a467-4e89-9a07-4b39f4afeabf",
+          "required": false,
+          "placeholder": "Type here..."
+        }
+      ],
+      "textareas": [
+        {
+          "name": "0b167776-e9b9-40af-ad78-a31049467509",
+          "id": "0b167776-e9b9-40af-ad78-a31049467509",
+          "required": true
+        },
+        {
+          "name": "787b979b-bfd6-4b4d-a97f-8382f1ec1f89",
+          "id": "787b979b-bfd6-4b4d-a97f-8382f1ec1f89",
+          "required": true
+        },
+        {
+          "name": "5fcb6e86-5b5b-4892-af3f-b9369073cd1c",
+          "id": "5fcb6e86-5b5b-4892-af3f-b9369073cd1c",
+          "required": true
+        },
+        {
+          "name": "f350c0db-e04e-4d1f-a28f-80bb47e059b8",
+          "id": "f350c0db-e04e-4d1f-a28f-80bb47e059b8",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 3,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 9,
+      "company": "plaid",
+      "title": "Strategic Initiatives",
+      "department": "All Departments",
+      "location": "San Francisco HQ",
+      "apply_url": "https://jobs.ashbyhq.com/plaid/5d8abedc-018a-4b42-ae1f-0e70b34f2007/application",
+      "loaded": true,
+      "load_ms": 5917,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Strategic Initiatives @ Plaid",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "b6586651-4b41-475f-9ad6-8295bc68d14c",
+          "id": "b6586651-4b41-475f-9ad6-8295bc68d14c",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "radio",
+          "name": "communicationConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "communicationConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Search schools..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "_systemfield_education_history-degree",
+          "required": false,
+          "placeholder": "e.g. Bachelor of Science"
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "_systemfield_education_history-major",
+          "required": false,
+          "placeholder": "e.g. Computer Science"
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "id": "_systemfield_education_history-isCurrent",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "687b3361-536e-425d-81dd-ff7fd90d0a42",
+          "id": "687b3361-536e-425d-81dd-ff7fd90d0a42",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "a62b9b56-1667-44cf-91c4-cded3b03ec25",
+          "id": "a62b9b56-1667-44cf-91c4-cded3b03ec25",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "url",
+          "name": "ef4889bc-55bc-4eec-819d-04751b9806c1",
+          "id": "ef4889bc-55bc-4eec-819d-04751b9806c1",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "url",
+          "name": "d437b29e-57a4-45ce-a828-e8fdc36153fe",
+          "id": "d437b29e-57a4-45ce-a828-e8fdc36153fe",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "url",
+          "name": "564f5ebb-59e7-403e-8cdf-7d96e4daa3ef",
+          "id": "564f5ebb-59e7-403e-8cdf-7d96e4daa3ef",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "checkbox",
+          "name": "cf26d652-4890-489c-b5ec-7f7e8538d1d5",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "fce0d060-0d2d-4ae5-9832-1b1010adb270",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Plaid's Mission",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Passion for Fintech Industry",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Plaid's Products & Technical Innovation",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Ability to Use and Build AI Products",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Company Culture",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "3a208fae-425b-4044-8a98-bee4714ea58a",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "San Francisco HQ",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "New York City Office",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Seattle Office",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Raleigh Office",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Washington DC Office",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Remote US",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Remote Canada",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "London Office",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Amsterdam Office",
+          "id": "8ec78583-dc66-4460-bcb9-304cf615a465_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 13
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 121
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 13
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 121
+        }
+      ],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Delete"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "+ Add Education"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        },
+        {
+          "type": "submit",
+          "text": "Accept All"
+        },
+        {
+          "type": "submit",
+          "text": "Necessary Only"
+        },
+        {
+          "type": "submit",
+          "text": "Customize Settings"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 10,
+      "company": "deliveroo",
+      "title": "Warehouse Supervisor",
+      "department": "All Cost Centers",
+      "location": "Brighton - St Josephs Business Park (Hop)",
+      "apply_url": "https://jobs.ashbyhq.com/deliveroo/759660a2-49ef-45e0-be7e-79a3ab5c3742/application",
+      "loaded": true,
+      "load_ms": 6887,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Warehouse Supervisor @ Deliveroo",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "d670e3ed-7583-4b7e-90ee-dce107b2f601",
+          "id": "d670e3ed-7583-4b7e-90ee-dce107b2f601",
+          "required": false,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "c69155f9-8a8c-4a74-ac2e-309c84309873",
+          "id": "c69155f9-8a8c-4a74-ac2e-309c84309873",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "1d981051-ee68-4a45-bff4-0893bebf61e1_4f950f7c-b2c7-428e-b8dc-f4582add177a",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_4f950f7c-b2c7-428e-b8dc-f4582add177a-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "1d981051-ee68-4a45-bff4-0893bebf61e1_4f950f7c-b2c7-428e-b8dc-f4582add177a",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_4f950f7c-b2c7-428e-b8dc-f4582add177a-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "1d981051-ee68-4a45-bff4-0893bebf61e1_4f950f7c-b2c7-428e-b8dc-f4582add177a",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_4f950f7c-b2c7-428e-b8dc-f4582add177a-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "9ad8305e-ad7f-4d94-a208-5626fa034f17",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "d820e53e-a8e8-4acf-b880-98ab22b79589",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "c391e61c-4294-4a1b-acf6-51b5e752bdb2",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "94f5062f-559d-4989-92c5-ccb1ecda73d3",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Job advertisement",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Career page",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "LinkedIn content",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Social media (Instagram, Twitter, etc.)",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Tech blog",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Glassdoor/employee reviews",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Events/webinars",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Word of mouth/referrals",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "News/PR",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Other",
+          "id": "1d981051-ee68-4a45-bff4-0893bebf61e1_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-9",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "493db2d1-2131-4418-bb98-0dd8c95a6016",
+          "id": "493db2d1-2131-4418-bb98-0dd8c95a6016",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_19597cde-742b-4762-b6dd-2fdf0bc67a81",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_19597cde-742b-4762-b6dd-2fdf0bc67a81-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_19597cde-742b-4762-b6dd-2fdf0bc67a81",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_19597cde-742b-4762-b6dd-2fdf0bc67a81-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_19597cde-742b-4762-b6dd-2fdf0bc67a81",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_19597cde-742b-4762-b6dd-2fdf0bc67a81-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "5baaa23e-7d57-4108-9422-a0eb89b4b7c5",
+          "id": "5baaa23e-7d57-4108-9422-a0eb89b4b7c5",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "dfc7687f-c4f2-4f03-a4f9-813b406255fb",
+          "id": "dfc7687f-c4f2-4f03-a4f9-813b406255fb",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_c9ba9b16-9637-487f-ad48-9e17f3f8c87f",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_c9ba9b16-9637-487f-ad48-9e17f3f8c87f-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_c9ba9b16-9637-487f-ad48-9e17f3f8c87f",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_c9ba9b16-9637-487f-ad48-9e17f3f8c87f-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_c9ba9b16-9637-487f-ad48-9e17f3f8c87f",
+          "id": "acd65dcb-0340-4d2e-bd1e-49fa6b7c401e_c9ba9b16-9637-487f-ad48-9e17f3f8c87f-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "checkbox",
+          "name": "I agree",
+          "id": "173179a6-1989-4bb5-ad1e-9dfd18acbead__systemfield_data_consent_ack-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 11,
+      "company": "zapier",
+      "title": "Sales Assist Representative",
+      "department": "Sales",
+      "location": "APAC",
+      "apply_url": "https://jobs.ashbyhq.com/zapier/6adee270-03bf-4b1b-915b-eba5fb56d1b6/application",
+      "loaded": true,
+      "load_ms": 6699,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Sales Assist Representative @ Zapier",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "7753234c-28b2-4181-8df5-687d559fa0b9",
+          "id": "7753234c-28b2-4181-8df5-687d559fa0b9",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "c09e71bf-b5ae-4981-bd87-2e2ac3293cc1",
+          "id": "c09e71bf-b5ae-4981-bd87-2e2ac3293cc1",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "aa2559e4-5b02-432b-bcea-01835195e3d0",
+          "id": "aa2559e4-5b02-432b-bcea-01835195e3d0",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "230cd59e-e83a-4833-8d6d-2fa25f75db55",
+          "id": "230cd59e-e83a-4833-8d6d-2fa25f75db55",
+          "required": false,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "0f227261-cc34-4375-8f1d-3dc543016149",
+          "id": "0f227261-cc34-4375-8f1d-3dc543016149",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "fa1cc471-9781-4cc2-a0a9-5c51de95fd18",
+          "id": "fa1cc471-9781-4cc2-a0a9-5c51de95fd18",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "3f288207-04e5-4ebb-9c11-1d39fb058d9d",
+          "id": "3f288207-04e5-4ebb-9c11-1d39fb058d9d",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_4667cfd8-dcb7-42eb-a051-460b15132c80-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_6bb1b7e8-63da-4e68-b5ee-a777f7957a05",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_6bb1b7e8-63da-4e68-b5ee-a777f7957a05-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_6bb1b7e8-63da-4e68-b5ee-a777f7957a05",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_6bb1b7e8-63da-4e68-b5ee-a777f7957a05-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "991e1772-a488-4deb-9253-ba154892b65b_6bb1b7e8-63da-4e68-b5ee-a777f7957a05",
+          "id": "991e1772-a488-4deb-9253-ba154892b65b_6bb1b7e8-63da-4e68-b5ee-a777f7957a05-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "b6201e6b-2ab2-437f-a802-2b50fd53e794",
+          "id": "b6201e6b-2ab2-437f-a802-2b50fd53e794",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "a33524c1-10c3-4af9-973b-c0a5d17e4b46",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "American Indian or Alaska Native",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Asian",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Black or African American",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Hispanic or Latino",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Native Hawaiian or Other Pacific Islander",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Two or More Races",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "White",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Not Listed",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001594002-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Non-Binary/Gender Non-Conforming",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001595002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Man",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001595002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Woman",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001595002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Trans",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001595002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Prefer not to disclose",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001595002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Not listed",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001595002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001596002",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001596002-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001596002",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001596002-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001596002",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001596002-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Active Duty Wartime or Campaign Badge Veteran",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001597002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Armed Forces Service Medal Veteran",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001597002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Disabled Veteran",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001597002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Recently Separated Veteran",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001597002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Prefer not to disclose ",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001597002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I do not identify as a veteran",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001597002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Cognitive",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Emotional",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Mental",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Physical",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Hearing",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Visual",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Not listed",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Prefer not to disclose",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I do not identify as a person with a disability",
+          "id": "5e6554f5-a726-4662-be99-30ee4f036af2_gh_quest_4001598002-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "6940f8ed-4e2e-4a71-bccd-33829eac0940",
+          "id": "6940f8ed-4e2e-4a71-bccd-33829eac0940",
+          "required": true
+        },
+        {
+          "name": "dc5acf09-0146-47ce-96fb-1301d811dd03",
+          "id": "dc5acf09-0146-47ce-96fb-1301d811dd03",
+          "required": true
+        },
+        {
+          "name": "d0ca6aa3-28c8-43cb-bd6a-218b0acc77d4",
+          "id": "d0ca6aa3-28c8-43cb-bd6a-218b0acc77d4",
+          "required": false
+        },
+        {
+          "name": "84fd0ec0-6f41-4325-81be-10dbebc21c02",
+          "id": "84fd0ec0-6f41-4325-81be-10dbebc21c02",
+          "required": true
+        },
+        {
+          "name": "4363aa51-571c-4000-9d95-a3ab2f0023c6",
+          "id": "4363aa51-571c-4000-9d95-a3ab2f0023c6",
+          "required": true
+        },
+        {
+          "name": "627b391f-acc1-4f5c-9334-4d1f65d0ed8e",
+          "id": "627b391f-acc1-4f5c-9334-4d1f65d0ed8e",
+          "required": true
+        },
+        {
+          "name": "7c138664-2333-423e-91d8-004e8766318e",
+          "id": "7c138664-2333-423e-91d8-004e8766318e",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 12,
+      "company": "zapier",
+      "title": "Sr. Technical Account Manager",
+      "department": "Customer Operations",
+      "location": "NAMER",
+      "apply_url": "https://jobs.ashbyhq.com/zapier/eaf4ef36-116b-4aa1-b874-7474b16851e6/application",
+      "loaded": true,
+      "load_ms": 6220,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Sr. Technical Account Manager @ Zapier",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "cf6eeef6-c1ec-42f9-ad6b-fc9264ac7928",
+          "id": "cf6eeef6-c1ec-42f9-ad6b-fc9264ac7928",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "8545b9ee-4dff-4142-8ffd-331093ea8232",
+          "id": "8545b9ee-4dff-4142-8ffd-331093ea8232",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "a118c568-b7d4-4900-92b1-e0fd0ebbd8fe",
+          "id": "a118c568-b7d4-4900-92b1-e0fd0ebbd8fe",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_5194ea3f-3b5b-41c9-94a5-4efcd94a4aaa",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_5194ea3f-3b5b-41c9-94a5-4efcd94a4aaa-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_5194ea3f-3b5b-41c9-94a5-4efcd94a4aaa",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_5194ea3f-3b5b-41c9-94a5-4efcd94a4aaa-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "tel",
+          "name": "8f865a5d-9d1d-4484-b790-44d27460d3a2",
+          "id": "8f865a5d-9d1d-4484-b790-44d27460d3a2",
+          "required": false,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "text",
+          "name": "75178dc6-a28a-4ee5-8b61-0441dfe2f2d0",
+          "id": "75178dc6-a28a-4ee5-8b61-0441dfe2f2d0",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "f5e391d0-d970-4cc2-a9b3-acbaae5dccf8",
+          "id": "f5e391d0-d970-4cc2-a9b3-acbaae5dccf8",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "78965622-1e81-4d60-932d-e68ce67c88b6",
+          "id": "78965622-1e81-4d60-932d-e68ce67c88b6",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "1c6d9137-838d-4a08-aa3b-c535afa0b290",
+          "id": "1c6d9137-838d-4a08-aa3b-c535afa0b290",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "68856868-c1fc-4afd-bc7b-916c708b6d73",
+          "id": "68856868-c1fc-4afd-bc7b-916c708b6d73",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_ee8a55b0-51d8-44b9-99a1-a5a9a725c6ac-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_36a07032-6a01-4dab-aded-2eb992511b5d",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_36a07032-6a01-4dab-aded-2eb992511b5d-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_36a07032-6a01-4dab-aded-2eb992511b5d",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_36a07032-6a01-4dab-aded-2eb992511b5d-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_36a07032-6a01-4dab-aded-2eb992511b5d",
+          "id": "9685effa-a7fe-4bb9-b01c-92105cfeb18f_36a07032-6a01-4dab-aded-2eb992511b5d-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "bc49ebf2-d19d-43ba-8688-f475b5c11ff3",
+          "id": "bc49ebf2-d19d-43ba-8688-f475b5c11ff3",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "American Indian or Alaska Native",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Asian",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Black or African American",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Hispanic or Latino",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Native Hawaiian or Other Pacific Islander",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Two or More Races",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "White",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Not Listed",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001594002-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Non-Binary/Gender Non-Conforming",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001595002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Man",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001595002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Woman",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001595002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Trans",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001595002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Prefer not to disclose",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001595002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Not listed",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001595002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001596002",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001596002-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001596002",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001596002-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001596002",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001596002-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Active Duty Wartime or Campaign Badge Veteran",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001597002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Armed Forces Service Medal Veteran",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001597002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Disabled Veteran",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001597002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Recently Separated Veteran",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001597002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Prefer not to disclose ",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001597002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I do not identify as a veteran",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001597002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Cognitive",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Emotional",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Mental",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Physical",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Hearing",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Visual",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Not listed",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Prefer not to disclose",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I do not identify as a person with a disability",
+          "id": "75d12c95-54e3-4ca5-a652-dc8b5f5d1980_gh_quest_4001598002-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "d56606ab-5634-455d-aac4-c7dff6068800",
+          "id": "d56606ab-5634-455d-aac4-c7dff6068800",
+          "required": true
+        },
+        {
+          "name": "0bb9e988-1d46-473f-8413-2c9462aebbab",
+          "id": "0bb9e988-1d46-473f-8413-2c9462aebbab",
+          "required": true
+        },
+        {
+          "name": "4d25831d-a3a9-4295-9b89-42b29b43b0ee",
+          "id": "4d25831d-a3a9-4295-9b89-42b29b43b0ee",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 13,
+      "company": "webflow",
+      "title": "Senior Software Engineer, Fullstack [Future Opening]",
+      "department": "Engineering",
+      "location": "Argentina",
+      "apply_url": "https://jobs.ashbyhq.com/webflow/a88c5ceb-df72-471c-856a-a4867b80cd75/application",
+      "loaded": true,
+      "load_ms": 5706,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Senior Software Engineer, Fullstack [Future Opening] @ Webflow",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "072fb957-8dbc-44b1-8f79-0713c8e50df7",
+          "id": "072fb957-8dbc-44b1-8f79-0713c8e50df7",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "aa356799-63df-43f0-9380-458d297e45da",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "62ea44cc-470c-41c2-96ad-d50cd9c968f6",
+          "id": "62ea44cc-470c-41c2-96ad-d50cd9c968f6",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "url",
+          "name": "636457f4-2687-4b02-b7ec-3559c1eb50dc",
+          "id": "636457f4-2687-4b02-b7ec-3559c1eb50dc",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "url",
+          "name": "0ff2c019-e1c5-4526-832d-23deac9ca8d5",
+          "id": "0ff2c019-e1c5-4526-832d-23deac9ca8d5",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "checkbox",
+          "name": "d832265f-56c2-4d89-ae3c-8542d981a0ac",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "69f857e7-e1ec-4635-868b-b3276d4a8617",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "checkbox",
+          "name": "I acknowledge",
+          "id": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_4a3cc2ae-dabc-4b60-99cf-2281972eba3d-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I acknowledge",
+          "id": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_2ad5abc8-f6a0-4468-a630-ffca36b9bafd-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d",
+          "id": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d",
+          "id": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d",
+          "id": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d",
+          "id": "cffc37cc-81ee-4ecb-9ce0-d26c790eaedb_fa2ac97c-47ae-4a59-9caa-061eb13ab61d-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 3,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 14,
+      "company": "webflow",
+      "title": "Account Executive, EMEA (Germany)",
+      "department": "Sales",
+      "location": "London, United Kingdom",
+      "apply_url": "https://jobs.ashbyhq.com/webflow/4c5e75cc-3733-4f8b-ae76-d6a52fef5861/application",
+      "loaded": true,
+      "load_ms": 6379,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Account Executive, EMEA (Germany) @ Webflow",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "c4dd6a46-43c3-49b1-b477-8c0f1b5776b9",
+          "id": "c4dd6a46-43c3-49b1-b477-8c0f1b5776b9",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "aebd5fb3-16af-4e3f-b3b4-7f6d81e15c80",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "b1d23b68-3564-49e0-b671-221061b83cbd",
+          "id": "b1d23b68-3564-49e0-b671-221061b83cbd",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "url",
+          "name": "6146deeb-343e-4358-8d35-63f941a00339",
+          "id": "6146deeb-343e-4358-8d35-63f941a00339",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "url",
+          "name": "7b2db8a5-f620-4913-b328-cf0fad99e0f2",
+          "id": "7b2db8a5-f620-4913-b328-cf0fad99e0f2",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "checkbox",
+          "name": "98f23f03-67a1-4873-b9d2-c72cdde0b505",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "4a4ae7ce-48cf-45c7-8566-24b755d3f3b4",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "checkbox",
+          "name": "I acknowledge",
+          "id": "8f45afcf-5bfc-402b-b795-a532cec1574c_9e7fdae2-b3ae-4905-a9b1-be5d095e7f60-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "c7b0b548-daee-436e-a7d2-8c6d8071d2ee",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 3,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 15,
+      "company": "clickup",
+      "title": "Strategic Solutions Engineer",
+      "department": "Customer Experience",
+      "location": "Australia",
+      "apply_url": "https://jobs.ashbyhq.com/clickup/1e8c7f3d-3cd6-4393-b17f-6a858f480ba9/application",
+      "loaded": true,
+      "load_ms": 7306,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Strategic Solutions Engineer @ ClickUp",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "url",
+          "name": "d835f188-a276-4d57-944d-d077cd5de745",
+          "id": "d835f188-a276-4d57-944d-d077cd5de745",
+          "required": true,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "590c3847-8078-4b00-9888-66a2ec7eeb8b",
+          "id": "590c3847-8078-4b00-9888-66a2ec7eeb8b",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "f650744c-b80f-491b-a090-9de8eea9541d",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "2f7109ce-a17f-4c82-9d92-b7aa87bec746_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb",
+          "id": "2f7109ce-a17f-4c82-9d92-b7aa87bec746_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "2f7109ce-a17f-4c82-9d92-b7aa87bec746_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb",
+          "id": "2f7109ce-a17f-4c82-9d92-b7aa87bec746_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "630fbc76-d2ad-4c1e-8e39-b4e57c0e1f8f",
+          "id": "630fbc76-d2ad-4c1e-8e39-b4e57c0e1f8f",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 16,
+      "company": "clickup",
+      "title": "Staff Backend Engineer, Hierarchy",
+      "department": "Engineering",
+      "location": "United States",
+      "apply_url": "https://jobs.ashbyhq.com/clickup/abcd8589-5341-4890-99bb-3dcfc93246a9/application",
+      "loaded": true,
+      "load_ms": 7476,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Staff Backend Engineer, Hierarchy @ ClickUp",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "url",
+          "name": "d835f188-a276-4d57-944d-d077cd5de745",
+          "id": "d835f188-a276-4d57-944d-d077cd5de745",
+          "required": true,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "590c3847-8078-4b00-9888-66a2ec7eeb8b",
+          "id": "590c3847-8078-4b00-9888-66a2ec7eeb8b",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "f650744c-b80f-491b-a090-9de8eea9541d",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "98d797b1-82b3-45c8-a85e-8efc3bae826b_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb",
+          "id": "98d797b1-82b3-45c8-a85e-8efc3bae826b_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "98d797b1-82b3-45c8-a85e-8efc3bae826b_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb",
+          "id": "98d797b1-82b3-45c8-a85e-8efc3bae826b_1a06d71b-dfa5-48f0-af2d-b4c78dda72bb-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_gender",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_gender-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_gender",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_gender-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_gender",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_gender-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_race-labeled-radio-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_veteran_status",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_veteran_status-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_veteran_status",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_veteran_status-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_veteran_status",
+          "id": "7ee64cf7-9dbe-4dfa-a55a-664065f7c798__systemfield_eeoc_veteran_status-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "630fbc76-d2ad-4c1e-8e39-b4e57c0e1f8f",
+          "id": "630fbc76-d2ad-4c1e-8e39-b4e57c0e1f8f",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 17,
+      "company": "cohere",
+      "title": "Member of Technical Staff, Modeling",
+      "department": "Modeling",
+      "location": "London",
+      "apply_url": "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128/application",
+      "loaded": true,
+      "load_ms": 7905,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Member of Technical Staff, Modeling @ Cohere",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "text",
+          "name": "currentCompany",
+          "id": "currentCompany",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "currentLocation",
+          "id": "currentLocation",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "tel",
+          "name": "phone",
+          "id": "phone",
+          "required": false,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "preferredPostingLocation",
+          "id": "preferredPostingLocation",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "LinkedIn ",
+          "id": "LinkedIn ",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "Website",
+          "id": "Website",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "Twitter",
+          "id": "Twitter",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "GitHub",
+          "id": "GitHub",
+          "required": false,
+          "placeholder": "Type here..."
+        }
+      ],
+      "textareas": [
+        {
+          "name": "additionalInformation",
+          "id": "additionalInformation",
+          "required": false
+        },
+        {
+          "name": "cd3f03eb-f0b4-40c1-b650-e96fe93e1829",
+          "id": "cd3f03eb-f0b4-40c1-b650-e96fe93e1829",
+          "required": true
+        },
+        {
+          "name": "f2dbf915-299a-4cb8-b935-e08256055314",
+          "id": "f2dbf915-299a-4cb8-b935-e08256055314",
+          "required": true
+        },
+        {
+          "name": "9b7434f2-7c48-4f76-9eae-35275c713ecb",
+          "id": "9b7434f2-7c48-4f76-9eae-35275c713ecb",
+          "required": true
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 18,
+      "company": "cohere",
+      "title": "Data Annotation Specialist - German Writer/Translator",
+      "department": "Data Quality (Contract)",
+      "location": "Canada",
+      "apply_url": "https://jobs.ashbyhq.com/cohere/acec6038-117b-400b-92e3-0745fbb4cf53/application",
+      "loaded": true,
+      "load_ms": 5793,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Data Annotation Specialist - German Writer/Translator @ Cohere",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "60808112-5fc4-454e-97cc-3ed861b22403",
+          "id": "60808112-5fc4-454e-97cc-3ed861b22403",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "db2e5c9d-9805-49be-ba43-0ff2e856899c",
+          "id": "db2e5c9d-9805-49be-ba43-0ff2e856899c",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_16c13b65-7dca-4426-9930-c1a01a968535",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_16c13b65-7dca-4426-9930-c1a01a968535-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_16c13b65-7dca-4426-9930-c1a01a968535",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_16c13b65-7dca-4426-9930-c1a01a968535-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_16c13b65-7dca-4426-9930-c1a01a968535",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_16c13b65-7dca-4426-9930-c1a01a968535-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_5d3c27fc-41df-4375-b713-477bc9c08cdb-labeled-radio-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "d4ea177d-0e44-4edb-a1d6-2007d261c3e3",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "ca3e4d2f-4bf4-46fa-a64c-49f1e303bd13",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "f28a47d0-20a9-4197-a5a9-fc315fd60b84",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "bc0d3d70-af1c-4639-84fe-f60db60a3db8",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Biology (degree + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Chemistry (degree + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Physics (degree + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Math (degree + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Engineering (work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Competitive Coding (Coding Olympiad, Leetcode, Kaggle, Hackerrank)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Marketing (degree + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Finance / Accounting (degree, professional affiliations + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Data Science (degree + work experience in the field)",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Superior writing skills",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-9",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Professional copywriting",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-10",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "None of the above",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-11",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Other",
+          "id": "74415db7-3269-43b1-84d4-eb1e0150fd71_ad3346ca-2cc6-49b5-903b-dc4edbb6bcde-labeled-checkbox-12",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "d5a40b09-aff2-46c7-8cef-31ca545483e9",
+          "id": "d5a40b09-aff2-46c7-8cef-31ca545483e9",
+          "required": false
+        },
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 19,
+      "company": "plaid",
+      "title": "Senior Product Recruiter",
+      "department": "All Departments",
+      "location": "Remote United States",
+      "apply_url": "https://jobs.ashbyhq.com/plaid/027e260d-230b-4f7c-b145-dfade9d49bd6/application",
+      "loaded": true,
+      "load_ms": 10563,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Senior Product Recruiter @ Plaid",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "tel",
+          "name": "b6586651-4b41-475f-9ad6-8295bc68d14c",
+          "id": "b6586651-4b41-475f-9ad6-8295bc68d14c",
+          "required": true,
+          "placeholder": "1-415-555-1234..."
+        },
+        {
+          "type": "radio",
+          "name": "communicationConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "communicationConsent",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Search schools..."
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "_systemfield_education_history-degree",
+          "required": false,
+          "placeholder": "e.g. Bachelor of Science"
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "_systemfield_education_history-major",
+          "required": false,
+          "placeholder": "e.g. Computer Science"
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "id": "_systemfield_education_history-isCurrent",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "687b3361-536e-425d-81dd-ff7fd90d0a42",
+          "id": "687b3361-536e-425d-81dd-ff7fd90d0a42",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "a62b9b56-1667-44cf-91c4-cded3b03ec25",
+          "id": "a62b9b56-1667-44cf-91c4-cded3b03ec25",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "url",
+          "name": "ef4889bc-55bc-4eec-819d-04751b9806c1",
+          "id": "ef4889bc-55bc-4eec-819d-04751b9806c1",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "url",
+          "name": "d437b29e-57a4-45ce-a828-e8fdc36153fe",
+          "id": "d437b29e-57a4-45ce-a828-e8fdc36153fe",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "url",
+          "name": "564f5ebb-59e7-403e-8cdf-7d96e4daa3ef",
+          "id": "564f5ebb-59e7-403e-8cdf-7d96e4daa3ef",
+          "required": false,
+          "placeholder": "https://example.com..."
+        },
+        {
+          "type": "checkbox",
+          "name": "cf26d652-4890-489c-b5ec-7f7e8538d1d5",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "fce0d060-0d2d-4ae5-9832-1b1010adb270",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Plaid's Mission",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Passion for Fintech Industry",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Plaid's Products & Technical Innovation",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Ability to Use and Build AI Products",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Company Culture",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_55cd0838-aa7a-43cd-b808-ecfda77608fc-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_2c83a2e9-7f71-4b7a-a719-63da27a1748b-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "San Francisco HQ",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "New York City Office",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Seattle Office",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Raleigh Office",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Washington DC Office",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Remote US",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Remote Canada",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "London Office",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Amsterdam Office",
+          "id": "6d1eb8fb-2fbe-4b2d-bc45-32f2c99ab632_f0bd3613-0432-4194-8895-ae16d30feac9-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 13
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 121
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 13
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 121
+        }
+      ],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Delete"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "+ Add Education"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        },
+        {
+          "type": "submit",
+          "text": "Accept All"
+        },
+        {
+          "type": "submit",
+          "text": "Necessary Only"
+        },
+        {
+          "type": "submit",
+          "text": "Customize Settings"
+        }
+      ],
+      "file_inputs": 2,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    },
+    {
+      "form_no": 20,
+      "company": "deliveroo",
+      "title": "Site Associate - Battersea York Rd",
+      "department": "All Cost Centers",
+      "location": "London - Acton (Editions)",
+      "apply_url": "https://jobs.ashbyhq.com/deliveroo/aef70f76-758a-4646-9c73-007057fb784e/application",
+      "loaded": true,
+      "load_ms": 6423,
+      "navigate_retries": 0,
+      "mounted": true,
+      "error": "",
+      "captcha": "reCAPTCHA iframe",
+      "form_present": false,
+      "controls_present": true,
+      "title_on_page": "Site Associate - Battersea York Rd @ Deliveroo",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "_systemfield_name",
+          "id": "_systemfield_name",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "email",
+          "name": "_systemfield_email",
+          "id": "_systemfield_email",
+          "required": true,
+          "placeholder": "hello@example.com..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "_systemfield_resume",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "id": "phone",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "file",
+          "name": "",
+          "id": "cover_letter",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I am a citizen or have indenfinite leave to remain.",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_34ab60b6-81d8-4c34-9cba-ddcdc17e766a-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I have a visa which allows me to work without being sponsored.",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_34ab60b6-81d8-4c34-9cba-ddcdc17e766a-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "I would require visa sponsorship by Deliveroo.",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_34ab60b6-81d8-4c34-9cba-ddcdc17e766a-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "question_54879136",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "question_54879138",
+          "id": "question_54879138",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_54879139",
+          "id": "question_54879139",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_54879140",
+          "id": "question_54879140",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "question_54879141",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "question_54879142",
+          "id": "question_54879142",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_54879143",
+          "id": "question_54879143",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "text",
+          "name": "question_54879144",
+          "id": "question_54879144",
+          "required": true,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "checkbox",
+          "name": "Job advertisement",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Career page",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "LinkedIn content",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Social media (Instagram, Twitter, etc.)",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Tech blog",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Glassdoor/employee reviews",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Events/webinars",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Word of mouth/referrals",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-7",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "News/PR",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-8",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "Other",
+          "id": "af825540-6387-454a-9708-3b31dae6ce82_f4e102fc-8ffd-4e4c-bc5d-6f0e210e0e19-labeled-checkbox-9",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "493db2d1-2131-4418-bb98-0dd8c95a6016",
+          "id": "493db2d1-2131-4418-bb98-0dd8c95a6016",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_19597cde-742b-4762-b6dd-2fdf0bc67a81",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_19597cde-742b-4762-b6dd-2fdf0bc67a81-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_19597cde-742b-4762-b6dd-2fdf0bc67a81",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_19597cde-742b-4762-b6dd-2fdf0bc67a81-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_19597cde-742b-4762-b6dd-2fdf0bc67a81",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_19597cde-742b-4762-b6dd-2fdf0bc67a81-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-5",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_cc047463-2657-487d-81e7-4ba3aa4160d3-labeled-radio-6",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "5baaa23e-7d57-4108-9422-a0eb89b4b7c5",
+          "id": "5baaa23e-7d57-4108-9422-a0eb89b4b7c5",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-3",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_e2e1532b-1916-45f1-9b3b-442e6f7359bc-labeled-radio-4",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "dfc7687f-c4f2-4f03-a4f9-813b406255fb",
+          "id": "dfc7687f-c4f2-4f03-a4f9-813b406255fb",
+          "required": false,
+          "placeholder": "Type here..."
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_c9ba9b16-9637-487f-ad48-9e17f3f8c87f",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_c9ba9b16-9637-487f-ad48-9e17f3f8c87f-labeled-radio-0",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_c9ba9b16-9637-487f-ad48-9e17f3f8c87f",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_c9ba9b16-9637-487f-ad48-9e17f3f8c87f-labeled-radio-1",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "89eec16d-aeaa-4441-96d1-4fc46b5de728_c9ba9b16-9637-487f-ad48-9e17f3f8c87f",
+          "id": "89eec16d-aeaa-4441-96d1-4fc46b5de728_c9ba9b16-9637-487f-ad48-9e17f3f8c87f-labeled-radio-2",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "",
+          "id": "",
+          "required": false,
+          "placeholder": "Start typing..."
+        },
+        {
+          "type": "checkbox",
+          "name": "I agree",
+          "id": "d1430576-d983-4007-a322-4eddd5aa39ab__systemfield_data_consent_ack-labeled-checkbox-0",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "g-recaptcha-response",
+          "id": "g-recaptcha-response-100000",
+          "required": false
+        }
+      ],
+      "selects": [],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": "Upload file"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Upload File"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": "Yes"
+        },
+        {
+          "type": "submit",
+          "text": "No"
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "submit",
+          "text": "Submit Application"
+        }
+      ],
+      "file_inputs": 3,
+      "automatable": false,
+      "automatable_reason": "CAPTCHA present (reCAPTCHA iframe)"
+    }
+  ],
+  "findings": {
+    "automatable_shape": "0/20 \u2014 every form failed ONLY on the CAPTCHA rule.",
+    "form_shape_otherwise": "20/20 have a resume file input (ids include _systemfield_resume), fillable fields (12-61 controls), and a type=submit 'Submit Application' button. Ashby forms have no literal <form> element (React inputs in divs).",
+    "captcha": "reCAPTCHA Enterprise anchor iframe (recaptcha.net) present in the DOM on 20/20 forms after the mount wait.",
+    "visibility_probe_forms_2_3_17": "Iframe 256x60, CSS visibility:hidden, inside div.grecaptcha-logo; .grecaptcha-badge present; no 'I'm not a robot' text anywhere. This is the dormant invisible badge, NOT a visible challenge on load.",
+    "timing_dependence": "Form #2 (OpenAI Research Engineer) showed the iframe in the matrix run but NOT in a repeat load minutes later \u2014 the badge mounts late and its presence at inspection time is timing-dependent.",
+    "site_key": "All three probed forms share Ashby's reCAPTCHA site key 6LezdY0tAAAAAEnollNLCAI0z1VDGwM7AzGrU4XZ.",
+    "submit_challenge_untested": "Whether a visible challenge appears on SUBMIT was NOT tested \u2014 that would require filling and submitting a real application, which is forbidden.",
+    "gate_consequence": "Under the current driver rule (any CAPTCHA selector in the DOM => CaptchaDetected => handoff), Ashby automation hands off on 20/20 forms and the gate can never open. Opening it needs a design decision distinguishing dormant invisible reCAPTCHA from an active visible challenge. That decision is Peter's; this slice does not make it and does not weaken the detector."
+  }
+}

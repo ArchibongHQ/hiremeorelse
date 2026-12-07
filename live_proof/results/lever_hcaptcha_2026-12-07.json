@@ -1,0 +1,3340 @@
+{
+  "checked_at_utc": "2026-12-07T09:37:28Z",
+  "read_only": true,
+  "note": "No form control was clicked; trigger behaviour not exercised.",
+  "rows": [
+    {
+      "company": "spotify",
+      "title": "2027 Summer Internship, Research Scientist - PhD, Content Platform (London)",
+      "apply_url": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f/apply",
+      "loaded": true,
+      "load_ms": 23777,
+      "error": "",
+      "captcha": "hCaptcha container",
+      "form_present": true,
+      "title_on_page": "Spotify - 2027 Summer Internship, Research Scientist - PhD, Content Platform (London)",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "resume",
+          "id": "resume-upload-input",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "name",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "useNameOnlyPronounsOption",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "id": "customPronounsOption",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "pronouns",
+          "id": "customPronounsTextField",
+          "required": false,
+          "placeholder": "Write here..."
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "location",
+          "id": "location-input",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "selectedLocation",
+          "id": "selected-location",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "org",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[LinkedIn]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[GitHub]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[Portfolio]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[Other]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field11]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field11]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "accountId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "linkedInData",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "origin",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "referer",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "timezone",
+          "id": "applicant-timezone",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialReferralKey",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialSource",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "resumeStorageId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "h-captcha-response",
+          "id": "hcaptchaResponseInput",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "source",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "consent[marketing]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "consent[marketing]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field3]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field5]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field7]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field12]",
+          "id": "",
+          "required": true
+        }
+      ],
+      "selects": [
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field0]",
+          "id": "",
+          "required": true,
+          "options": 7
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field1]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field2]",
+          "id": "university-picker-0bb396d1-c0f6-46c8-a3c5-79444ccc65b5-2",
+          "required": true,
+          "options": 2966
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field4]",
+          "id": "",
+          "required": true,
+          "options": 9
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field6]",
+          "id": "",
+          "required": true,
+          "options": 15
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field8]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field9]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field10]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 251
+        }
+      ],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "button",
+          "text": "SUBMIT APPLICATION"
+        }
+      ],
+      "file_inputs": 1,
+      "checkbox_radio_inputs": 105,
+      "hcaptcha_script_in_html": true,
+      "hcaptcha_widget_rendered": false,
+      "turnstile_script_in_html": false,
+      "recaptcha_script_in_html": true
+    },
+    {
+      "company": "spotify",
+      "title": "2027 Summer Internship, Research Scientist - PhD, Content Platform (New York City)",
+      "apply_url": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56/apply",
+      "loaded": true,
+      "load_ms": 10392,
+      "error": "",
+      "captcha": "hCaptcha container",
+      "form_present": true,
+      "title_on_page": "Spotify - 2027 Summer Internship, Research Scientist - PhD, Content Platform (New York City)",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "resume",
+          "id": "resume-upload-input",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "name",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "pronouns",
+          "id": "useNameOnlyPronounsOption",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "id": "customPronounsOption",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "pronouns",
+          "id": "customPronounsTextField",
+          "required": false,
+          "placeholder": "Write here..."
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "location",
+          "id": "location-input",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "selectedLocation",
+          "id": "selected-location",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "org",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[LinkedIn]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[GitHub]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[Portfolio]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[Other]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[92a51f92-d683-4f7b-be57-e25376f60abe][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field11]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field11]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field13]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[830289a0-caf8-4219-a5ea-df08773dbb0e][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[cbf1b3c9-4157-4ddd-a66e-41dae0d8badb][responses][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[380b7dba-8003-486d-b65d-28bf53a52415][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[414f4bab-5e29-4f62-ba71-2e6d2442df59][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][surveyId]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][candidateSelectedLocation]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field0]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "surveysResponses[46c5c4bd-a2d2-43e8-85a4-eefa9d51dff2][responses][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "accountId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "linkedInData",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "origin",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "referer",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "timezone",
+          "id": "applicant-timezone",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialReferralKey",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialSource",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "resumeStorageId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "h-captcha-response",
+          "id": "hcaptchaResponseInput",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "source",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "consent[marketing]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "consent[marketing]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field3]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field5]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field7]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field12]",
+          "id": "",
+          "required": true
+        }
+      ],
+      "selects": [
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field0]",
+          "id": "",
+          "required": true,
+          "options": 7
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field1]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field2]",
+          "id": "university-picker-0bb396d1-c0f6-46c8-a3c5-79444ccc65b5-2",
+          "required": true,
+          "options": 2966
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field4]",
+          "id": "",
+          "required": true,
+          "options": 9
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field6]",
+          "id": "",
+          "required": true,
+          "options": 15
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field8]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field9]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "cards[0bb396d1-c0f6-46c8-a3c5-79444ccc65b5][field10]",
+          "id": "",
+          "required": true,
+          "options": 3
+        },
+        {
+          "name": "",
+          "id": "",
+          "required": false,
+          "options": 251
+        }
+      ],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "button",
+          "text": "SUBMIT APPLICATION"
+        }
+      ],
+      "file_inputs": 1,
+      "checkbox_radio_inputs": 105,
+      "hcaptcha_script_in_html": true,
+      "hcaptcha_widget_rendered": false,
+      "turnstile_script_in_html": false,
+      "recaptcha_script_in_html": true
+    },
+    {
+      "company": "palantir",
+      "title": "Administrative Business Partner",
+      "apply_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+      "loaded": true,
+      "load_ms": 23101,
+      "error": "",
+      "captcha": "hCaptcha container",
+      "form_present": true,
+      "title_on_page": "Palantir Technologies - Administrative Business Partner",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "resume",
+          "id": "resume-upload-input",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "name",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "location",
+          "id": "location-input",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "selectedLocation",
+          "id": "selected-location",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "org",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[LinkedIn]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[GitHub]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[Portfolio]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": "Type your response"
+        },
+        {
+          "type": "text",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": "Type your response"
+        },
+        {
+          "type": "hidden",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[3da58b41-acf5-40a1-945e-c7f047ef8050][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[a6197d84-549e-4a91-8bb0-6af972510013][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[ce72d538-c9ad-41f3-8e9a-618d40c82e3a][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[73796cde-fc01-4758-9002-c85155f3503d][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[73796cde-fc01-4758-9002-c85155f3503d][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[73796cde-fc01-4758-9002-c85155f3503d][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[a5557d1f-0fab-4dbd-9059-b8625900049a][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[a5557d1f-0fab-4dbd-9059-b8625900049a][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[a5557d1f-0fab-4dbd-9059-b8625900049a][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[a5557d1f-0fab-4dbd-9059-b8625900049a][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[a5557d1f-0fab-4dbd-9059-b8625900049a][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "accountId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "linkedInData",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "origin",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "referer",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "timezone",
+          "id": "applicant-timezone",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialReferralKey",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialSource",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "resumeStorageId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "h-captcha-response",
+          "id": "hcaptchaResponseInput",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "source",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "cards[ce72d538-c9ad-41f3-8e9a-618d40c82e3a][field0]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[ce72d538-c9ad-41f3-8e9a-618d40c82e3a][field1]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "comments",
+          "id": "additional-information",
+          "required": false
+        }
+      ],
+      "selects": [
+        {
+          "name": "cards[3da58b41-acf5-40a1-945e-c7f047ef8050][field0]",
+          "id": "",
+          "required": true,
+          "options": 3302
+        },
+        {
+          "name": "cards[a6197d84-549e-4a91-8bb0-6af972510013][field0]",
+          "id": "",
+          "required": true,
+          "options": 21
+        }
+      ],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "button",
+          "text": "SUBMIT APPLICATION"
+        }
+      ],
+      "file_inputs": 1,
+      "checkbox_radio_inputs": 43,
+      "hcaptcha_script_in_html": true,
+      "hcaptcha_widget_rendered": false,
+      "turnstile_script_in_html": false,
+      "recaptcha_script_in_html": true
+    },
+    {
+      "company": "palantir",
+      "title": "Administrative Business Partner",
+      "apply_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+      "loaded": true,
+      "load_ms": 14702,
+      "error": "",
+      "captcha": "hCaptcha container",
+      "form_present": true,
+      "title_on_page": "Palantir Technologies - Administrative Business Partner",
+      "inputs": [
+        {
+          "type": "file",
+          "name": "resume",
+          "id": "resume-upload-input",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "name",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "location",
+          "id": "location-input",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "selectedLocation",
+          "id": "selected-location",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "org",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[LinkedIn]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[GitHub]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "urls[Portfolio]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "text",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field1]",
+          "id": "",
+          "required": false,
+          "placeholder": "Type your response"
+        },
+        {
+          "type": "text",
+          "name": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field2]",
+          "id": "",
+          "required": false,
+          "placeholder": "Type your response"
+        },
+        {
+          "type": "hidden",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field1]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[3da58b41-acf5-40a1-945e-c7f047ef8050][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[a6197d84-549e-4a91-8bb0-6af972510013][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[ce72d538-c9ad-41f3-8e9a-618d40c82e3a][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "cards[73796cde-fc01-4758-9002-c85155f3503d][baseTemplate]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[73796cde-fc01-4758-9002-c85155f3503d][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "radio",
+          "name": "cards[73796cde-fc01-4758-9002-c85155f3503d][field0]",
+          "id": "",
+          "required": true,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "accountId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "linkedInData",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "origin",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "referer",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "timezone",
+          "id": "applicant-timezone",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialReferralKey",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "socialSource",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "resumeStorageId",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "h-captcha-response",
+          "id": "hcaptchaResponseInput",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "source",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "hidden",
+          "name": "consent[marketing]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        },
+        {
+          "type": "checkbox",
+          "name": "consent[marketing]",
+          "id": "",
+          "required": false,
+          "placeholder": ""
+        }
+      ],
+      "textareas": [
+        {
+          "name": "cards[ce72d538-c9ad-41f3-8e9a-618d40c82e3a][field0]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "cards[ce72d538-c9ad-41f3-8e9a-618d40c82e3a][field1]",
+          "id": "",
+          "required": false
+        },
+        {
+          "name": "comments",
+          "id": "additional-information",
+          "required": false
+        }
+      ],
+      "selects": [
+        {
+          "name": "cards[3da58b41-acf5-40a1-945e-c7f047ef8050][field0]",
+          "id": "",
+          "required": true,
+          "options": 3302
+        },
+        {
+          "name": "cards[a6197d84-549e-4a91-8bb0-6af972510013][field0]",
+          "id": "",
+          "required": true,
+          "options": 21
+        }
+      ],
+      "buttons": [
+        {
+          "type": "submit",
+          "text": ""
+        },
+        {
+          "type": "button",
+          "text": "SUBMIT APPLICATION"
+        }
+      ],
+      "file_inputs": 1,
+      "checkbox_radio_inputs": 40,
+      "hcaptcha_script_in_html": true,
+      "hcaptcha_widget_rendered": false,
+      "turnstile_script_in_html": false,
+      "recaptcha_script_in_html": true
+    }
+  ],
+  "findings": {
+    "hcaptcha_on_load": "4/4 forms: an hCaptcha container div is present in the DOM on initial load (hcaptcha.com script also loaded).",
+    "widget_rendered": "Spot-check (Spotify form): the container holds a real hCaptcha iframe (newassets.hcaptcha.com/captcha/..., title 'Widget containing checkbox for hCaptcha security challenge'). The container div is visibility:visible but height 0; whether the checkbox is visibly presented could not be determined from outside the cross-origin iframe. No challenge text ('I'm not a robot' / 'verify you are human') in the page body.",
+    "site_key": "Spotify's hCaptcha site key e33f87f8-88ec-4e1a-9a13-df9bbb1d8120 (Lever's key, shared across Lever boards).",
+    "trigger_not_exercised": "The PRD's stated trigger (checkbox/radio clicks) was NOT exercised \u2014 no form control was clicked, by design. Whether a click surfaces a challenge is unobserved.",
+    "submit_button_blocker": "Lever's submit button is type='button' with text 'SUBMIT APPLICATION' \u2014 NOT type='submit'. The engine's hardcoded selector button[type=submit] matches nothing on Lever, so the engine cannot click submit there today. Tier A Lever automation needs a per-source submit selector (or text-based fallback). This is independent of the CAPTCHA question.",
+    "file_input": "Single file input (name=resume, id=resume-upload-input) \u2014 the engine's generic input[type=file] selector is unambiguous on Lever.",
+    "checkbox_radio_counts": "Spotify 105, Palantir 43 and 40 checkbox/radio inputs per form (EEO + consent questions) \u2014 many potential hCaptcha trigger points per the PRD note.",
+    "engine_consequence": "Under the current driver rule the engine hands off on 4/4 Lever forms (CaptchaDetected on navigate). Tier A Lever automation is blocked twice over: the hCaptcha presence rule AND the submit-button selector."
+  }
+}

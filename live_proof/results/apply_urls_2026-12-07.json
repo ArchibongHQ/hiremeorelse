@@ -1,0 +1,1145 @@
+{
+  "checked_at_utc": "2026-12-07T09:20:53Z",
+  "rows": [
+    {
+      "label": "ashby #1 openai: Technical Program Manager, Compute Infrastructure",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 9565,
+      "error": ""
+    },
+    {
+      "label": "ashby #2 openai: Research Engineer",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 7213,
+      "error": ""
+    },
+    {
+      "label": "ashby #3 notion: Head of Global Security Assurance",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/notion/939da8ac-3f55-4e23-8b13-ed4867a8f4e0/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/notion/939da8ac-3f55-4e23-8b13-ed4867a8f4e0/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 5749,
+      "error": ""
+    },
+    {
+      "label": "ashby #4 notion: Software Engineer, AI Connections (Developer Platform)",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/notion/1fc309c8-da20-4ff2-84c7-8b863ece2b0a/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/notion/1fc309c8-da20-4ff2-84c7-8b863ece2b0a/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3427,
+      "error": ""
+    },
+    {
+      "label": "ashby #5 linear: Senior / Staff Fullstack Engineer",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2176,
+      "error": ""
+    },
+    {
+      "label": "ashby #6 linear: Product Support Specialist, Pacific/Mountain Time",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2502,
+      "error": ""
+    },
+    {
+      "label": "ashby #7 ramp:  Software Engineer, Security, Cloud",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2887,
+      "error": ""
+    },
+    {
+      "label": "ashby #8 ramp: Account Executive | Strategic ",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/ramp/707d5f91-bcf7-42b2-a0e6-8130bf13e56b/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/ramp/707d5f91-bcf7-42b2-a0e6-8130bf13e56b/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2345,
+      "error": ""
+    },
+    {
+      "label": "ashby #9 plaid: Strategic Initiatives",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/plaid/5d8abedc-018a-4b42-ae1f-0e70b34f2007/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/plaid/5d8abedc-018a-4b42-ae1f-0e70b34f2007/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 1799,
+      "error": ""
+    },
+    {
+      "label": "ashby #10 deliveroo: Warehouse Supervisor",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/deliveroo/759660a2-49ef-45e0-be7e-79a3ab5c3742/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/deliveroo/759660a2-49ef-45e0-be7e-79a3ab5c3742/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2777,
+      "error": ""
+    },
+    {
+      "label": "ashby #11 zapier: Sales Assist Representative",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/zapier/6adee270-03bf-4b1b-915b-eba5fb56d1b6/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/zapier/6adee270-03bf-4b1b-915b-eba5fb56d1b6/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2916,
+      "error": ""
+    },
+    {
+      "label": "ashby #12 zapier: Sr. Technical Account Manager",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/zapier/eaf4ef36-116b-4aa1-b874-7474b16851e6/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/zapier/eaf4ef36-116b-4aa1-b874-7474b16851e6/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3022,
+      "error": ""
+    },
+    {
+      "label": "ashby #13 webflow: Senior Software Engineer, Fullstack [Future Opening]",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/webflow/a88c5ceb-df72-471c-856a-a4867b80cd75/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/webflow/a88c5ceb-df72-471c-856a-a4867b80cd75/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3365,
+      "error": ""
+    },
+    {
+      "label": "ashby #14 webflow: Account Executive, EMEA (Germany)",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/webflow/4c5e75cc-3733-4f8b-ae76-d6a52fef5861/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/webflow/4c5e75cc-3733-4f8b-ae76-d6a52fef5861/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3973,
+      "error": ""
+    },
+    {
+      "label": "ashby #15 clickup: Strategic Solutions Engineer",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/clickup/1e8c7f3d-3cd6-4393-b17f-6a858f480ba9/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/clickup/1e8c7f3d-3cd6-4393-b17f-6a858f480ba9/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3304,
+      "error": ""
+    },
+    {
+      "label": "ashby #16 clickup: Staff Backend Engineer, Hierarchy",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/clickup/abcd8589-5341-4890-99bb-3dcfc93246a9/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/clickup/abcd8589-5341-4890-99bb-3dcfc93246a9/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 2602,
+      "error": ""
+    },
+    {
+      "label": "ashby #17 cohere: Member of Technical Staff, Modeling",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 4132,
+      "error": ""
+    },
+    {
+      "label": "ashby #18 cohere: Data Annotation Specialist - German Writer/Translator",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/cohere/acec6038-117b-400b-92e3-0745fbb4cf53/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/cohere/acec6038-117b-400b-92e3-0745fbb4cf53/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 1773,
+      "error": ""
+    },
+    {
+      "label": "ashby #19 plaid: Senior Product Recruiter",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/plaid/027e260d-230b-4f7c-b145-dfade9d49bd6/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/plaid/027e260d-230b-4f7c-b145-dfade9d49bd6/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3472,
+      "error": ""
+    },
+    {
+      "label": "ashby #20 deliveroo: Site Associate - Battersea York Rd",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://jobs.ashbyhq.com/deliveroo/aef70f76-758a-4646-9c73-007057fb784e/application",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.ashbyhq.com/deliveroo/aef70f76-758a-4646-9c73-007057fb784e/application",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 3016,
+      "error": ""
+    },
+    {
+      "label": "lever spotify: 2027 Summer Internship, Research Scientist - PhD, Content Platform (London)",
+      "source": "lever",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f/apply",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f/apply",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 6366,
+      "error": ""
+    },
+    {
+      "label": "lever spotify: 2027 Summer Internship, Research Scientist - PhD, Content Platform (New York City)",
+      "source": "lever",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56/apply",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56/apply",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 4254,
+      "error": ""
+    },
+    {
+      "label": "lever palantir: Administrative Business Partner",
+      "source": "lever",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 5271,
+      "error": ""
+    },
+    {
+      "label": "lever palantir: Administrative Business Partner",
+      "source": "lever",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 200,
+      "final_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 4840,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards stripe: Account Executive, AI Sales",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/stripe/jobs/8138044",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'stripe.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://stripe.com/careers/search?gh_jid=8138044",
+      "redirects": [
+        "https://job-boards.greenhouse.io/stripe/jobs/8138044",
+        "https://stripe.com/jobs/search?gh_jid=8138044",
+        "https://stripe.com/careers/search/redirect?gh_jid=8138044",
+        "https://stripe.com/careers/search?gh_jid=8138044"
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 24623,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url stripe: Account Executive, AI Sales",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://stripe.com/jobs/search?gh_jid=8138044",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'stripe.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'stripe.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://stripe.com/careers/search?gh_jid=8138044",
+      "redirects": [
+        "https://stripe.com/careers/search/redirect?gh_jid=8138044",
+        "https://stripe.com/careers/search?gh_jid=8138044"
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 19359,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards stripe: Account Executive, AI Sales",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/stripe/jobs/8332467",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'stripe.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://stripe.com/careers/listing/account-executive-ai-sales/8332467?gh_jid=8332467",
+      "redirects": [
+        "https://job-boards.greenhouse.io/stripe/jobs/8332467",
+        "https://stripe.com/jobs/search?gh_jid=8332467",
+        "https://stripe.com/careers/search/redirect?gh_jid=8332467",
+        "https://stripe.com/careers/listing/account-executive-ai-sales/8332467?gh_jid=8332467"
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 22678,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url stripe: Account Executive, AI Sales",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://stripe.com/jobs/search?gh_jid=8332467",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'stripe.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'stripe.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://stripe.com/careers/listing/account-executive-ai-sales/8332467?gh_jid=8332467",
+      "redirects": [
+        "https://stripe.com/careers/search/redirect?gh_jid=8332467",
+        "https://stripe.com/careers/listing/account-executive-ai-sales/8332467?gh_jid=8332467"
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 11610,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards datadog: AI Research Engineer - Datadog AI Research",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/datadog/jobs/7194969",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.datadoghq.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969",
+      "redirects": [
+        "https://job-boards.greenhouse.io/datadog/jobs/7194969",
+        "https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969"
+      ],
+      "content_type": "text/html",
+      "elapsed_ms": 13398,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url datadog: AI Research Engineer - Datadog AI Research",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'careers.datadoghq.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.datadoghq.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969",
+      "redirects": [],
+      "content_type": "text/html",
+      "elapsed_ms": 1993,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards datadog: AI Research Scientist - Datadog AI Research",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/datadog/jobs/6652564",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.datadoghq.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.datadoghq.com/detail/6652564/?gh_jid=6652564",
+      "redirects": [
+        "https://job-boards.greenhouse.io/datadog/jobs/6652564",
+        "https://careers.datadoghq.com/detail/6652564/?gh_jid=6652564"
+      ],
+      "content_type": "text/html",
+      "elapsed_ms": 9310,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url datadog: AI Research Scientist - Datadog AI Research",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://careers.datadoghq.com/detail/6652564/?gh_jid=6652564",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'careers.datadoghq.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.datadoghq.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.datadoghq.com/detail/6652564/?gh_jid=6652564",
+      "redirects": [],
+      "content_type": "text/html",
+      "elapsed_ms": 2691,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards airbnb: Account Executive (Hotels)",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/airbnb/jobs/8365363",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.airbnb.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.airbnb.com/positions/8365363/?gh_jid=8365363",
+      "redirects": [
+        "https://job-boards.greenhouse.io/airbnb/jobs/8365363",
+        "https://careers.airbnb.com/positions/8365363?gh_jid=8365363",
+        "https://careers.airbnb.com/positions/8365363/?gh_jid=8365363"
+      ],
+      "content_type": "text/html; charset=UTF-8",
+      "elapsed_ms": 17275,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url airbnb: Account Executive (Hotels)",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://careers.airbnb.com/positions/8365363?gh_jid=8365363",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'careers.airbnb.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.airbnb.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.airbnb.com/positions/8365363/?gh_jid=8365363",
+      "redirects": [
+        "https://careers.airbnb.com/positions/8365363/?gh_jid=8365363"
+      ],
+      "content_type": "text/html; charset=UTF-8",
+      "elapsed_ms": 8541,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards airbnb: AirCover Specialist, Claims Experience",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/airbnb/jobs/8345532",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.airbnb.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.airbnb.com/positions/8345532/?gh_jid=8345532",
+      "redirects": [
+        "https://job-boards.greenhouse.io/airbnb/jobs/8345532",
+        "https://careers.airbnb.com/positions/8345532?gh_jid=8345532",
+        "https://careers.airbnb.com/positions/8345532/?gh_jid=8345532"
+      ],
+      "content_type": "text/html; charset=UTF-8",
+      "elapsed_ms": 22282,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url airbnb: AirCover Specialist, Claims Experience",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://careers.airbnb.com/positions/8345532?gh_jid=8345532",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'careers.airbnb.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'careers.airbnb.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://careers.airbnb.com/positions/8345532/?gh_jid=8345532",
+      "redirects": [
+        "https://careers.airbnb.com/positions/8345532/?gh_jid=8345532"
+      ],
+      "content_type": "text/html; charset=UTF-8",
+      "elapsed_ms": 10003,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards lyft: Accountant, Lease & Fleet",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/lyft/jobs/8927798002",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'app.careerpuck.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://app.careerpuck.com/job-board/lyft/job/8927798002?gh_jid=8927798002",
+      "redirects": [
+        "https://job-boards.greenhouse.io/lyft/jobs/8927798002",
+        "https://app.careerpuck.com/job-board/lyft/job/8927798002?gh_jid=8927798002"
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 18138,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url lyft: Accountant, Lease & Fleet",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://app.careerpuck.com/job-board/lyft/job/8927798002?gh_jid=8927798002",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'app.careerpuck.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'app.careerpuck.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://app.careerpuck.com/job-board/lyft/job/8927798002?gh_jid=8927798002",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 5959,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards lyft: Accountant, Lease & Fleet",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/lyft/jobs/8927794002",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'app.careerpuck.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://app.careerpuck.com/job-board/lyft/job/8927794002?gh_jid=8927794002",
+      "redirects": [
+        "https://job-boards.greenhouse.io/lyft/jobs/8927794002",
+        "https://app.careerpuck.com/job-board/lyft/job/8927794002?gh_jid=8927794002"
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 15508,
+      "error": ""
+    },
+    {
+      "label": "greenhouse absolute_url lyft: Accountant, Lease & Fleet",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://app.careerpuck.com/job-board/lyft/job/8927794002?gh_jid=8927794002",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'app.careerpuck.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'app.careerpuck.com' is not an allowlisted ATS host"
+      },
+      "http_status": 200,
+      "final_url": "https://app.careerpuck.com/job-board/lyft/job/8927794002?gh_jid=8927794002",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "elapsed_ms": 7353,
+      "error": ""
+    },
+    {
+      "label": "greenhouse boards coinbase: Acceleration Programs Intern",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/coinbase/jobs/8175363",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [
+        "https://job-boards.greenhouse.io/coinbase/jobs/8175363",
+        "https://www.coinbase.com/careers/positions/8175363?gh_jid=8175363"
+      ],
+      "content_type": "",
+      "elapsed_ms": 20661,
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "label": "greenhouse absolute_url coinbase: Acceleration Programs Intern",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://www.coinbase.com/careers/positions/8175363?gh_jid=8175363",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'www.coinbase.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'www.coinbase.com' is not an allowlisted ATS host"
+      },
+      "http_status": 403,
+      "final_url": "https://www.coinbase.com/careers/positions/8175363?gh_jid=8175363",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 5652,
+      "error": "HTTPError 403"
+    },
+    {
+      "label": "greenhouse boards coinbase: Accounting Intern",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io/coinbase/jobs/8173991",
+      "guard_requested": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [
+        "https://job-boards.greenhouse.io/coinbase/jobs/8173991",
+        "https://www.coinbase.com/careers/positions/8173991?gh_jid=8173991"
+      ],
+      "content_type": "",
+      "elapsed_ms": 17465,
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "label": "greenhouse absolute_url coinbase: Accounting Intern",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://www.coinbase.com/careers/positions/8173991?gh_jid=8173991",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'www.coinbase.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'www.coinbase.com' is not an allowlisted ATS host"
+      },
+      "http_status": 403,
+      "final_url": "https://www.coinbase.com/careers/positions/8173991?gh_jid=8173991",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 6135,
+      "error": "HTTPError 403"
+    },
+    {
+      "label": "control: http-scheme",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "http://jobs.ashbyhq.com/openai/123/application",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "only https apply URLs are allowed, got 'http'"
+      },
+      "guard_final": {
+        "allowed": true,
+        "reason": "allowed"
+      },
+      "http_status": 404,
+      "final_url": "https://jobs.ashbyhq.com/openai/123/application",
+      "redirects": [
+        "https://jobs.ashbyhq.com/openai/123/application"
+      ],
+      "content_type": "",
+      "elapsed_ms": 9737,
+      "error": "HTTPError 404"
+    },
+    {
+      "label": "control: linkedin",
+      "source": "linkedin",
+      "tier": "unknown",
+      "engine_route": "handoff",
+      "requested_url": "https://www.linkedin.com/jobs/view/1234567890",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'www.linkedin.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'www.linkedin.com' is not an allowlisted ATS host"
+      },
+      "http_status": 404,
+      "final_url": "https://www.linkedin.com/jobs/view/1234567890",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 6888,
+      "error": "HTTPError 404"
+    },
+    {
+      "label": "control: indeed",
+      "source": "indeed",
+      "tier": "unknown",
+      "engine_route": "handoff",
+      "requested_url": "https://www.indeed.com/viewjob?jk=abcdef0123456789",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'www.indeed.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'www.indeed.com' is not an allowlisted ATS host"
+      },
+      "http_status": 401,
+      "final_url": "https://www.indeed.com/viewjob?jk=abcdef0123456789",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 5916,
+      "error": "HTTPError 401"
+    },
+    {
+      "label": "control: localhost",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://localhost/apply",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "localhost apply URLs are not allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "localhost apply URLs are not allowed"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 221,
+      "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "label": "control: ip-literal",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://127.0.0.1/apply",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "IP-literal apply URLs are not allowed"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "IP-literal apply URLs are not allowed"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 179,
+      "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "label": "control: nonstandard-port",
+      "source": "greenhouse",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://boards.greenhouse.io:8443/stripe/jobs/1",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "non-standard port 8443 on apply URL"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "non-standard port 8443 on apply URL"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 30358,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "label": "control: userinfo",
+      "source": "lever",
+      "tier": "A",
+      "engine_route": "automate",
+      "requested_url": "https://user:pass@jobs.lever.co/spotify/abc/apply",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "apply URL must not contain credentials"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "apply URL must not contain credentials"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 111,
+      "error": "InvalidURL: nonnumeric port: 'pass@jobs.lever.co'"
+    },
+    {
+      "label": "control: unknown-host",
+      "source": "ashby",
+      "tier": "B",
+      "engine_route": "handoff",
+      "requested_url": "https://evil.example.com/apply",
+      "guard_requested": {
+        "allowed": false,
+        "reason": "host 'evil.example.com' is not an allowlisted ATS host"
+      },
+      "guard_final": {
+        "allowed": false,
+        "reason": "host 'evil.example.com' is not an allowlisted ATS host"
+      },
+      "http_status": null,
+      "final_url": "",
+      "redirects": [],
+      "content_type": "",
+      "elapsed_ms": 3486,
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    }
+  ]
+}
