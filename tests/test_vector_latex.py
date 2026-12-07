@@ -132,6 +132,19 @@ class TestEmbeddingAvailabilityHonest(unittest.TestCase):
                 vector_store.VectorStore(path="/tmp/never-created.lancedb")
 
 
+class TestSqlLiteral(unittest.TestCase):
+    def test_plain_value_quoted(self):
+        self.assertEqual(vector_store._sql_literal("lead-py"), "'lead-py'")
+
+    def test_single_quote_doubled(self):
+        # Gstack informational (7 Dec 2026): get() interpolated
+        # lead_id straight into the LanceDB SQL filter, so a quote
+        # broke or altered the predicate. Quotes are doubled now.
+        self.assertEqual(vector_store._sql_literal("lead-o'brien"),
+                         "'lead-o''brien'")
+        self.assertEqual(vector_store._sql_literal("a''b"), "'a''''b'")
+
+
 @unittest.skipUnless(
     VECTOR_OK and STORE_OK,
     f"vector store unavailable: {STORE_WHY or VECTOR_WHY}",
@@ -167,6 +180,14 @@ class TestLanceDBRoundTrip(unittest.TestCase):
         row = self.store.get("lead-chef")
         self.assertIsNotNone(row)
         self.assertIn("pastry", row["text"])
+
+        # Gstack informational (7 Dec 2026): a quote in lead_id used
+        # to break the SQL filter in get(); the round trip must work.
+        self.store.add("lead-o'brien", "Irish chef, Dublin, pastries.",
+                       self.embedder.embed("Irish chef, Dublin."))
+        row = self.store.get("lead-o'brien")
+        self.assertIsNotNone(row)
+        self.assertIn("Irish", row["text"])
 
         # Upsert: same lead id replaces, does not duplicate.
         self.store.add("lead-py", "Senior Python Engineer, FastAPI.",

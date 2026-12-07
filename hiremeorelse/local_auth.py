@@ -52,11 +52,11 @@ def resolve_token(explicit: str | None = None, *,
     value (empty or whitespace-only) counts as unset at every level.
     """
     if explicit is not None and explicit.strip():
-        return explicit
+        return explicit.strip()
     for name in env_names:
         value = os.environ.get(name)
         if value and value.strip():
-            return value
+            return value.strip()
     return None
 
 

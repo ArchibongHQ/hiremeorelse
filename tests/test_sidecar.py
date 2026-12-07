@@ -426,6 +426,40 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(ok.status_code, 200)
         self.assertTrue(ok.json()["configured"])
 
+    def test_corrupt_heartbeat_json_reported_in_settings(self) -> None:
+        # Gstack informational (7 Dec 2026): a corrupt heartbeat.json
+        # was swallowed silently in GET /settings, while a corrupt
+        # preferences file surfaced as an error field. The times fall
+        # back to the preferences value, but the corruption is named.
+        import json as _json
+
+        (self.state.data_dir / "heartbeat.json").write_text("{corrupt!!")
+        r = self.client.get("/api/v1/settings")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("heartbeat_error", r.json())
+        self.assertNotIn("{corrupt!!", _json.dumps(r.json()))
+
+    def test_main_disables_uvicorn_access_log(self) -> None:
+        # Gstack informational (7 Dec 2026): the WebSocket handshake
+        # accepts ?token=, and uvicorn's access log records the request
+        # line — with access logging on, the token lands in stdout
+        # logs, contradicting "never logged".
+        from hiremeorelse import sidecar as sidecar_mod
+
+        calls: dict = {}
+
+        class FakeUvicorn:
+            @staticmethod
+            def run(app, **kwargs):
+                calls.update(kwargs)
+
+        with mock.patch.dict(sys.modules, {"uvicorn": FakeUvicorn}), \
+                mock.patch.object(sidecar_mod, "SidecarState"), \
+                mock.patch.object(sidecar_mod, "create_app",
+                                  return_value=object()):
+            sidecar_mod.main(["--port", "8765"])
+        self.assertIs(calls.get("access_log"), False)
+
     def test_corrupt_database_is_quarantined_not_503(self) -> None:
         # Approval wiring (7 Dec 2026): a corrupt DB used to 503 every
         # endpoint with no way back short of hand-deleting the file.
