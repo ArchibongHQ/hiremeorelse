@@ -166,6 +166,112 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["approved"], ["a", "b"])
 
+    def _enqueue_body(self, card_id: str = "lead-200",
+                      status: str = "ready_for_approval") -> dict:
+        return {
+            "lead": {
+                "card_id": card_id, "company": "Acme",
+                "title": "Backend Engineer", "location": "Remote (Nigeria)",
+                "work_mode": "remote", "source": "greenhouse",
+                "source_url": "https://boards.greenhouse.io/acme/jobs/1",
+                "date_posted": "2026-12-07",
+                "fit": {"total": 82.0, "band": "strong",
+                        "dimensions": {"role": 12.0, "stack": 16.0,
+                                       "proof": 14.0, "seniority": 20.0,
+                                       "logistics": 9.0, "semantic": 11.0}},
+            },
+            "package": {
+                "status": status,
+                "resume_latex": "\\documentclass{article} tailored",
+                "cover_letter_latex": "Dear team,",
+                "diff": {"added": [], "removed": [], "moved": [],
+                         "modified": []},
+                "verification_passed": True, "verification_detail": [],
+                "compiled": False, "compile_tool": "none", "reasons": [],
+            },
+            "cost_records": [{"cost_usd": 0.046}],
+        }
+
+    def test_enqueue_ready_package_creates_card_and_moves_tracker(self) -> None:
+        # Pipeline -> sidecar -> queue: the card appears in the UI list
+        # and the tracker row walks to Awaiting Approval.
+        self._seed_tracker_row("lead-200")
+        r = self.client.post("/api/v1/approvals/enqueue",
+                             json=self._enqueue_body())
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["id"], "lead-200")
+        self.assertEqual(r.json()["cost_usd"], 0.046)
+        self.assertTrue(r.json()["tracker_updated"])
+        cards = self.client.get("/api/v1/approvals").json()
+        self.assertEqual(len(cards), 1)
+        row = next(x for x in self.client.get("/api/v1/tracker").json()
+                   if x["job_id"] == "lead-200")
+        self.assertEqual(row["status"], "Awaiting Approval")
+
+    def test_enqueue_card_survives_sidecar_restart(self) -> None:
+        # The queue is persistent: a fresh SidecarState over the same
+        # data dir still lists the enqueued card.
+        from hiremeorelse.sidecar import SidecarState, create_app
+        from fastapi.testclient import TestClient as _TC
+
+        self._seed_tracker_row("lead-201")
+        r = self.client.post("/api/v1/approvals/enqueue",
+                             json=self._enqueue_body("lead-201"))
+        self.assertEqual(r.status_code, 200, r.text)
+        state2 = SidecarState(db_path=self.state.db_path,
+                              data_dir=self.state.data_dir)
+        client2 = _TC(create_app(state2))
+        cards = client2.get("/api/v1/approvals").json()
+        self.assertEqual([c["id"] for c in cards], ["lead-201"])
+
+    def test_enqueue_not_ready_package_is_400(self) -> None:
+        r = self.client.post(
+            "/api/v1/approvals/enqueue",
+            json=self._enqueue_body("lead-202", status="manual_review"))
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"]["code"], "bad_enqueue")
+        self.assertEqual(self.client.get("/api/v1/approvals").json(), [])
+
+    def test_enqueue_duplicate_is_409(self) -> None:
+        r1 = self.client.post("/api/v1/approvals/enqueue",
+                              json=self._enqueue_body("lead-203"))
+        self.assertEqual(r1.status_code, 200, r1.text)
+        r2 = self.client.post("/api/v1/approvals/enqueue",
+                              json=self._enqueue_body("lead-203"))
+        self.assertEqual(r2.status_code, 409)
+        self.assertEqual(r2.json()["error"]["code"], "duplicate_card")
+
+    def test_enqueue_without_tracker_row_still_enqueues(self) -> None:
+        r = self.client.post("/api/v1/approvals/enqueue",
+                             json=self._enqueue_body("lead-204"))
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertFalse(r.json()["tracker_updated"])
+        self.assertEqual(len(self.client.get("/api/v1/approvals").json()), 1)
+
+    def test_approvals_return_contract_shape_the_ui_renders(self) -> None:
+        # Approval wiring (7 Dec 2026): the sidecar used to return the
+        # P3 presentation shape (card_id/job_summary), which the React
+        # Approvals page cannot render (it reads card.lead.title and
+        # card.diff.unchanged). It now returns the contract shape.
+        self.state.queue.add(make_card("lead-205"))
+        cards = self.client.get("/api/v1/approvals").json()
+        self.assertEqual(len(cards), 1)
+        card = cards[0]
+        self.assertEqual(card["id"], "lead-205")
+        self.assertEqual(card["lead"]["company"], "Acme Corp")
+        self.assertEqual(card["lead"]["title"], "Software Engineer")
+        self.assertEqual(card["lead"]["fit_score"], 82.0)
+        self.assertEqual(card["lead"]["fit_breakdown"]["role"], 12.0)
+        self.assertEqual(card["diff"]["added"], [])
+        self.assertEqual(card["diff"]["unchanged"], [])
+        self.assertTrue(card["verification"]["passed"])
+        self.assertIsNone(card["verification"]["reason"])
+        self.assertEqual(card["cost_usd"], 0.046)
+        self.assertFalse(card["diff_viewed"])
+        self.assertEqual(card["status"], "pending")
+        one = self.client.get("/api/v1/approvals/lead-205").json()
+        self.assertEqual(one["id"], "lead-205")
+
     def test_reject(self) -> None:
         self.state.queue.add(make_card("lead-009"))
         r = self.client.post("/api/v1/approvals/lead-009/reject",

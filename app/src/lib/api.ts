@@ -1,8 +1,13 @@
 // API client: one interface, two adapters.
-// - MockApi: in-memory mock data (default in the scaffold and in the Space
-//   demo — no backend required, submission disabled).
 // - SidecarApi: the real Python sidecar over http://127.0.0.1:8765
-//   (docs/API-CONTRACT.md). Selected with VITE_HME_API=mock|sidecar.
+//   (docs/API-CONTRACT.md). This is the DEFAULT: the desktop app
+//   ships with the sidecar, and the Tauri shell spawns it on startup.
+// - MockApi: in-memory mock data, DEV/DEMO ONLY — explicit opt-in
+//   with VITE_HME_API=mock (Space demo, frontend dev without a
+//   backend). It serves invented sample data, submission is disabled,
+//   and the UI labels it "Demo data". Never the default: the desktop
+//   build used to ship mock by default because nothing ever set
+//   VITE_HME_API=sidecar (approval wiring, 7 Dec 2026).
 // The UI never knows which adapter it talks to.
 
 import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TrackerRow } from "./types";
@@ -56,7 +61,10 @@ export class SidecarApi implements ApiClient {
   updateSettings = (patch: Partial<Settings>) => sidecar<Settings>("/settings", { method: "PATCH", body: JSON.stringify(patch) });
 }
 
-/** Mock adapter: local state seeded from mockData; approve/reject mutate it. */
+/** Mock adapter (DEV/DEMO ONLY): local state seeded from mockData;
+    approve/reject mutate it. Invented sample data, submission
+    disabled — see demo/README.md. Only selected explicitly with
+    VITE_HME_API=mock; never the production default. */
 export class MockApi implements ApiClient {
   private tracker = structuredClone(MOCK_TRACKER);
   private approvals = structuredClone(MOCK_APPROVALS);

@@ -50,6 +50,18 @@ interface ApprovalCard { id: string; lead: Lead;
   cover_letter_preview: string; verification: { passed: boolean;
   reason: string | null }; cost_usd: number; diff_viewed: boolean;
   status: "pending" | "approved" | "rejected"; }
+  // The sidecar returns exactly this shape (approval wiring, 7 Dec
+  // 2026 — it used to return the P3 presentation shape, which the UI
+  // could not render). Extras the UI ignores: `fit` (full P3
+  // breakdown), `diff.moved` / `diff.modified` / `diff.counts` /
+  // `diff.summary_before|after` / `diff.keyword_coverage_pct`,
+  // `verification.text` / `compiled` / `compile_tool` /
+  // `failed_assertions`, `fit_breakdown.caps_applied`,
+  // `rejection_reason`, `decided_at`. `diff.unchanged` is always []
+  // from the sidecar — the P2 diff tracks changes only; the mock
+  // adapter shows sample unchanged lines. `lead.work_mode` is "" when
+  // unknown; `lead.ghost_risk` falls back to "Low" (the P1 gate
+  // default) when the tracker never recorded a risk.
 
 interface TrackerRow { job_id: string; position_title: string;
   company: string; industry: string; role_family: string;
@@ -83,6 +95,7 @@ interface TrackerRow { job_id: string; position_title: string;
 | POST | `/api/v1/approvals/{id}/reject` | `{ "reason": string }` — reject with reason |
 | POST | `/api/v1/approvals/{id}/edit` | `{ "latex": string }` — edited LaTeX, re-compiled + re-verified (P2) before it can be approved |
 | POST | `/api/v1/approvals/batch-approve` | `{ "ids": string[] }` — fails with `diff_not_reviewed` for any id whose diff was not viewed (P3 `approve_batch`) |
+| POST | `/api/v1/approvals/enqueue` | Pipeline → queue: `{ "lead": {...}, "package": {...}, "cost_records": [...] }` enqueues a `ready_for_approval` P2 package as a card (P3 `approval.enqueue`). A package that is not ready is `400 bad_enqueue`; a duplicate card id is `409 duplicate_card`. On success the tracker row (when it exists) walks to "Awaiting Approval"; the response carries `tracker_updated` + `tracker_note`. |
 | GET | `/api/v1/sources` | Adapter registry + health (P1 `Registry.health_report()`) |
 | PATCH | `/api/v1/sources/{name}` | `{ "enabled": boolean }` — toggle an adapter on/off |
 | GET | `/api/v1/settings` | Preferences + LLM config, keys masked (`{ "provider": "openai", "key_present": true }` — never a raw key) |
