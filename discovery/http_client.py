@@ -53,6 +53,12 @@ class NotFound(FetchError):
 #    the characters a real ATS identifier has. A "/", "?", "#" or "." in
 #    a subdomain-position field breaks out of the intended host entirely,
 #    so anything outside the allowlist is refused before a URL is built.
+#    Dots are the one exception, and only in path-segment fields: a real
+#    Ashby board slug is a dotted name (kraken.com, mistral.ai) used as a
+#    URL path segment, where a dot cannot break out of the host — see
+#    validate_board_field(allow_dot=True). Dots stay rejected in every
+#    subdomain-position field (Breezy, Personio, Recruitee, Workday
+#    tenant/shard), where a dot would add a label to the host.
 # 2. A caller/posting-supplied URL is fetched only when it is http(s),
 #    has no userinfo, no IP-literal or localhost host, and no non-standard
 #    port. Redirects are checked hop by hop for the same rules, so a
@@ -63,20 +69,45 @@ class NotFound(FetchError):
 # actually submitting an application.
 
 _BOARD_FIELD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+# Path-segment fields (Ashby slugs): same alphabet plus internal dots.
+# Each dot-separated label starts with an alphanumeric, so "..", a leading
+# dot and a trailing dot are all refused; length is checked separately.
+_BOARD_FIELD_DOTTED_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)*$"
+)
 _IPV4_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
 
 
-def validate_board_field(value, field: str = "slug") -> str:
+def validate_board_field(value, field: str = "slug",
+                         allow_dot: bool = False) -> str:
     """Return ``value`` if it is a safe ATS board field, else raise FetchError.
 
     Accepts letters, digits, ``-`` and ``_`` only, 1-64 chars, starting
     with an alphanumeric. Rejects ``/``, ``?``, ``#``, ``.`` and friends,
     which would break out of the intended host when interpolated into a URL.
+
+    ``allow_dot=True`` is for path-segment fields only (Ashby slugs): a
+    real Ashby board slug can be a dotted name (kraken.com, mistral.ai,
+    proven live 7 Dec 2026 — kraken.com returned 46 jobs) used as a URL
+    path segment, where a dot cannot break out of the host. Dotted values
+    still may not start or end with a dot, contain two dots in a row, or
+    exceed 64 chars. Dots stay rejected everywhere else, in particular
+    in subdomain-position fields (Breezy, Personio, Recruitee), where a
+    dot would add a label to the host.
     """
-    if not isinstance(value, str) or not _BOARD_FIELD_RE.fullmatch(value):
+    if not isinstance(value, str) or not 1 <= len(value) <= 64:
         raise FetchError(
             f"invalid board field {field!r}: {value!r} — expected 1-64 "
             "letters, digits, '-' or '_'"
+        )
+    pattern = _BOARD_FIELD_DOTTED_RE if allow_dot else _BOARD_FIELD_RE
+    if not pattern.fullmatch(value):
+        expected = ("letters, digits, '-' or '_', with dots allowed only "
+                    "between labels" if allow_dot else
+                    "letters, digits, '-' or '_'")
+        raise FetchError(
+            f"invalid board field {field!r}: {value!r} — expected 1-64 "
+            f"{expected}"
         )
     return value
 

@@ -200,6 +200,32 @@ class TestSsrfGuards(unittest.TestCase):
     the stub fetcher raises if it is ever called.
     """
 
+    def test_validate_board_field_allows_dots_in_path_segment_fields(self) -> None:
+        """Ashby slugs are path segments: dots allowed, breakout still refused.
+
+        Decision (7 Dec 2026): a real Ashby board slug can be a dotted
+        name (kraken.com — 46 jobs live; mistral.ai — 287 jobs live).
+        A dot in a path segment cannot break out of the host, so
+        allow_dot=True accepts it. Dots stay rejected in subdomain
+        positions, and "..", leading/trailing dots, "/", "?", "#", "@"
+        and empty values are refused even with allow_dot=True.
+        """
+        from discovery.http_client import FetchError, validate_board_field
+
+        for good in ("kraken.com", "mistral.ai", "acme-corp_1",
+                     "a.b-c_d"):
+            self.assertEqual(
+                validate_board_field(good, "slug", allow_dot=True), good)
+        for bad in ("a..b", ".kraken.com", "kraken.com.", "kraken/com",
+                    "kraken?x=1", "kraken#x", "kraken@evil.com", "",
+                    "a b", "x" * 65, "-lead", "kraken.com/x", None, 42):
+            with self.assertRaises(FetchError, msg=repr(bad)):
+                validate_board_field(bad, "slug", allow_dot=True)
+        # Default (subdomain-position) still rejects any dot.
+        for bad in ("kraken.com", "mistral.ai", "acme.corp"):
+            with self.assertRaises(FetchError, msg=repr(bad)):
+                validate_board_field(bad)
+
     def test_validate_board_field(self) -> None:
         from discovery.http_client import FetchError, validate_board_field
 
@@ -210,7 +236,7 @@ class TestSsrfGuards(unittest.TestCase):
                 validate_board_field(bad)
 
     def test_adapters_refuse_crafted_slug_without_fetching(self) -> None:
-        from discovery import breezy, greenhouse, workday
+        from discovery import breezy, greenhouse, personio, workday
         from discovery.http_client import FetchError
 
         def never_called(url, **kwargs):  # pragma: no cover - must not run
@@ -220,6 +246,13 @@ class TestSsrfGuards(unittest.TestCase):
             greenhouse.fetch({"slug": "a/b"}, http_get=never_called)
         with self.assertRaises(FetchError):
             breezy.fetch({"slug": "evil.com/x"}, http_get=never_called)
+        # A dot in a subdomain-position slug adds a host label, so even a
+        # bare dotted slug is refused for Breezy/Personio — while the same
+        # dotted value is legitimate for Ashby (path segment, allow_dot).
+        with self.assertRaises(FetchError):
+            breezy.fetch({"slug": "evil.com"}, http_get=never_called)
+        with self.assertRaises(FetchError):
+            personio.fetch({"slug": "evil.com"}, http_get=never_called)
         with self.assertRaises(FetchError):
             workday.fetch({"tenant": "acme", "shard": "wd5",
                            "site": "../../etc"}, http_get=never_called)

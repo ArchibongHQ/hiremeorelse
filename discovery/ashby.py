@@ -93,7 +93,11 @@ def fetch(board: dict, http_get=http_get) -> list[JobPosting]:
     slug = board.get("slug")
     if not slug:
         raise FetchError("Ashby fetch needs board['slug']")
-    slug = validate_board_field(slug, 'slug')
+    # Ashby slugs are path segments (api.ashbyhq.com/.../job-board/{slug}),
+    # not hostnames, so dots are allowed here — a real slug can be a dotted
+    # name (kraken.com, mistral.ai). Dots stay rejected in subdomain-position
+    # fields; see validate_board_field(allow_dot=True).
+    slug = validate_board_field(slug, 'slug', allow_dot=True)
     url = BASE_URL.format(slug=slug)
     try:
         raw = http_get(url)
