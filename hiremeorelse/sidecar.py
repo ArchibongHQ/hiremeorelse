@@ -53,6 +53,10 @@ TIER_A_SOURCES = [
 
 DEFAULT_DATA_DIR = Path("~/.hiremeorelse").expanduser()
 
+# Largest accepted master-resume upload (review fix, 7 Dec 2026).
+# A resume is text; anything bigger is a mistake, not a resume.
+MAX_MASTER_RESUME_BYTES = 1_048_576
+
 
 def _today() -> date:
     return date.today()
@@ -130,9 +134,18 @@ class SidecarState:
     def load_preferences(self) -> dict:
         if not self.preferences_path.exists():
             return {"configured": False, "preferences": None}
+        try:
+            data = json.loads(self.preferences_path.read_text())
+        except (json.JSONDecodeError, OSError) as exc:
+            # Review fix (7 Dec 2026): a corrupt preferences file used to
+            # 500 every settings endpoint, and a valid update was
+            # unrecoverable without hand-editing the file. Report it and
+            # let PATCH overwrite it with a fresh valid file.
+            return {"configured": False, "preferences": None,
+                    "error": f"stored preferences file is unreadable: {exc}"}
         return {
             "configured": True,
-            "preferences": json.loads(self.preferences_path.read_text()),
+            "preferences": data,
         }
 
     def save_preferences(self, data: dict) -> dict:
@@ -149,7 +162,7 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
     if FastAPI is None:  # pragma: no cover
         raise ImportError("FastAPI is required: pip install '.[sidecar]'")
     from approval.approval import ApprovalError, BatchApprovalError
-    from approval.tracker_updates import STATUSES, transition_status
+    from approval.tracker_updates import STATUSES, TrackerError, transition_status
 
     app = FastAPI(title="HireMeOrElse sidecar", version="0.1.0")
     st = state or SidecarState()
@@ -164,6 +177,16 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             content={"error": {"code": "http_error", "message": str(detail)}},
         )
 
+    @app.exception_handler(sqlite3.DatabaseError)
+    async def _db_error(_, exc: sqlite3.DatabaseError):  # type: ignore[no-untyped-def]
+        # Review fix (7 Dec 2026): a corrupt DB used to surface as an
+        # unhandled 500. It is a 503 with a stable code instead.
+        return JSONResponse(
+            status_code=503,
+            content={"error": {"code": "database_unavailable",
+                               "message": f"tracker database is unreadable: {exc}"}},
+        )
+
     def _mock_guard() -> None:
         if st.mock:
             raise _error(409, "mock_mode", "Mock mode serves demo fixtures read-only.")
@@ -172,12 +195,30 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
         path = Path(__file__).resolve().parent.parent / "demo" / "fixtures" / name
         if not path.exists():
             return []
-        data = json.loads(path.read_text())
+        try:
+            data = json.loads(path.read_text())
+        except (json.JSONDecodeError, OSError) as exc:
+            raise _error(503, "fixture_unavailable",
+                         f"demo fixture {name!r} is unreadable: {exc}") from exc
         return data if isinstance(data, list) else data.get("rows", data)
 
     # -- health / dashboard ---------------------------------------------------
     @app.get("/api/v1/health")
     def health() -> dict:
+        # Review fix (7 Dec 2026): /health used to say ok while the DB
+        # was corrupt, because it never touched it. It now probes the DB;
+        # a corrupt/unreadable DB is 503, not a lying 200.
+        if st.mock:
+            return {"status": "ok", "schema_version": 1}
+        try:
+            conn = st.connect()
+            try:
+                conn.execute("SELECT 1").fetchone()
+            finally:
+                conn.close()
+        except sqlite3.DatabaseError as exc:
+            raise _error(503, "database_unavailable",
+                         f"tracker database is unreadable: {exc}") from exc
         return {"status": "ok", "schema_version": 1}
 
     @app.get("/api/v1/dashboard/summary")
@@ -256,16 +297,33 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             raise _error(400, "bad_patch", f"unknown fields: {sorted(unknown)}")
         conn = st.connect()
         try:
+            # BEGIN IMMEDIATE (review fix, 7 Dec 2026): the read + mutate +
+            # write below must be one write transaction. Two concurrent
+            # PATCHes previously read the same stale row and the second
+            # writer silently overwrote the first's change (lost update).
+            # A second writer now waits for this transaction (busy timeout
+            # is the connection default) instead of overwriting it.
+            conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
                 "SELECT * FROM tracker WHERE job_id = ?", (job_id,)
             ).fetchone()
             if row is None:
+                conn.rollback()
                 raise _error(404, "not_found", f"no tracker row {job_id!r}")
             data = dict(row)
             if "status" in patch:
                 if patch["status"] not in STATUSES:
+                    conn.rollback()
                     raise _error(400, "bad_status", f"unknown status {patch['status']!r}")
-                data["status"] = transition_status(data["status"], patch["status"])
+                # transition_status takes the row dict, not the status
+                # string (review fix: the old call passed data["status"]
+                # and every status PATCH 500'd with AttributeError).
+                # An illegal transition is a 409, not a 500.
+                try:
+                    data = transition_status(data, patch["status"])
+                except TrackerError as exc:
+                    conn.rollback()
+                    raise _error(409, "illegal_transition", str(exc)) from exc
             if "notes" in patch:
                 data["notes"] = patch["notes"]
             if "follow_up_date" in patch:
@@ -405,7 +463,20 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             failed = [a.name for a in assertions if not a.passed]
             raise _error(409, "verification_failed",
                          f"ATS text-layer assertions failed: {', '.join(failed)}")
-        card.update_materials(resume_latex=latex)
+        # The badge must attest the NEW document, not the pre-edit one:
+        # build it from these assertions and attach it, and reset the
+        # diff-viewed flag (the old diff no longer matches the new resume).
+        from approval.approval import VerificationBadge
+
+        badge = VerificationBadge(
+            passed=True,
+            text="PDF verified for ATS text extraction",
+            failed_assertions=[],
+            compiled=True,
+            compile_tool=result.tool,
+        )
+        card.update_materials(resume_latex=latex, verification=badge)
+        card.diff_viewed = False
         return _card_dict(card)
 
     @app.post("/api/v1/approvals/batch-approve")
@@ -448,7 +519,10 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
 
         loaded = st.load_preferences()
         settings: dict
-        if loaded["preferences"] is None:
+        if loaded.get("error"):
+            # Corrupt file: report it, never echo its contents.
+            settings = {"error": loaded["error"]}
+        elif loaded["preferences"] is None:
             settings = {}
         else:
             try:
@@ -486,7 +560,18 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             raise _error(415, "unsupported_media",
                          "Master-resume upload accepts LaTeX (.tex) or plain "
                          "text (.txt/.md) only. PDF/DOCX import is open work.")
-        raw = (await file.read()).decode("utf-8", errors="strict")
+        # Review fixes (7 Dec 2026): cap the upload (a resume is text, not
+        # a disk filler) and turn a non-UTF-8 file into a 400, not a 500.
+        raw_bytes = await file.read(MAX_MASTER_RESUME_BYTES + 1)
+        if len(raw_bytes) > MAX_MASTER_RESUME_BYTES:
+            raise _error(413, "file_too_large",
+                         f"Master resume must be under "
+                         f"{MAX_MASTER_RESUME_BYTES} bytes")
+        try:
+            raw = raw_bytes.decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise _error(400, "bad_encoding",
+                         f"Master resume must be UTF-8 text: {exc}") from exc
         from tailoring.master import master_from_latex_source
 
         try:
@@ -495,22 +580,45 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             raise _error(400, "bad_master_resume", str(exc)) from exc
         conn = st.connect()
         try:
+            # One profile row: a re-upload UPDATES the stored master
+            # resume instead of appending a row nobody ever reads
+            # (review fix — the old code always INSERTed and the first
+            # upload won forever).
+            existing = conn.execute(
+                "SELECT id FROM profiles ORDER BY id DESC LIMIT 1"
+            ).fetchone()
             if master is not None:
-                conn.execute(
-                    "INSERT INTO profiles (full_name, email, phone, linkedin_url,"
-                    " master_resume_text, voice_sample) VALUES (?,?,?,?,?,?)",
-                    (master.profile.full_name, master.profile.email,
-                     master.profile.phone, master.profile.linkedin_url,
-                     raw, master.profile.voice_sample),
-                )
+                values = (master.profile.full_name, master.profile.email,
+                          master.profile.phone, master.profile.linkedin_url,
+                          raw, master.profile.voice_sample)
+                if existing is not None:
+                    conn.execute(
+                        "UPDATE profiles SET full_name=?, email=?, phone=?,"
+                        " linkedin_url=?, master_resume_text=?, voice_sample=?"
+                        " WHERE id=?",
+                        (*values, existing[0]),
+                    )
+                else:
+                    conn.execute(
+                        "INSERT INTO profiles (full_name, email, phone, linkedin_url,"
+                        " master_resume_text, voice_sample) VALUES (?,?,?,?,?,?)",
+                        values,
+                    )
                 conn.commit()
                 return {"stored": True, "full_name": master.profile.full_name,
                         "email": master.profile.email}
-            conn.execute(
-                "INSERT INTO profiles (full_name, email, master_resume_text)"
-                " VALUES (?,?,?)",
-                ("", "", raw),
-            )
+            if existing is not None:
+                conn.execute(
+                    "UPDATE profiles SET full_name='', email='',"
+                    " master_resume_text=? WHERE id=?",
+                    (raw, existing[0]),
+                )
+            else:
+                conn.execute(
+                    "INSERT INTO profiles (full_name, email, master_resume_text)"
+                    " VALUES (?,?,?)",
+                    ("", "", raw),
+                )
             conn.commit()
             return {"stored": True, "note": "Plain text stored as master resume text; "
                     "structured parsing needs LaTeX or a built master resume."}

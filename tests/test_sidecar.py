@@ -50,6 +50,89 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(r.json()["pending_approvals"], 0)
         self.assertEqual(r.json()["response_rate"], 0.0)
 
+    def test_patch_tracker_status_transition(self) -> None:
+        # Review fix (7 Dec 2026): PATCH status passed the status string
+        # (not the row dict) to transition_status, so every status PATCH
+        # 500'd with AttributeError.
+        self._seed_tracker_row("lead-010")
+        r = self.client.patch("/api/v1/tracker/lead-010",
+                              json={"status": "Gate Passed"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["status"], "Gate Passed")
+
+    def test_patch_tracker_illegal_transition_is_409(self) -> None:
+        self._seed_tracker_row("lead-011")
+        r = self.client.patch("/api/v1/tracker/lead-011",
+                              json={"status": "Offer"})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "illegal_transition")
+
+    def test_patch_tracker_concurrent_patches_keep_both_fields(self) -> None:
+        # Review fix (7 Dec 2026): two concurrent PATCHes read the same
+        # stale row and the second writer silently overwrote the first's
+        # change (lost update, reproduced 2/10 rounds). BEGIN IMMEDIATE
+        # serialises the writers, so both fields must survive.
+        import threading
+
+        from fastapi.testclient import TestClient as _TC
+
+        self._seed_tracker_row("lead-012")
+        app = create_app(self.state)
+        errors: list[str] = []
+
+        def patch_notes(rounds: int) -> None:
+            client = _TC(app)
+            try:
+                for i in range(rounds):
+                    r = client.patch("/api/v1/tracker/lead-012",
+                                     json={"notes": f"notes-{i}"})
+                    if r.status_code != 200:
+                        errors.append(f"notes: {r.status_code} {r.text}")
+            finally:
+                client.close()
+
+        def patch_priority(rounds: int) -> None:
+            client = _TC(app)
+            try:
+                for i in range(rounds):
+                    r = client.patch("/api/v1/tracker/lead-012",
+                                     json={"priority": f"prio-{i}"})
+                    if r.status_code != 200:
+                        errors.append(f"priority: {r.status_code} {r.text}")
+            finally:
+                client.close()
+
+        rounds = 10
+        t1 = threading.Thread(target=patch_notes, args=(rounds,))
+        t2 = threading.Thread(target=patch_priority, args=(rounds,))
+        t1.start()
+        t2.start()
+        t1.join(timeout=30)
+        t2.join(timeout=30)
+        self.assertEqual(errors, [])
+        rows = self.client.get("/api/v1/tracker").json()
+        row = next(r for r in rows if r["job_id"] == "lead-012")
+        self.assertEqual(row["notes"], f"notes-{rounds - 1}")
+        # Priority lives inside assessment_json.
+        self.assertEqual(row["assessment_json"].get("priority"),
+                         f"prio-{rounds - 1}")
+
+    def _seed_tracker_row(self, job_id: str) -> None:
+        conn = self.state.connect()
+        conn.execute(
+            "INSERT INTO leads(id, title, company, source, apply_url)"
+            " VALUES (?, 'Engineer', 'Acme', 'Greenhouse',"
+            " 'https://example.com/j/1')",
+            (job_id,),
+        )
+        conn.execute(
+            "INSERT INTO tracker(job_id, position_title, company, status,"
+            " assessment_json) VALUES (?, 'Engineer', 'Acme', 'Discovered', '{}')",
+            (job_id,),
+        )
+        conn.commit()
+        conn.close()
+
     def test_tracker_empty_and_patch_404(self) -> None:
         self.assertEqual(self.client.get("/api/v1/tracker").json(), [])
         r = self.client.patch("/api/v1/tracker/nope", json={"notes": "x"})
@@ -136,6 +219,11 @@ class TestSidecar(unittest.TestCase):
         # must be reviewed before approval); the materials were replaced.
         self.assertEqual(r.json()["status"], "pending")
         self.assertIn("documentclass", self.state.queue.get("lead-004").resume_latex)
+        # Review fix (7 Dec 2026): the badge must attest the NEW document
+        # and the old diff must be re-reviewed.
+        self.assertTrue(r.json()["verification"]["passed"])
+        self.assertTrue(r.json()["verification"]["compiled"])
+        self.assertFalse(r.json()["diff_viewed"])
 
     def test_edit_compile_failure_reports_log_not_500(self) -> None:
         # The compile-failed branch reads result.log (CompileResult has no
@@ -179,6 +267,75 @@ class TestSidecar(unittest.TestCase):
                                json={"autonomy_level": "L2"})
         self.assertEqual(l2.status_code, 409)
         self.assertEqual(l2.json()["error"]["code"], "autonomy_not_proven")
+
+    def test_corrupt_preferences_reported_not_500(self) -> None:
+        # Review fix (7 Dec 2026): a corrupt preferences file 500'd every
+        # settings endpoint and a valid update was unrecoverable without
+        # hand-editing the file. Now GET reports it and PATCH overwrites
+        # it with a fresh valid file.
+        import json as _json
+
+        self.state.preferences_path.write_text("{corrupt!!")
+        r = self.client.get("/api/v1/settings")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("error", r.json())
+        # The garbage itself is never echoed back.
+        self.assertNotIn("{corrupt!!", _json.dumps(r.json()))
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid",
+        })
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.json()["configured"])
+
+    def test_corrupt_database_is_503(self) -> None:
+        # Review fix (7 Dec 2026): a corrupt DB 500'd while /health lied
+        # ok. Now both the tracker read and /health report 503.
+        from fastapi.testclient import TestClient as _TC
+
+        import tempfile as _tf
+
+        tmp = _tf.TemporaryDirectory()
+        db_path = Path(tmp.name) / "corrupt.db"
+        db_path.write_bytes(b"this is not a sqlite database at all")
+        state = SidecarState(db_path=db_path, data_dir=Path(tmp.name) / "data")
+        client = _TC(create_app(state))
+        try:
+            self.assertEqual(client.get("/api/v1/health").status_code, 503)
+            r = client.get("/api/v1/tracker")
+            self.assertEqual(r.status_code, 503)
+            self.assertEqual(r.json()["error"]["code"], "database_unavailable")
+        finally:
+            client.close()
+            tmp.cleanup()
+
+    def test_master_resume_reupload_replaces_first(self) -> None:
+        # Review fix (7 Dec 2026): the old code always INSERTed a new
+        # profile row while load_profile returned the FIRST row, so a
+        # corrected re-upload was silently ignored.
+        self.client.post("/api/v1/settings/master-resume",
+                         files={"file": ("resume.txt", b"FIRST master resume")})
+        self.client.post("/api/v1/settings/master-resume",
+                         files={"file": ("resume.txt", b"SECOND corrected resume")})
+        conn = self.state.connect()
+        rows = conn.execute(
+            "SELECT master_resume_text FROM profiles").fetchall()
+        conn.close()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "SECOND corrected resume")
+
+    def test_master_resume_non_utf8_is_400_not_500(self) -> None:
+        r = self.client.post("/api/v1/settings/master-resume",
+                             files={"file": ("resume.txt", b"\xff\xfe bad bytes")})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"]["code"], "bad_encoding")
+
+    def test_master_resume_oversize_is_413(self) -> None:
+        r = self.client.post(
+            "/api/v1/settings/master-resume",
+            files={"file": ("resume.txt", b"x" * (1_048_576 + 1))})
+        self.assertEqual(r.status_code, 413)
+        self.assertEqual(r.json()["error"]["code"], "file_too_large")
 
     def test_settings_never_echoes_unknown_keys(self) -> None:
         # Review fix (7 Dec 2026): a stray key in the stored preferences
