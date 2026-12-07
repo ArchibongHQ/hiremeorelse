@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .submission import is_allowed_apply_url
 from .tracker_updates import mark_manual_submission_required
 
 
@@ -88,9 +89,14 @@ def perform_handoff(
     recorded_pdf = pdf_path
     if pdf_path and download_dir is not None:
         recorded_pdf = pre_download_pdf(pdf_path, download_dir)
+    # SSRF guard (review fix, 7 Dec 2026): the apply URL comes from a
+    # posting, so it is checked with the same ATS allowlist as submission
+    # before any browser is asked to open it. A refused URL is still
+    # recorded (so the user can open it manually) but never auto-opened.
+    allowed, _reason = is_allowed_apply_url(apply_url)
     open_fn = opener or webbrowser.open
     try:
-        browser_opened = bool(open_fn(apply_url))
+        browser_opened = bool(open_fn(apply_url)) if allowed else False
     except Exception:
         browser_opened = False
     record = HandoffRecord(

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HireMeOrElse — Apply to 100 jobs. Every one tailored. Every one yours to approve.</title>
+<meta name="description" content="HireMeOrElse is a local-first, open-source job application workbench. It discovers roles, tailors a CV and cover letter for each one, and submits only after you approve.">
+<style>
+  /* Persuade mode, minimal brief only. Literal hex colours, never var()
+     for text/background. All text 4.5:1 or better against its background.
+     No horizontal overflow at 320px or 390px. Motion only transform/opacity
+     and only when the visitor has not asked for reduced motion. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  body { background: #ffffff; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.6; }
+  h1, h2, h3 { line-height: 1.15; font-weight: 600; color: #111827; }
+  h1 { font-size: 44px; letter-spacing: -0.02em; }
+  h2 { font-size: 32px; }
+  h3 { font-size: 20px; }
+  p { color: #111827; }
+  .muted { color: #4b5565; }
+  a { color: #1d4ed8; }
+  section { padding: 80px 24px; max-width: 960px; margin: 0 auto; }
+  .dark { background: #111827; color: #eef0f5; }
+  .dark h2, .dark h3, .dark p { color: #eef0f5; }
+  .dark .muted { color: #c3cad6; }
+  .dark section { max-width: 960px; }
+  .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; font-size: 17px; padding: 14px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
+  .btn-secondary { display: inline-block; background: #ffffff; color: #111827; border: 2px solid #111827; font-weight: 600; font-size: 17px; padding: 12px 22px; border-radius: 10px; text-decoration: none; min-height: 48px; }
+  .badge { display: inline-block; background: #111827; color: #ffffff; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .hero { position: relative; overflow: hidden; padding: 96px 24px 80px; max-width: 960px; margin: 0 auto; }
+  .hero-plane { position: absolute; inset: 0; pointer-events: none; }
+  .hero-plane-back { background: #f5f7fa; transform: translateY(0px); }
+  .hero-plane-mid { background: radial-gradient(circle at 80% 20%, #fef3c7 0, #fef3c7 180px, transparent 181px); }
+  .hero-plane-fore { background: radial-gradient(circle at 12% 85%, #dbeafe 0, #dbeafe 140px, transparent 141px); }
+  .hero-copy { position: relative; }
+  .steps, .loop, .tiers, .pledges, .faq, .works { display: grid; gap: 16px; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .loop { counter-reset: step; }
+  .loop li { list-style: none; display: flex; gap: 16px; align-items: baseline; border-top: 1px solid #e2e5ea; padding-top: 16px; }
+  .loop li::before { counter-increment: step; content: counter(step); font-size: 28px; font-weight: 600; color: #92400e; }
+  .tiers { grid-template-columns: repeat(3, 1fr); }
+  .card { border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; }
+  .card h3 { margin-top: 0; }
+  .stamp { display: inline-block; border: 3px solid #16a34a; color: #14532d; border-radius: 8px; padding: 8px 16px; font-weight: 700; letter-spacing: 0.08em; }
+  .stats { display: flex; flex-wrap: wrap; gap: 24px; }
+  .stat b { display: block; font-size: 32px; font-variant-numeric: tabular-nums; color: #111827; }
+  .stat span { color: #4b5565; font-size: 15px; }
+  .stream { background: #111827; color: #eef0f5; border-radius: 12px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.8; }
+  .stream span { color: #c3cad6; }
+  .stream b { color: #ffb800; font-weight: 600; }
+  details { border-top: 1px solid #e2e5ea; padding: 16px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 34px; }
+    h2 { font-size: 26px; }
+    section { padding: 56px 20px; }
+    .steps, .tiers { grid-template-columns: 1fr; }
+    .hero { padding: 64px 20px 56px; }
+  }
+  /* Motion: transform/opacity only, gated by prefers-reduced-motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .stamp { opacity: 0; transform: scale(1.4) rotate(-8deg); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .stamp.in { opacity: 1; transform: scale(1) rotate(-4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .stamp { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="hero-plane hero-plane-back" data-parallax="0.10"></div>
+  <div class="hero-plane hero-plane-mid" data-parallax="0.22"></div>
+  <div class="hero-plane hero-plane-fore" data-parallax="0.35"></div>
+  <div class="hero-copy">
+    <p><a class="badge" href="https://github.com/ArchibongHQ/hiremeorelse">AGPL-3.0 — open source</a></p>
+    <h1>Apply to 100 jobs. Every one tailored. Every one yours to approve.</h1>
+    <p class="muted">HireMeOrElse finds open roles, checks each one is real and fresh, writes a CV and cover letter tailored to that exact job, and waits for your yes before anything is sent. It can prepare up to 100 tailored applications a day. Success is measured at 20 to 50 submitted a week.</p>
+    <p><a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a></p>
+    <p class="muted">Free and open source under AGPL-3.0. Desktop app for Windows, macOS, and Linux. No account needed to read the code.</p>
+  </div>
+</header>
+
+<section class="reveal">
+  <h2>Three steps, in order</h2>
+  <div class="steps">
+    <div class="card"><h3>1. Discover</h3><p>Official ATS feeds first — Greenhouse, Lever, Ashby, Workday, and more — then RSS and community feeds. Fresh roles under 24 hours old come first.</p></div>
+    <div class="card"><h3>2. Tailor</h3><p>A tailored CV and cover letter for each role, built from your master resume only. Every PDF is checked so an ATS can read it before you ever see it.</p></div>
+    <div class="card"><h3>3. Approve</h3><p>You review the diff against your master resume, the cover letter, and the fit score. Nothing is submitted without your approval.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>What happens to each job</h2>
+  <ol class="loop">
+    <li><div><strong>Discover.</strong> <span class="muted">Adapters query official ATS feeds and RSS. No LinkedIn Easy Apply automation.</span></div></li>
+    <li><div><strong>Quality gate.</strong> <span class="muted">Stale, thin, or red-flag postings are rejected before any language-model cost, with the reason logged.</span></div></li>
+    <li><div><strong>Rank.</strong> <span class="muted">A fit score with a visible breakdown: skills, seniority, location, salary, and semantic match.</span></div></li>
+    <li><div><strong>Tailor.</strong> <span class="muted">Resume bullets reordered, exact keywords added only where your resume truthfully supports them, cover letter written, then checked by a reviewer pass.</span></div></li>
+    <li><div><strong>Approve.</strong> <span class="muted">Side-by-side diff, cover letter preview, verification badge, and cost per application. Approve, edit, or reject.</span></div></li>
+    <li><div><strong>Submit.</strong> <span class="muted">Clean submission on supported ATSs, graceful handoff where automation is not safe. Never more than 5 submissions an hour per source domain.</span></div></li>
+    <li><div><strong>Track.</strong> <span class="muted">A 19-column spreadsheet records every application, with follow-up dates set automatically.</span></div></li>
+  </ol>
+  <p><span class="stamp" id="approval-stamp">APPROVED BY YOU</span></p>
+  <p class="muted">The approval step is the product. The stamp above is the one moment to remember: a machine that does the drafting, and a person who does the deciding.</p>
+</section>
+
+<section class="reveal">
+  <h2>How much automation do you want?</h2>
+  <div class="tiers">
+    <div class="card"><h3>L1 — Approve each</h3><p>The default, on every plan including free. Every application waits for your yes.</p></div>
+    <div class="card"><h3>L2 — Auto-apply above a score</h3><p>Opt-in only, on supported ATSs, after Tier A reliability is proven.</p></div>
+    <div class="card"><h3>L3 — Full autopilot</h3><p>Opt-in only, up to the daily cap, after Tier A reliability is proven.</p></div>
+  </div>
+</section>
+
+<div class="dark">
+<section class="reveal">
+  <h2>Live from the demo</h2>
+  <p class="muted">Demo data only. No real jobs, no real submissions. This is what the app shows while it works.</p>
+  <div class="stats">
+    <div class="stat"><b>100</b><span>tailored applications per day, maximum</span></div>
+    <div class="stat"><b>20–50</b><span>submitted per week, the success measure</span></div>
+    <div class="stat"><b>5</b><span>digest emails a day, configurable 1–5</span></div>
+    <div class="stat"><b>19</b><span>columns in the tracker</span></div>
+    <div class="stat"><b>7</b><span>tools on the MCP server</span></div>
+    <div class="stat"><b>$0.046</b><span>estimated cost per application, recommended model mix</span></div>
+  </div>
+  <h3 style="margin-top: 32px;">Watch it think</h3>
+  <div class="stream" id="event-stream" aria-label="Demo event stream">
+    <div><b>discovered</b> <span>Greenhouse — Software Engineer, Backend</span></div>
+    <div><b>gate passed</b> <span>fresh posting, 240 words, no red flags</span></div>
+    <div><b>ranked</b> <span>fit score 88 — strong, worth tailoring</span></div>
+    <div><b>tailored</b> <span>resume + cover letter, cost $0.046</span></div>
+    <div><b>awaiting approval</b> <span>PDF verified for ATS text extraction</span></div>
+  </div>
+</section>
+</div>
+
+<section class="reveal">
+  <h2>Works with</h2>
+  <p>Greenhouse · Lever · Ashby · Workday · SmartRecruiters · Workable · Recruitee · Personio · Breezy · RSS feeds · Hacker News Who is Hiring · JSearch (the only route to LinkedIn, Indeed, and Glassdoor listings)</p>
+  <p class="muted">Nigerian boards (Jobberman, MyJobMag, Hot Nigerian Jobs) are in scope, pending a live probe. Until then, Nigeria coverage comes via JSearch and Google for Jobs, which index them.</p>
+</section>
+
+<section class="reveal">
+  <h2>Never</h2>
+  <div class="pledges">
+    <p><strong>Never submits without your approval.</strong> L1 approve-each is the default.</p>
+    <p><strong>Never automates LinkedIn Easy Apply or Indeed apply.</strong> Those are covered by link-out or autofill, with you submitting.</p>
+    <p><strong>Never solves a CAPTCHA or evades fingerprinting.</strong> When an ATS blocks automation, the app hands off to your browser with the PDF already downloaded.</p>
+    <p><strong>Never invents a detail in your CV.</strong> No claim appears unless it is traceable to your master resume.</p>
+    <p><strong>Never promises to pass AI detectors.</strong> Detection evidence is mixed and unreliable; the app makes no such claim.</p>
+    <p><strong>Never hides its pricing.</strong> See below.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>Pricing</h2>
+  <div class="card">
+    <h3>Free — AGPL-3.0</h3>
+    <p>The desktop app is free and open source. You bring your own language-model API key (or your own logged-in CLI, opt-in, with a warning about account risk). There is no paid tier and no subscription. Language-model usage costs about $0.046 per application on the recommended model mix, paid to your provider, capped by a daily budget you set.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>Questions, answered</h2>
+  <details><summary>Will it apply to jobs without asking me?</summary><p>No. L1 approve-each is the default. L2 and L3 are opt-in only and unlock only after Tier A submission reliability is proven.</p></details>
+  <details><summary>Does it work with LinkedIn?</summary><p>It lists LinkedIn roles through JSearch, the only lawful route used. It does not automate LinkedIn Easy Apply. For LinkedIn roles you submit yourself, with the tailored PDF ready.</p></details>
+  <details><summary>Where does my data live?</summary><p>On your machine: SQLite for profile, leads, and tracker; documents under your HireMeOrElse folder; API keys in the OS keychain. The hosted demo uses mock data only and cannot submit.</p></details>
+  <details><summary>Which language models can it use?</summary><p>Any, through one interface: Anthropic, OpenAI, Google, OpenRouter, Ollama, plus opt-in CLI-subscription backends (Claude Code, Codex, Gemini, Copilot CLIs) with a ToS and account-risk warning. Model IDs are never hardcoded.</p></details>
+  <details><summary>What if the ATS blocks automation?</summary><p>The app tells you which tier the source is in and hands off: it opens the employer's page in your browser with the tailored PDF pre-downloaded, and records the application as manual submission required.</p></details>
+  <details><summary>How do I know the CV will parse?</summary><p>Every generated PDF is compiled from the Jake's Resume template and checked with text extraction: your name first, contact details as literal text, no broken characters. A PDF that fails never reaches the approval queue.</p></details>
+</section>
+
+<section class="reveal">
+  <h2>Read the code, then run it</h2>
+  <p class="muted">HireMeOrElse is AGPL-3.0. The repository carries a verified feature comparison and an honest note about what it learned from JustHireMe, AutoApplyr, and ai-job-search. It is a clean-room re-implementation: no competitor code is copied.</p>
+  <p>
+    <a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a>
+    &nbsp;<a class="btn-secondary" href="https://github.com/ArchibongHQ/hiremeorelse">Star it on GitHub</a>
+  </p>
+  <p class="muted">Maintainer: Peter Archibong (ArchibongHQ).</p>
+</section>
+
+<footer>
+  <p>HireMeOrElse — local-first job application workbench. Apply to 100 jobs. Every one tailored. Every one yours to approve.</p>
+</footer>
+
+<script src="scroll.js"></script>
+</body>
+</html>

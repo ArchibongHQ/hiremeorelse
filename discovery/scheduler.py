@@ -31,6 +31,7 @@ from discovery import gate as gate_module
 from discovery import ranking as ranking_module
 from discovery.models import JobPosting, UserProfile, utcnow
 from discovery.registry import Registry
+from hiremeorelse.atomic import atomic_write_json
 
 # Query params that identify the click, not the job — stripped before
 # the canonical URL is hashed.
@@ -105,11 +106,12 @@ class SeenStore:
             self._fingerprints = set(data.get("fingerprints", []))
 
     def save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({
+        # Atomic write (review fix, 7 Dec 2026): a torn file used to be
+        # read back as empty, re-delivering seen leads as "new".
+        atomic_write_json(self.path, {
             "lead_ids": sorted(self._ids),
             "fingerprints": sorted(self._fingerprints),
-        }, indent=2))
+        })
 
     def is_seen(self, posting: JobPosting) -> bool:
         """Seen by URL (lead ID) or by company/title fingerprint."""
@@ -155,7 +157,7 @@ class Scheduler:
         return data if isinstance(data, dict) else {}
 
     def _save_state(self) -> None:
-        self._state_path.write_text(json.dumps(self._state, indent=2))
+        atomic_write_json(self._state_path, self._state)
 
     @staticmethod
     def _state_key(source: str, board: dict) -> str:

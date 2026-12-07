@@ -31,6 +31,7 @@ from pathlib import Path
 
 from discovery.http_client import FetchError, http_get
 from discovery.models import JobPosting, normalise_work_mode, utcnow
+from hiremeorelse.atomic import atomic_write_json
 
 BASE_URL = "https://jsearch.p.rapidapi.com/search"
 HOST = "jsearch.p.rapidapi.com"
@@ -88,7 +89,14 @@ def parse(payload: dict) -> list[JobPosting]:
     date; JSearch also returns ``job_posted_at_timestamp``.
     """
     jobs: list[JobPosting] = []
-    for item in payload.get("data", []) or []:
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected JSearch payload: not an object")
+    items = payload.get("data", []) or []
+    if not isinstance(items, list):
+        raise FetchError("unexpected JSearch payload: 'data' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         posted_at = _parse_date(item.get("job_posted_at_datetime_utc"))
         if posted_at is None and item.get("job_posted_at_timestamp"):
             try:
@@ -175,7 +183,7 @@ class JSearchClient:
         usage[key] = int(usage.get(key, 0)) + 1
         # Keep only the current month's counter; old months are history.
         usage = {key: usage[key]}
-        self._usage_path.write_text(json.dumps(usage))
+        atomic_write_json(self._usage_path, usage)
 
     # -- cache ----------------------------------------------------------
     def _cache_path(self, params: dict) -> Path:
@@ -198,7 +206,7 @@ class JSearchClient:
     def _cache_write(self, params: dict, data: dict) -> None:
         path = self._cache_path(params)
         # The cache holds only public job payloads — never the API key.
-        path.write_text(json.dumps({"_cached_at": time.time(), "data": data}))
+        atomic_write_json(path, {"_cached_at": time.time(), "data": data})
 
     # -- search ---------------------------------------------------------
     def search(self, query: str, location: str | None = None,
@@ -243,6 +251,8 @@ class JSearchClient:
             payload = json.loads(raw.decode("utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise JSearchError(f"invalid JSON from JSearch: {exc}") from exc
+        if not isinstance(payload, dict):
+            raise JSearchError("unexpected JSearch payload: not an object")
         if payload.get("status") not in ("OK", None):
             raise JSearchError(f"JSearch error: {payload.get('message', payload)}")
         self._cache_write(params, payload)

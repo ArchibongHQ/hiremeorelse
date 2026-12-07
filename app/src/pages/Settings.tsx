@@ -1,0 +1,128 @@
+import { useEffect, useState } from "react";
+import type { ApiClient } from "../lib/api";
+import type { Settings } from "../lib/types";
+
+const CLI_TOS_WARNING =
+  "This backend routes your consumer CLI subscription through its command-line tool. " +
+  "Providers do not officially bless re-exposing a consumer subscription this way. " +
+  "Account-suspension risk and opaque usage caps land on YOUR paid account. " +
+  "Use only if you accept that risk. This backend is opt-in only and is never the default.";
+
+const PROVIDERS = ["anthropic", "openai", "google", "openrouter", "ollama"];
+const CLI_BACKENDS = ["claude-code", "codex", "gemini", "copilot"];
+
+/** Settings (PRD §13): LLM provider/model, keys (masked — the frontend
+    never sees a raw key; storage is the Rust keychain, backend only),
+    master resume upload, preferences, submission behaviour L1/L2/L3. */
+export default function SettingsPage({ api }: { api: ApiClient }) {
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getSettings().then(setSettings).catch((e: Error) => setError(e.message));
+  }, [api]);
+
+  async function save(patch: Partial<Settings>) {
+    try {
+      const updated = await api.updateSettings(patch);
+      setSettings(updated);
+      setNotice("Settings saved.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  if (error) return <p role="alert">Could not load settings: {error}</p>;
+  if (!settings) return <p>Loading…</p>;
+
+  return (
+    <div className="fade-in">
+      <h1 style={{ fontSize: 28, marginBottom: 8 }}>Settings</h1>
+      {notice && <p role="status" style={{ color: "#16a34a" }}>{notice}</p>}
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>Language model</h2>
+        <label style={{ display: "block", marginBottom: 12 }}>Provider{" "}
+          <select value={settings.llm_provider} onChange={(e) => save({ llm_provider: e.target.value })}>
+            {PROVIDERS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
+        <label style={{ display: "block", marginBottom: 12 }}>Model (never hardcoded — type the model ID, or pick from the live catalog){" "}
+          <input value={settings.llm_model} placeholder="e.g. your-model-id-here" onChange={(e) => save({ llm_model: e.target.value })} />
+        </label>
+        <p style={{ color: "#4b5565" }}>
+          API key: {settings.llm_key_present ? "saved in the OS keychain." : "not saved."}{" "}
+          Keys are stored in the OS keychain by the Rust backend. This screen never shows a raw key.
+          In the desktop app, entering a key here calls the keychain command; in demo mode the key field is disabled.
+        </p>
+        <label style={{ display: "block", marginBottom: 12 }}>Daily LLM budget cap (USD, hard stop){" "}
+          <input type="number" min={0} step={0.5} value={settings.llm_budget_usd_per_day}
+            onChange={(e) => save({ llm_budget_usd_per_day: Number(e.target.value) })} />
+        </label>
+        <label style={{ display: "block" }}>CLI-subscription backend (opt-in only){" "}
+          <select value={settings.cli_backend ?? ""} onChange={(e) => save({ cli_backend: e.target.value || null })}>
+            <option value="">None (API keys only)</option>
+            {CLI_BACKENDS.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        {settings.cli_backend && (
+          <p role="alert" style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: 12 }}>
+            {CLI_TOS_WARNING}
+          </p>
+        )}
+      </section>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>Master resume</h2>
+        <p style={{ color: "#4b5565" }}>
+          The master resume is immutable and the only source of facts: no claim appears in a tailored
+          document unless it is traceable to it. Upload a PDF, DOCX, or plain text.
+        </p>
+        <input type="file" accept=".pdf,.docx,.txt" aria-label="Upload master resume" />
+        <p style={{ color: "#4b5565", fontSize: 13 }}>Template: Jake&apos;s Resume (LaTeX canonical, Typst preview). Verification runs on every compiled PDF.</p>
+      </section>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>Preferences</h2>
+        <label style={{ display: "block", marginBottom: 12 }}>Roles (comma-separated){" "}
+          <input value={settings.roles.join(", ")} onChange={(e) => save({ roles: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
+        </label>
+        <label style={{ display: "block", marginBottom: 12 }}>Locations (comma-separated){" "}
+          <input value={settings.locations.join(", ")} onChange={(e) => save({ locations: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
+        </label>
+        <label style={{ display: "block", marginBottom: 12 }}>Seniority{" "}
+          <select value={settings.seniority} onChange={(e) => save({ seniority: e.target.value as Settings["seniority"] })}>
+            <option value="entry">entry</option><option value="junior">junior</option>
+            <option value="mid">mid</option><option value="senior">senior</option>
+          </select>
+        </label>
+        <label style={{ display: "block", marginBottom: 12 }}>Minimum salary ({settings.salary_currency}){" "}
+          <input type="number" min={0} value={settings.salary_min ?? ""} onChange={(e) => save({ salary_min: e.target.value ? Number(e.target.value) : null })} />
+        </label>
+        <label style={{ display: "block", marginBottom: 12 }}>Daily cap (1–100; a ceiling, never a quota){" "}
+          <input type="number" min={1} max={100} value={settings.daily_cap} onChange={(e) => save({ daily_cap: Number(e.target.value) })} />
+        </label>
+        <label style={{ display: "block" }}>Heartbeat digests per day (1–5){" "}
+          <input type="number" min={1} max={5} value={settings.heartbeat_per_day} onChange={(e) => save({ heartbeat_per_day: Number(e.target.value) })} />
+        </label>
+      </section>
+
+      <section className="card">
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>Submission behaviour</h2>
+        <label style={{ display: "block" }}>Autonomy level{" "}
+          <select value={settings.autonomy_level} onChange={(e) => save({ autonomy_level: e.target.value as Settings["autonomy_level"] })}>
+            <option value="L1">L1 — approve each (default)</option>
+            <option value="L2">L2 — auto-apply above a score on supported ATSs</option>
+            <option value="L3">L3 — full autopilot up to the daily cap</option>
+          </select>
+        </label>
+        <p style={{ color: "#4b5565" }}>
+          L2/L3 unlock only after Phase 3 proves Tier A reliability. Tiers: A Greenhouse/Lever clean submit;
+          B Ashby conditional (handoff first); C Workable handoff only; email via SMTP from day one.
+          Never more than 5 submissions per hour per source domain; never retry a CAPTCHA failure.
+        </p>
+      </section>
+    </div>
+  );
+}

@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from discovery.http_client import FetchError, http_get
+from discovery.http_client import FetchError, http_get, validate_board_field
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "greenhouse"
@@ -46,7 +46,14 @@ def parse(payload: dict, board: dict) -> list[JobPosting]:
     slug = board.get("slug", "")
     company = board.get("company", slug)
     jobs = []
-    for item in payload.get("jobs", []):
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Greenhouse payload: not an object")
+    items = payload.get("jobs", [])
+    if not isinstance(items, list):
+        raise FetchError("unexpected Greenhouse payload: 'jobs' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         location = item.get("location") or {}
         jobs.append(JobPosting(
             id=f"greenhouse:{item.get('id')}",
@@ -68,6 +75,7 @@ def fetch(board: dict, http_get=http_get) -> list[JobPosting]:
     slug = board.get("slug")
     if not slug:
         raise FetchError("Greenhouse fetch needs board['slug']")
+    slug = validate_board_field(slug, 'slug')
     base = EU_BASE_URL if board.get("region") == "eu" else BASE_URL
     url = base.format(slug=slug)
     raw = http_get(url)

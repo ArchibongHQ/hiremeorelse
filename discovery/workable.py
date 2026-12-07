@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from discovery.http_client import FetchError, http_get
+from discovery.http_client import FetchError, http_get, validate_board_field
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "workable"
@@ -34,10 +34,16 @@ def _parse_date(raw: str | None) -> datetime | None:
 def parse(payload: dict, board: dict) -> list[JobPosting]:
     """Pure parser: Workable account/jobs payload -> JobPostings."""
     slug = board.get("slug", "")
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Workable payload: not an object")
     company = board.get("company", payload.get("name", slug))
     items = payload.get("jobs", []) or []
+    if not isinstance(items, list):
+        raise FetchError("unexpected Workable payload: 'jobs' is not a list")
     jobs = []
     for item in items:
+        if not isinstance(item, dict):
+            continue
         loc = item.get("location") or {}
         location = loc.get("city", "") if isinstance(loc, dict) else str(loc)
         if isinstance(loc, dict) and loc.get("country"):
@@ -62,6 +68,7 @@ def fetch(board: dict, http_get=http_get) -> list[JobPosting]:
     slug = board.get("slug")
     if not slug:
         raise FetchError("Workable fetch needs board['slug']")
+    slug = validate_board_field(slug, 'slug')
     raw = http_get(BASE_URL.format(slug=slug))
     try:
         payload = json.loads(raw.decode("utf-8"))

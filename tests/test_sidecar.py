@@ -1,0 +1,397 @@
+# Copyright (c) 2026 Peter Archibong (ArchibongHQ)
+# HireMeOrElse — sidecar tests. AGPL-3.0.
+"""Tests for hiremeorelse.sidecar (FastAPI). Skipped when FastAPI is
+absent — the sidecar is an optional extra (pip install '.[sidecar]').
+No live network, no live LLM, no live browser anywhere in this suite.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    import fastapi  # noqa: F401
+    from fastapi.testclient import TestClient
+    HAS_FASTAPI = True
+except ImportError:
+    HAS_FASTAPI = False
+
+if HAS_FASTAPI:
+    from helpers_p3 import make_card
+    from hiremeorelse.sidecar import SidecarState, create_app
+
+
+@unittest.skipUnless(HAS_FASTAPI, "FastAPI not installed (sidecar extra)")
+class TestSidecar(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name)
+        self.state = SidecarState(
+            db_path=tmp / "test.db", data_dir=tmp / "data")
+        self.client = TestClient(create_app(self.state))
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_health(self) -> None:
+        r = self.client.get("/api/v1/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json(), {"status": "ok", "schema_version": 1})
+
+    def test_dashboard_empty(self) -> None:
+        r = self.client.get("/api/v1/dashboard/summary")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["pending_approvals"], 0)
+        self.assertEqual(r.json()["response_rate"], 0.0)
+
+    def test_patch_tracker_status_transition(self) -> None:
+        # Review fix (7 Dec 2026): PATCH status passed the status string
+        # (not the row dict) to transition_status, so every status PATCH
+        # 500'd with AttributeError.
+        self._seed_tracker_row("lead-010")
+        r = self.client.patch("/api/v1/tracker/lead-010",
+                              json={"status": "Gate Passed"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["status"], "Gate Passed")
+
+    def test_patch_tracker_illegal_transition_is_409(self) -> None:
+        self._seed_tracker_row("lead-011")
+        r = self.client.patch("/api/v1/tracker/lead-011",
+                              json={"status": "Offer"})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "illegal_transition")
+
+    def test_patch_tracker_concurrent_patches_keep_both_fields(self) -> None:
+        # Review fix (7 Dec 2026): two concurrent PATCHes read the same
+        # stale row and the second writer silently overwrote the first's
+        # change (lost update, reproduced 2/10 rounds). BEGIN IMMEDIATE
+        # serialises the writers, so both fields must survive.
+        import threading
+
+        from fastapi.testclient import TestClient as _TC
+
+        self._seed_tracker_row("lead-012")
+        app = create_app(self.state)
+        errors: list[str] = []
+
+        def patch_notes(rounds: int) -> None:
+            client = _TC(app)
+            try:
+                for i in range(rounds):
+                    r = client.patch("/api/v1/tracker/lead-012",
+                                     json={"notes": f"notes-{i}"})
+                    if r.status_code != 200:
+                        errors.append(f"notes: {r.status_code} {r.text}")
+            finally:
+                client.close()
+
+        def patch_priority(rounds: int) -> None:
+            client = _TC(app)
+            try:
+                for i in range(rounds):
+                    r = client.patch("/api/v1/tracker/lead-012",
+                                     json={"priority": f"prio-{i}"})
+                    if r.status_code != 200:
+                        errors.append(f"priority: {r.status_code} {r.text}")
+            finally:
+                client.close()
+
+        rounds = 10
+        t1 = threading.Thread(target=patch_notes, args=(rounds,))
+        t2 = threading.Thread(target=patch_priority, args=(rounds,))
+        t1.start()
+        t2.start()
+        t1.join(timeout=30)
+        t2.join(timeout=30)
+        self.assertEqual(errors, [])
+        rows = self.client.get("/api/v1/tracker").json()
+        row = next(r for r in rows if r["job_id"] == "lead-012")
+        self.assertEqual(row["notes"], f"notes-{rounds - 1}")
+        # Priority lives inside assessment_json.
+        self.assertEqual(row["assessment_json"].get("priority"),
+                         f"prio-{rounds - 1}")
+
+    def _seed_tracker_row(self, job_id: str) -> None:
+        conn = self.state.connect()
+        conn.execute(
+            "INSERT INTO leads(id, title, company, source, apply_url)"
+            " VALUES (?, 'Engineer', 'Acme', 'Greenhouse',"
+            " 'https://example.com/j/1')",
+            (job_id,),
+        )
+        conn.execute(
+            "INSERT INTO tracker(job_id, position_title, company, status,"
+            " assessment_json) VALUES (?, 'Engineer', 'Acme', 'Discovered', '{}')",
+            (job_id,),
+        )
+        conn.commit()
+        conn.close()
+
+    def test_tracker_empty_and_patch_404(self) -> None:
+        self.assertEqual(self.client.get("/api/v1/tracker").json(), [])
+        r = self.client.patch("/api/v1/tracker/nope", json={"notes": "x"})
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r.json()["error"]["code"], "not_found")
+
+    def test_approvals_flow(self) -> None:
+        card = make_card("lead-001")
+        self.state.queue.add(card)
+        self.assertEqual(len(self.client.get("/api/v1/approvals").json()), 1)
+        # Batch approve refuses an unviewed diff.
+        r = self.client.post("/api/v1/approvals/batch-approve",
+                             json={"ids": ["lead-001"]})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "diff_not_reviewed")
+        # View the diff, then approve: approved, NOT submitted.
+        self.assertEqual(
+            self.client.post("/api/v1/approvals/lead-001/viewed").status_code, 200)
+        r = self.client.post("/api/v1/approvals/lead-001/approve")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["status"], "approved")
+        self.assertFalse(r.json()["submitted"])
+        self.assertIn("No live browser driver", r.json()["submission_note"])
+
+    def test_batch_approve_after_viewed(self) -> None:
+        for cid in ("a", "b"):
+            self.state.queue.add(make_card(cid))
+            self.client.post(f"/api/v1/approvals/{cid}/viewed")
+        r = self.client.post("/api/v1/approvals/batch-approve",
+                             json={"ids": ["a", "b"]})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["approved"], ["a", "b"])
+
+    def test_reject(self) -> None:
+        self.state.queue.add(make_card("lead-009"))
+        r = self.client.post("/api/v1/approvals/lead-009/reject",
+                             json={"reason": "wrong field"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["status"], "rejected")
+
+    def test_edit_without_latex_compiler(self) -> None:
+        self.state.queue.add(make_card("lead-002"))
+        r = self.client.post("/api/v1/approvals/lead-002/edit",
+                             json={"latex": "\\documentclass{article}"})
+        # No LaTeX compiler on this VM: honest 409, never a fake verify.
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "latex_unavailable")
+
+    def test_edit_with_stubbed_compiler_verifies_against_profile(self) -> None:
+        # Regression test: the edit endpoint once passed the card id
+        # positionally to assert_text_layer (whose name is keyword-only)
+        # and read result.stderr (CompileResult has .log) — both raised
+        # before any verification ran, so edit always 500'd. With the
+        # compiler stubbed, a good edit must return 200.
+        from unittest.mock import patch
+
+        from tailoring.compile_verify import CompileResult
+
+        conn = self.state.connect()
+        conn.execute(
+            "INSERT INTO profiles (full_name, email, phone, linkedin_url,"
+            " master_resume_text) VALUES (?,?,?,?,?)",
+            ("Ada Lovelace", "ada@example.com", "+234 800 000 0000", "",
+             "Ada Lovelace"),
+        )
+        conn.commit()
+        conn.close()
+        self.state.queue.add(make_card("lead-004"))
+        fake = CompileResult(tool="pdflatex", tool_available=True,
+                             success=True, pdf_path="/tmp/fake-resume.pdf",
+                             log="")
+        extracted = ("Ada Lovelace\nada@example.com\n+234 800 000 0000\n"
+                     "Summary\nSkills\nExperience\n")
+        with patch("tailoring.compile_verify.available_tools",
+                   return_value={"latex": True}), \
+            patch("tailoring.compile_verify.compile_latex",
+                  return_value=fake), \
+            patch("tailoring.compile_verify.extract_text_from_pdf",
+                  return_value=extracted):
+            r = self.client.post("/api/v1/approvals/lead-004/edit",
+                                 json={"latex": "\\documentclass{article}"})
+        self.assertEqual(r.status_code, 200, r.text)
+        # The card stays pending after an edit (by design — the new diff
+        # must be reviewed before approval); the materials were replaced.
+        self.assertEqual(r.json()["status"], "pending")
+        self.assertIn("documentclass", self.state.queue.get("lead-004").resume_latex)
+        # Review fix (7 Dec 2026): the badge must attest the NEW document
+        # and the old diff must be re-reviewed.
+        self.assertTrue(r.json()["verification"]["passed"])
+        self.assertTrue(r.json()["verification"]["compiled"])
+        self.assertFalse(r.json()["diff_viewed"])
+
+    def test_edit_compile_failure_reports_log_not_500(self) -> None:
+        # The compile-failed branch reads result.log (CompileResult has no
+        # .stderr); a failure must be an honest 409, never a 500.
+        from unittest.mock import patch
+
+        from tailoring.compile_verify import CompileResult
+
+        self.state.queue.add(make_card("lead-005"))
+        fake = CompileResult(tool="pdflatex", tool_available=True,
+                             success=False, pdf_path=None,
+                             log="Emergency stop.")
+        with patch("tailoring.compile_verify.available_tools",
+                   return_value={"latex": True}), \
+            patch("tailoring.compile_verify.compile_latex",
+                  return_value=fake):
+            r = self.client.post("/api/v1/approvals/lead-005/edit",
+                                 json={"latex": "\\documentclass{article}"})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "compile_failed")
+        self.assertIn("Emergency stop", r.json()["error"]["message"])
+
+    def test_sources_lists_tier_a(self) -> None:
+        names = {s["source"] for s in self.client.get("/api/v1/sources").json()}
+        self.assertIn("greenhouse", names)
+        self.assertIn("lever", names)
+
+    def test_settings_unconfigured_then_valid_then_l2_refused(self) -> None:
+        got = self.client.get("/api/v1/settings").json()
+        self.assertFalse(got["configured"])
+        self.assertFalse(got["llm_key_present"])
+        bad = self.client.patch("/api/v1/settings", json={"roles": []})
+        self.assertEqual(bad.status_code, 400)
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid",
+        })
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.json()["configured"])
+        l2 = self.client.patch("/api/v1/settings",
+                               json={"autonomy_level": "L2"})
+        self.assertEqual(l2.status_code, 409)
+        self.assertEqual(l2.json()["error"]["code"], "autonomy_not_proven")
+
+    def test_corrupt_preferences_reported_not_500(self) -> None:
+        # Review fix (7 Dec 2026): a corrupt preferences file 500'd every
+        # settings endpoint and a valid update was unrecoverable without
+        # hand-editing the file. Now GET reports it and PATCH overwrites
+        # it with a fresh valid file.
+        import json as _json
+
+        self.state.preferences_path.write_text("{corrupt!!")
+        r = self.client.get("/api/v1/settings")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("error", r.json())
+        # The garbage itself is never echoed back.
+        self.assertNotIn("{corrupt!!", _json.dumps(r.json()))
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid",
+        })
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.json()["configured"])
+
+    def test_corrupt_database_is_503(self) -> None:
+        # Review fix (7 Dec 2026): a corrupt DB 500'd while /health lied
+        # ok. Now both the tracker read and /health report 503.
+        from fastapi.testclient import TestClient as _TC
+
+        import tempfile as _tf
+
+        tmp = _tf.TemporaryDirectory()
+        db_path = Path(tmp.name) / "corrupt.db"
+        db_path.write_bytes(b"this is not a sqlite database at all")
+        state = SidecarState(db_path=db_path, data_dir=Path(tmp.name) / "data")
+        client = _TC(create_app(state))
+        try:
+            self.assertEqual(client.get("/api/v1/health").status_code, 503)
+            r = client.get("/api/v1/tracker")
+            self.assertEqual(r.status_code, 503)
+            self.assertEqual(r.json()["error"]["code"], "database_unavailable")
+        finally:
+            client.close()
+            tmp.cleanup()
+
+    def test_master_resume_reupload_replaces_first(self) -> None:
+        # Review fix (7 Dec 2026): the old code always INSERTed a new
+        # profile row while load_profile returned the FIRST row, so a
+        # corrected re-upload was silently ignored.
+        self.client.post("/api/v1/settings/master-resume",
+                         files={"file": ("resume.txt", b"FIRST master resume")})
+        self.client.post("/api/v1/settings/master-resume",
+                         files={"file": ("resume.txt", b"SECOND corrected resume")})
+        conn = self.state.connect()
+        rows = conn.execute(
+            "SELECT master_resume_text FROM profiles").fetchall()
+        conn.close()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "SECOND corrected resume")
+
+    def test_master_resume_non_utf8_is_400_not_500(self) -> None:
+        r = self.client.post("/api/v1/settings/master-resume",
+                             files={"file": ("resume.txt", b"\xff\xfe bad bytes")})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"]["code"], "bad_encoding")
+
+    def test_master_resume_oversize_is_413(self) -> None:
+        r = self.client.post(
+            "/api/v1/settings/master-resume",
+            files={"file": ("resume.txt", b"x" * (1_048_576 + 1))})
+        self.assertEqual(r.status_code, 413)
+        self.assertEqual(r.json()["error"]["code"], "file_too_large")
+
+    def test_settings_never_echoes_unknown_keys(self) -> None:
+        # Review fix (7 Dec 2026): a stray key in the stored preferences
+        # file (e.g. an api_key copied in from an example config) must
+        # never be echoed back by GET /api/v1/settings.
+        import json as _json
+
+        poisoned = {
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid", "api_key": "sk-live-should-never-appear",
+        }
+        self.state.preferences_path.write_text(_json.dumps(poisoned))
+        got = self.client.get("/api/v1/settings").json()
+        self.assertNotIn("api_key", got)
+        self.assertNotIn("sk-live-should-never-appear", _json.dumps(got))
+        self.assertIn("error", got)  # invalid file: reported, not echoed
+
+    def test_mcp_tools_seven(self) -> None:
+        tools = self.client.get("/api/v1/mcp/tools").json()
+        self.assertEqual(len(tools), 7)
+        self.assertEqual(
+            {t["name"] for t in tools},
+            {"score_job_fit", "evaluate_lead_quality", "extract_lead_intel",
+             "send_heartbeat", "get_pending_approvals", "get_tracker_summary",
+             "ats_fetch"})
+
+    def test_master_resume_text_ok_pdf_rejected(self) -> None:
+        r = self.client.post("/api/v1/settings/master-resume",
+                             files={"file": ("resume.txt", b"Python developer.")})
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["stored"])
+        r = self.client.post("/api/v1/settings/master-resume",
+                             files={"file": ("resume.pdf", b"%PDF-1.4")})
+        self.assertEqual(r.status_code, 415)
+
+    def test_websocket_accepts_and_broadcasts_approval(self) -> None:
+        self.state.queue.add(make_card("lead-003"))
+        with self.client.websocket_connect("/ws/events") as ws:
+            self.client.post("/api/v1/approvals/lead-003/viewed")
+            self.client.post("/api/v1/approvals/lead-003/approve")
+            msg = ws.receive_json()
+            self.assertEqual(msg["type"], "application.awaiting_approval")
+            self.assertEqual(msg["payload"]["card_id"], "lead-003")
+
+
+@unittest.skipUnless(HAS_FASTAPI, "FastAPI not installed (sidecar extra)")
+class TestSidecarMock(unittest.TestCase):
+    def test_mock_mode_serves_fixtures_read_only(self) -> None:
+        state = SidecarState(mock=True)
+        client = TestClient(create_app(state))
+        rows = client.get("/api/v1/tracker").json()
+        self.assertIsInstance(rows, list)
+        r = client.patch("/api/v1/tracker/x", json={"notes": "y"})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["error"]["code"], "mock_mode")
+
+
+if __name__ == "__main__":
+    unittest.main()

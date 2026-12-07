@@ -171,6 +171,10 @@ def init_db(conn: sqlite3.Connection) -> None:
 
 
 def table_columns(conn: sqlite3.Connection, table: str) -> list[str]:
+    # PRAGMA identifiers cannot be parameterised, so the table name is
+    # allowlisted (review fix, 7 Dec 2026) — never interpolated unchecked.
+    if table not in EXPECTED_TABLES:
+        raise ValueError(f"unknown table {table!r}")
     return [row[1] for row in conn.execute(f"PRAGMA table_info({table})")]
 
 

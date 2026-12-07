@@ -1,0 +1,1 @@
+{"daily_cap":100,"heartbeat_per_day":5,"llm_budget_usd_per_day":5.0,"llm_model":"YOUR-MODEL-ID-HERE","llm_provider":"anthropic","locations":["Remote","Lagos, Nigeria"],"roles":["Software Engineer","Backend Engineer"],"salary_currency":"USD","salary_min":50000,"seniority":"mid","weekly_measure_high":50,"weekly_measure_low":20}

@@ -160,12 +160,17 @@ class Store:
 
     # -- profiles ---------------------------------------------------------
     def load_profile(self) -> dict:
-        """First profile row (master resume + contact), or {} when none."""
+        """Latest profile row (master resume + contact), or {} when none.
+
+        Latest wins: a re-uploaded master resume replaces the previous
+        one (review fix, 7 Dec 2026 — the old ORDER BY id LIMIT 1
+        returned the FIRST upload forever).
+        """
         conn = _connect(self.db_path)
         if conn is None:
             return {}
         try:
-            rows = _rows(conn, "SELECT * FROM profiles ORDER BY id LIMIT 1")
+            rows = _rows(conn, "SELECT * FROM profiles ORDER BY id DESC LIMIT 1")
         except sqlite3.Error:
             return {}
         finally:

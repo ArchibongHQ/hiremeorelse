@@ -18,13 +18,25 @@ documents/
 credentials*.json
 *secret*
 
-# Tracker and local data
+# Tracker exports and local data (root only — must not ignore
+# app/src/lib/ or demo/fixtures/tracker.json)
 *.db
 *.sqlite
 *.sqlite3
-tracker*.csv
-tracker*.json
+/tracker*.csv
+/tracker*.json
 *.xlsx
+
+# Real (non-example) local config/state — never commit a live key or state.
+# The *.example.json files in config/ ARE committed; add real ones via
+# `git add -f` never — copy the example and fill it in locally instead.
+config/*.json
+!config/*.example.json
+heartbeat.json
+scheduler_state.json
+seen_leads.json
+jsearch_usage.json
+jsearch_cache/
 
 # OS / editors
 .DS_Store
@@ -36,6 +48,7 @@ Thumbs.db
 app/node_modules/
 app/dist/
 src-tauri/target/
+src-tauri/gen/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -53,8 +66,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Root-only: the Python template's lib/ would otherwise ignore app/src/lib/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -260,3 +274,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# TypeScript incremental build info
+app/tsconfig.tsbuildinfo

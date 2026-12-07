@@ -215,7 +215,8 @@ class CliLlmClient(LLMClient):
     against the API budget ledger.
     """
 
-    def __init__(self, backend: str, model: str = "", *, opt_in: bool = False, runner=None) -> None:
+    def __init__(self, backend: str, model: str = "", *, opt_in: bool = False, runner=None,
+                 max_calls_per_day: int | None = None) -> None:
         if backend not in CLI_BACKENDS:
             raise LLMError(f"unknown CLI backend {backend!r}; expected one of {CLI_BACKENDS}")
         if not opt_in:
@@ -226,6 +227,12 @@ class CliLlmClient(LLMClient):
         self.backend = backend
         self.model = model or backend
         self._runner = runner or self._default_runner
+        # Review fix (7 Dec 2026): CLI calls were entirely uncounted and
+        # uncapped. Calls are now counted, and an optional daily cap can
+        # be enforced — None (the default) means uncapped, because a
+        # consumer subscription has no USD meter; the cap is opt-in.
+        self.calls_today = 0
+        self.max_calls_per_day = max_calls_per_day
 
     @property
     def warning(self) -> str:
@@ -245,8 +252,60 @@ class CliLlmClient(LLMClient):
     def complete(self, prompt: str, *, purpose: str = "", max_tokens: int = 1024) -> LLMResponse:
         if not prompt or not prompt.strip():
             raise LLMError("prompt must not be empty")
+        if (self.max_calls_per_day is not None
+                and self.calls_today >= self.max_calls_per_day):
+            raise BudgetCapExceeded(
+                f"daily CLI call cap ({self.max_calls_per_day}) reached for "
+                f"{self.backend}"
+            )
         argv = [*CLI_COMMANDS[self.backend], prompt]
         text = self._runner(argv, prompt)
+        self.calls_today += 1
         return LLMResponse(
             text=text, model=self.model, provider=self.provider, cost_usd=0.0, cost_unknown=True
         )
+
+
+# ---------------------------------------------------------------------------
+# Factory: build the configured client from Preferences (review fix, 7 Dec 2026)
+# ---------------------------------------------------------------------------
+def build_llm_client(prefs, *, opt_in_cli: bool = False,
+                     api_key: str | None = None, transport=None,
+                     rate_per_1k_usd: float | None = None) -> LLMClient:
+    """Build the LLM client the user's Settings describe.
+
+    Before this factory, nothing in production read
+    ``Preferences.llm_budget_usd_per_day`` — the daily cap existed only
+    in tests, and a directly constructed HTTP client defaulted to an
+    infinite budget. Every client built here carries a CostLedger capped
+    at the preference, so the hard stop is enforced on every call; CLI
+    backends still need their explicit opt-in.
+
+    ``rate_per_1k_usd`` is required for metered providers: without a
+    rate the estimated cost of every call is $0 and the budget can never
+    trip. Model prices move monthly, so no rate is hardcoded here — the
+    caller supplies the model's current rate (e.g. from the provider's
+    pricing page or the models.dev registry). Local backends (ollama)
+    are free, so they alone may omit it.
+    """
+    import os
+
+    provider = prefs.llm_provider
+    model = prefs.llm_model
+    if not provider:
+        raise LLMError("no LLM provider configured (set llm_provider + llm_model)")
+    if not model:
+        raise LLMError("model must be supplied; model IDs are never hardcoded")
+    if provider in CLI_BACKENDS:
+        return CliLlmClient(provider, model=model, opt_in=opt_in_cli)
+    if rate_per_1k_usd is None and provider != "ollama":
+        raise LLMError(
+            "rate_per_1k_usd is required: without the model's current "
+            "rate the daily budget cannot be enforced"
+        )
+    key = api_key if api_key is not None else os.environ.get(
+        "HIREMEORELSE_LLM_API_KEY", "")
+    ledger = CostLedger(daily_budget_usd=float(prefs.llm_budget_usd_per_day))
+    return HttpOpenAICompatibleClient(
+        provider, model, key, ledger=ledger, transport=transport,
+        rate_per_1k_usd=rate_per_1k_usd or 0.0)

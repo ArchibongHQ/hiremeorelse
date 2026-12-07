@@ -13,9 +13,13 @@ Rules, from the live probes in sources-table.md:
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+
+from urllib.parse import urlparse
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -25,6 +29,9 @@ DEFAULT_USER_AGENT = (
 DEFAULT_TIMEOUT = 30
 MAX_RETRIES = 3
 RETRY_BACKOFF_SECONDS = (1.0, 2.0, 4.0)
+# Largest response body accepted (review fix, 7 Dec 2026): without a cap
+# a hostile feed can OOM the scheduler with one huge body.
+MAX_RESPONSE_BYTES = 10_485_760
 
 
 class FetchError(Exception):
@@ -39,8 +46,82 @@ class NotFound(FetchError):
     """HTTP 404 — e.g. an unknown Ashby board slug."""
 
 
+# -- SSRF guards (review fix, 7 Dec 2026) --------------------------------------
+# Job postings and board records are untrusted input. Two rules apply to
+# every outbound fetch in this package:
+# 1. A board field (slug, tenant, shard, site, company) may only contain
+#    the characters a real ATS identifier has. A "/", "?", "#" or "." in
+#    a subdomain-position field breaks out of the intended host entirely,
+#    so anything outside the allowlist is refused before a URL is built.
+# 2. A caller/posting-supplied URL is fetched only when it is http(s),
+#    has no userinfo, no IP-literal or localhost host, and no non-standard
+#    port. Redirects are checked hop by hop for the same rules, so a
+#    redirect cannot smuggle the request to a private address either.
+# These guards deliberately do NOT restrict the host to ATS domains: a
+# live-check of a company career-page URL is legitimate. The stricter
+# ATS-host allowlist lives in approval/submission.py and applies only to
+# actually submitting an application.
+
+_BOARD_FIELD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+_IPV4_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
+
+
+def validate_board_field(value, field: str = "slug") -> str:
+    """Return ``value`` if it is a safe ATS board field, else raise FetchError.
+
+    Accepts letters, digits, ``-`` and ``_`` only, 1-64 chars, starting
+    with an alphanumeric. Rejects ``/``, ``?``, ``#``, ``.`` and friends,
+    which would break out of the intended host when interpolated into a URL.
+    """
+    if not isinstance(value, str) or not _BOARD_FIELD_RE.fullmatch(value):
+        raise FetchError(
+            f"invalid board field {field!r}: {value!r} — expected 1-64 "
+            "letters, digits, '-' or '_'"
+        )
+    return value
+
+
+def assert_safe_fetch_url(url: str) -> str:
+    """Raise FetchError unless ``url`` is safe to fetch. Returns the URL."""
+    if not url or not isinstance(url, str):
+        raise FetchError("cannot fetch an empty URL")
+    try:
+        parsed = urlparse(url)
+    except ValueError as exc:
+        raise FetchError(f"unparseable URL: {exc}") from exc
+    if parsed.scheme not in ("http", "https"):
+        raise FetchError(
+            f"only http(s) URLs may be fetched, got {parsed.scheme!r}")
+    if parsed.username or parsed.password:
+        raise FetchError("URL must not contain credentials")
+    host = (parsed.hostname or "").lower()
+    if not host:
+        raise FetchError("URL has no host")
+    if host in ("localhost",) or host.endswith(".local"):
+        raise FetchError("localhost URLs are not fetched")
+    if _IPV4_RE.fullmatch(host) or ":" in host:
+        raise FetchError("IP-literal URLs are not fetched")
+    if parsed.port is not None and parsed.port not in (80, 443):
+        raise FetchError(f"non-standard port {parsed.port} on URL")
+    return url
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Redirect handler that re-applies the fetch guard on every hop."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        assert_safe_fetch_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def build_opener() -> urllib.request.OpenerDirector:
+    """Opener that validates redirect targets the same way as the first URL."""
+    return urllib.request.build_opener(_SafeRedirectHandler())
+
+
 def _request(url: str, headers: dict | None = None,
              data: bytes | None = None, method: str = "GET") -> bytes:
+    assert_safe_fetch_url(url)
     merged = {"User-Agent": DEFAULT_USER_AGENT}
     if headers:
         merged.update(headers)
@@ -48,8 +129,13 @@ def _request(url: str, headers: dict | None = None,
     last_error: Exception | None = None
     for attempt in range(MAX_RETRIES):
         try:
-            with urllib.request.urlopen(req, timeout=DEFAULT_TIMEOUT) as resp:
-                return resp.read()
+            with build_opener().open(req, timeout=DEFAULT_TIMEOUT) as resp:
+                body = resp.read(MAX_RESPONSE_BYTES + 1)
+                if len(body) > MAX_RESPONSE_BYTES:
+                    raise FetchError(
+                        f"response from {url} over "
+                        f"{MAX_RESPONSE_BYTES} bytes")
+                return body
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
                 raise NotFound(f"404 fetching {url}") from exc

@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from discovery.http_client import FetchError, http_get
+from discovery.http_client import FetchError, http_get, validate_board_field
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "lever"
@@ -64,6 +64,7 @@ def fetch(board: dict, http_get=http_get, limit: int | None = None) -> list[JobP
     slug = board.get("slug")
     if not slug:
         raise FetchError("Lever fetch needs board['slug']")
+    slug = validate_board_field(slug, 'slug')
     base = EU_BASE_URL if board.get("region") == "eu" else BASE_URL
     url = base.format(slug=slug)
     if limit:

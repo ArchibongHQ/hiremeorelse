@@ -1,0 +1,105 @@
+//! Python sidecar lifecycle (PRD §14 R2/R12).
+//!
+//! The sidecar is a FastAPI + WebSockets server bound to 127.0.0.1 only
+//! (never 0.0.0.0 — nothing on the network may reach it). The desktop app
+//! spawns it as a child process and kills it on exit.
+//!
+//! Invocation order, in preference:
+//! 1. A bundled `hiremeorelse-sidecar` executable next to the app binary
+//!    (the packaged release; built from the `hiremeorelse` Python package
+//!    plus a small FastAPI entrypoint — see docs/API-CONTRACT.md §1).
+//! 2. `python3 -m hiremeorelse.sidecar` from a development checkout.
+//!
+//! The sidecar never receives API keys from the frontend. Keys live in the
+//! OS keychain (see keychain.rs); the Rust backend hands them to the
+//! sidecar over the localhost channel only, or the sidecar reads them from
+//! the keychain itself through the same backend call. Either way the
+//! frontend only ever sees `present: true/false`.
+
+use std::path::PathBuf;
+use std::process::Stdio;
+use tauri::Manager;
+use tokio::process::Command;
+
+use crate::AppState;
+
+/// Loopback-only sidecar base URL. Keep in sync with docs/API-CONTRACT.md.
+pub const SIDECAR_BASE_URL: &str = "http://127.0.0.1:8765";
+
+pub struct SidecarHandle {
+    child: tokio::process::Child,
+}
+
+fn bundled_sidecar_path(app: &tauri::AppHandle) -> Option<PathBuf> {
+    // Tauri v2 resource dir: <app>/resources/ on macOS, next to the exe
+    // on Windows/Linux. The release workflow copies the sidecar binary
+    // there (see .github/workflows/build.yml).
+    let dir = app.path().resource_dir().ok()?;
+    let candidate = dir.join("hiremeorelse-sidecar");
+    if candidate.exists() {
+        Some(candidate)
+    } else {
+        None
+    }
+}
+
+pub async fn start_sidecar(app: &tauri::AppHandle) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let mut guard = state.sidecar.lock().await;
+    if guard.is_some() {
+        return Ok(()); // already running
+    }
+
+    let mut cmd = if let Some(bin) = bundled_sidecar_path(app) {
+        let mut c = Command::new(bin);
+        c.arg("--host").arg("127.0.0.1").arg("--port").arg("8765");
+        c
+    } else {
+        // Development fallback: run the Python package from the checkout.
+        let mut c = Command::new("python3");
+        c.arg("-m")
+            .arg("hiremeorelse.sidecar")
+            .arg("--host")
+            .arg("127.0.0.1")
+            .arg("--port")
+            .arg("8765");
+        c
+    };
+
+    cmd.stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
+
+    let child = cmd
+        .spawn()
+        .map_err(|e| format!("failed to spawn sidecar: {e}"))?;
+    *guard = Some(SidecarHandle { child });
+
+    // Wait for readiness: poll /api/v1/health until it answers or we give
+    // up after ~30 s. The UI shows "sidecar starting" until then.
+    let client = reqwest::Client::new();
+    for _ in 0..60 {
+        if let Ok(resp) = client
+            .get(format!("{SIDECAR_BASE_URL}/api/v1/health"))
+            .send()
+            .await
+        {
+            if resp.status().is_success() {
+                log::info!("sidecar healthy at {SIDECAR_BASE_URL}");
+                return Ok(());
+            }
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    }
+    Err("sidecar did not become healthy within 30 s".to_string())
+}
+
+pub async fn stop_sidecar(app: &tauri::AppHandle) {
+    let state = app.state::<AppState>();
+    let mut guard = state.sidecar.lock().await;
+    if let Some(mut handle) = guard.take() {
+        let _ = handle.child.kill().await;
+        let _ = handle.child.wait().await;
+        log::info!("sidecar stopped");
+    }
+}

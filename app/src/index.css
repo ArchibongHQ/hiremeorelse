@@ -1,0 +1,85 @@
+/* HireMeOrElse app UI — Operate mode (Design Taste by ArchibongHQ).
+   Direction: calm, exact, a little warm. World: a paper desk — ink on
+   paper, one amber highlighter. Token system from design-taste
+   references/tokens.md, light ink ramp. One accent (amber #FFB800) used
+   only for the primary action, the selection, and one key figure.
+   Motion: transform/opacity only, 100-250ms, full prefers-reduced-motion
+   support. No scroll-linked motion anywhere in the app UI. */
+@import "tailwindcss";
+
+:root {
+  --hme-bg: #f5f7fa;
+  --hme-card: #ffffff;
+  --hme-raised: #eceff4;
+  --hme-hairline: #e2e5ea;
+  --hme-text: #111827;
+  --hme-secondary: #4b5565;
+  --hme-muted: #6b7487;
+  --hme-accent: #ffb800;
+  --hme-accent-ink: #111827;
+  --hme-good: #16a34a;
+  --hme-bad: #dc2626;
+  --hme-link: #1d4ed8;
+}
+
+html { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  background: var(--hme-bg);
+  color: var(--hme-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+h1, h2, h3 { font-weight: 500; margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--hme-link);
+  outline-offset: 2px;
+}
+input, select, textarea {
+  font: inherit; color: var(--hme-text);
+  background: var(--hme-card);
+  border: 1px solid var(--hme-hairline);
+  border-radius: 8px; padding: 8px 12px;
+}
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--hme-hairline); white-space: nowrap; }
+th { font-size: 12px; color: var(--hme-secondary); font-weight: 500; }
+td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+.btn-primary {
+  background: var(--hme-accent); color: var(--hme-accent-ink);
+  border: 1px solid transparent; border-radius: 8px;
+  padding: 10px 16px; font-weight: 500; min-height: 44px;
+}
+.btn-secondary {
+  background: var(--hme-card); color: var(--hme-text);
+  border: 1px solid var(--hme-hairline); border-radius: 8px;
+  padding: 10px 16px; font-weight: 500; min-height: 44px;
+}
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+.card {
+  background: var(--hme-card); border: 1px solid var(--hme-hairline);
+  border-radius: 12px; padding: 20px;
+}
+.pill {
+  display: inline-block; border-radius: 6px; padding: 2px 8px;
+  font-size: 12px; font-weight: 500;
+}
+.pill-good { background: #dcfce7; color: #14532d; }
+.pill-warn { background: #fef3c7; color: #713f12; }
+.pill-bad { background: #fee2e2; color: #7f1d1d; }
+.pill-neutral { background: var(--hme-raised); color: var(--hme-secondary); }
+.diff-add { background: #dcfce7; }
+.diff-remove { background: #fee2e2; text-decoration: line-through; }
+
+/* Motion budget: transform/opacity only, ease-out, under 300ms. */
+.fade-in { animation: hme-fade 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes hme-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

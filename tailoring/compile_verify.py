@@ -54,6 +54,35 @@ def available_tools() -> dict[str, bool]:
     }
 
 
+_BASENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+# LaTeX commands that must never appear in compiled sources. The source
+# is LLM-drafted or user-edited and may carry a prompt-injected command
+# (e.g. from a poisoned job description): \write18 runs a shell command,
+# \input/\include can pull local files into the PDF that is later sent
+# to an employer. The one exception is our own template's
+# \input{glyphtounicode}. pdflatex also runs with -no-shell-escape, and
+# Tectonic has no shell escape at all, so \write18 is dead twice over.
+_DANGEROUS_LATEX_RE = re.compile(
+    r"\\(write18|catcode|openout|immediate|input|include)\b")
+_ALLOWED_LATEX_INPUT = {"glyphtounicode"}
+
+
+def _scan_latex_source(latex_source: str) -> str | None:
+    """Return a rejection reason if the source has a dangerous command."""
+    for match in _DANGEROUS_LATEX_RE.finditer(latex_source):
+        cmd = match.group(1)
+        if cmd in ("input", "include"):
+            arg = latex_source[match.end():].lstrip()
+            if arg.startswith("{"):
+                name = arg[1:].split("}", 1)[0]
+                if name in _ALLOWED_LATEX_INPUT:
+                    continue
+            return (f"rejected \\{cmd} of {arg[:40]!r}: only "
+                    "\\input{glyphtounicode} is allowed")
+        return f"rejected \\{cmd}: not allowed in compiled sources"
+    return None
+
+
 def compile_latex(latex_source: str, basename: str = "resume") -> CompileResult:
     """Compile a LaTeX source string to PDF.
 
@@ -61,6 +90,16 @@ def compile_latex(latex_source: str, basename: str = "resume") -> CompileResult:
     copied out only on success. If neither tool exists, returns
     success=False with tool="none" — never a faked success.
     """
+    if not _BASENAME_RE.fullmatch(basename):
+        return CompileResult(
+            tool="none", tool_available=False, success=False,
+            reason=f"invalid basename {basename!r}",
+        )
+    blocked = _scan_latex_source(latex_source)
+    if blocked:
+        return CompileResult(
+            tool="none", tool_available=False, success=False, reason=blocked,
+        )
     tools = available_tools()
     tool = "pdflatex" if tools["pdflatex"] else ("tectonic" if tools["tectonic"] else "none")
     if tool == "none":
@@ -77,6 +116,7 @@ def compile_latex(latex_source: str, basename: str = "resume") -> CompileResult:
         if tool == "pdflatex":
             cmd = [
                 "pdflatex", "-interaction=nonstopmode", "-halt-on-error",
+                "-no-shell-escape",
                 "-output-directory", tmp, str(tex_path),
             ]
         else:
@@ -95,7 +135,15 @@ def compile_latex(latex_source: str, basename: str = "resume") -> CompileResult:
                 tool=tool, tool_available=True, success=False,
                 log=tail, reason=f"{tool} exited {proc.returncode}",
             )
-        out = Path(tempfile.gettempdir()) / f"hiremeorelse-{basename}.pdf"
+        # Random output name: the old fixed /tmp/hiremeorelse-<basename>.pdf
+        # was predictable and symlink-overwriteable. mkstemp creates the
+        # file exclusively, so no other process can pre-plant it.
+        import os
+
+        fd, out_name = tempfile.mkstemp(
+            prefix=f"hiremeorelse-{basename}-", suffix=".pdf")
+        os.close(fd)
+        out = Path(out_name)
         out.write_bytes(pdf_path.read_bytes())
         return CompileResult(
             tool=tool, tool_available=True, success=True,

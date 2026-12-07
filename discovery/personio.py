@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 
-from discovery.http_client import FetchError, http_get
+from discovery.http_client import FetchError, http_get, validate_board_field
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "personio"
@@ -57,5 +57,6 @@ def fetch(board: dict, http_get=http_get) -> list[JobPosting]:
     slug = board.get("slug")
     if not slug:
         raise FetchError("Personio fetch needs board['slug']")
+    slug = validate_board_field(slug, 'slug')
     raw = http_get(BASE_URL.format(slug=slug))
     return parse(raw.decode("utf-8", errors="replace"), board)

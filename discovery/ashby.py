@@ -18,7 +18,12 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from discovery.http_client import FetchError, NotFound, http_get
+from discovery.http_client import (
+    FetchError,
+    NotFound,
+    http_get,
+    validate_board_field,
+)
 from discovery.models import JobPosting, normalise_work_mode
 
 SOURCE = "ashby"
@@ -56,7 +61,14 @@ def parse(payload: dict, board: dict) -> list[JobPosting]:
     """Pure parser: Ashby job-board payload -> JobPostings."""
     slug = board.get("slug", "")
     jobs = []
-    for item in payload.get("jobs", []):
+    if not isinstance(payload, dict):
+        raise FetchError("unexpected Ashby payload: not an object")
+    items = payload.get("jobs", [])
+    if not isinstance(items, list):
+        raise FetchError("unexpected Ashby payload: 'jobs' is not a list")
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         posted_at, date_only = _parse_date(item.get("publishedAt"))
         location = item.get("location", "") or ""
         workplace = item.get("workplaceType", "") or ""
@@ -81,6 +93,7 @@ def fetch(board: dict, http_get=http_get) -> list[JobPosting]:
     slug = board.get("slug")
     if not slug:
         raise FetchError("Ashby fetch needs board['slug']")
+    slug = validate_board_field(slug, 'slug')
     url = BASE_URL.format(slug=slug)
     try:
         raw = http_get(url)
