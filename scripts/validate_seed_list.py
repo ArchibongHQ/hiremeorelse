@@ -51,8 +51,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from discovery import (  # noqa: E402
-    ashby, breezy, greenhouse, lever, personio, smartrecruiters, workable,
-    workday,
+    ashby, breezy, greenhouse, lever, personio, recruitee, smartrecruiters,
+    workable, workday,
 )
 from discovery.http_client import (  # noqa: E402
     DEFAULT_USER_AGENT, FetchError, http_get,
@@ -105,23 +105,6 @@ def _raw_json_count(url: str) -> tuple[int | None, str | None]:
             if isinstance(payload.get(key), list):
                 return len(payload[key]), None
     return None, "unexpected payload shape"
-
-
-def _probe_recruitee(board: dict) -> dict:
-    """Recruitee: the repo adapter crashes on real payloads (``remote`` is
-    a bool; ``normalise_work_mode`` calls ``.strip()`` on it), so probe
-    the feed raw and report the adapter as blocked.
-    """
-    url = f"https://{board['slug']}.recruitee.com/api/offers/"
-    count, error = _raw_json_count(url)
-    if error:
-        return {"status": "unvalidated", "jobs": 0, "note": error}
-    if count == 0:
-        return {"status": "valid-empty", "jobs": 0,
-                "note": "feed live, 0 offers; adapter-blocked (bool remote crash)"}
-    return {"status": "adapter-blocked", "jobs": count,
-            "note": "feed live with %d offers; repo adapter crashes on "
-                    "bool `remote` (normalise_work_mode .strip())" % count}
 
 
 def _probe_workday(board: dict) -> dict:
@@ -191,57 +174,28 @@ def _probe_with_eu_fallback(source: str, board: dict) -> dict:
             "note": ""}
 
 
-def _probe_breezy(board: dict) -> dict:
-    """Breezy: the repo adapter crashes on real payloads (``location`` is
-    a dict, ``company`` is a dict, the title is ``name`` — the parser
-    assumes strings and ``position``), so probe the feed raw and report
-    the adapter as blocked.
-    """
-    url = f"https://{board['slug']}.breezy.hr/json"
-    count, error = _raw_json_count(url)
-    if error:
-        return {"status": "unvalidated", "jobs": 0, "note": error}
-    if count == 0:
-        return {"status": "valid-empty", "jobs": 0,
-                "note": "feed live, 0 jobs; adapter-blocked on any real "
-                        "payload (dict location/company, title in `name`)"}
-    return {"status": "adapter-blocked", "jobs": count,
-            "note": "feed live with %d jobs; repo adapter crashes on real "
-                    "payloads (location/company are dicts, title is `name`, "
-                    "not `position`)" % count}
-
-
 def _probe(board: dict, source: str) -> dict:
     """Probe one candidate board. Returns a result dict (no exceptions)."""
     started = time.monotonic()
     try:
         if source == "workday":
             result = _probe_workday(board)
-        elif source == "recruitee":
-            result = _probe_recruitee(board)
         elif source == "smartrecruiters":
             result = _probe_smartrecruiters(board)
         elif source in ("greenhouse", "lever"):
             result = _probe_with_eu_fallback(source, board)
+        elif source == "recruitee":
+            jobs = recruitee.fetch(board)
+            result = {"status": "validated" if jobs else "valid-empty",
+                      "jobs": len(jobs), "note": ""}
+        elif source == "breezy":
+            jobs = breezy.fetch(board)
+            result = {"status": "validated" if jobs else "valid-empty",
+                      "jobs": len(jobs), "note": ""}
         elif source == "ashby":
-            # "kraken.com": the repo board-field validator rejects ".".
-            if "." in board.get("slug", ""):
-                url = ashby.BASE_URL.format(slug=board["slug"])
-                count, error = _raw_json_count(url)
-                if error:
-                    result = {"status": "unvalidated", "jobs": 0, "note": error}
-                elif count == 0:
-                    result = {"status": "valid-empty", "jobs": 0,
-                              "note": "feed live, 0 jobs; adapter-blocked "
-                                      "(validator rejects '.' in slug)"}
-                else:
-                    result = {"status": "adapter-blocked", "jobs": count,
-                              "note": "feed live with %d jobs; repo board-field "
-                                      "validator rejects '.' in slug" % count}
-            else:
-                jobs = ashby.fetch(board)
-                result = {"status": "validated" if jobs else "valid-empty",
-                          "jobs": len(jobs), "note": ""}
+            jobs = ashby.fetch(board)
+            result = {"status": "validated" if jobs else "valid-empty",
+                      "jobs": len(jobs), "note": ""}
         elif source == "workable":
             jobs = workable.fetch(board)
             result = {"status": "validated" if jobs else "valid-empty",
@@ -250,8 +204,6 @@ def _probe(board: dict, source: str) -> dict:
             jobs = personio.fetch(board)
             result = {"status": "validated" if jobs else "valid-empty",
                       "jobs": len(jobs), "note": ""}
-        elif source == "breezy":
-            result = _probe_breezy(board)
         else:
             result = {"status": "error", "jobs": 0,
                       "note": f"unknown source {source!r}"}
@@ -378,9 +330,7 @@ def write_report_md(path: Path, results: list[dict], seed: list[dict],
         "(see `data/seed_candidates.json`, `provenance` per entry).",
         "- Each board was probed live through the repo's Tier A adapter "
         "(Greenhouse / Lever with an EU-host retry on 404; Workday one page "
-        "plus a limit-1 total; SmartRecruiters one page; Recruitee, Breezy "
-        "and Ashby dotted slugs by raw probe because the repo adapter cannot "
-        "fetch them — see Blockers).",
+        "plus a limit-1 total; SmartRecruiters one page).",
         "- A board that did not resolve is reported as unvalidated, never "
         "re-guessed under another slug.",
         "- `top50` marks the 50 seed boards with the most open roles "

@@ -77,6 +77,31 @@ class TestAshby(unittest.TestCase):
         self.assertTrue(jobs[0].date_only)
         self.assertEqual(jobs[0].posted_at.day, 7)
 
+    def test_fetch_dotted_slug(self):
+        # Ashby board slugs can contain dots (kraken.com, mistral.ai):
+        # the slug is a path segment, not a hostname, so it is passed
+        # through verbatim — nothing in the adapter rejects ".".
+        payload = json.dumps({"jobs": [{
+            "id": "1", "title": "Engineer", "companyName": "Kraken",
+            "location": "Remote", "workplaceType": "Remote",
+            "jobUrl": "https://jobs.ashbyhq.com/kraken.com/1",
+            "publishedAt": "2026-12-07",
+            "descriptionPlain": "Build things.",
+        }]}).encode()
+        seen = {}
+
+        def stub(url, headers=None, data=None, method="GET"):
+            seen["url"] = url
+            return payload
+
+        jobs = ashby.fetch({"slug": "kraken.com", "company": "Kraken"},
+                           http_get=stub)
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].company, "Kraken")
+        self.assertIn("kraken.com", seen["url"])
+        self.assertTrue(seen["url"].startswith(
+            "https://api.ashbyhq.com/posting-api/job-board/kraken.com?"))
+
 
 class TestWorkday(unittest.TestCase):
     BOARD = {"tenant": "nvidia", "shard": "wd5", "site": "NVIDIA", "company": "NVIDIA"}
