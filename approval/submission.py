@@ -119,6 +119,12 @@ class DangerousClickError(SubmissionError):
     """A click target matched the dangerous-click guard."""
 
 
+class LockCorruptError(SubmissionError):
+    """The submit-once lock file is unreadable. Fail closed: refuse to
+    submit until a human repairs or deletes the file, instead of
+    silently resetting the lock and risking a double application."""
+
+
 # ---------------------------------------------------------------------------
 # SSRF guard — allowlist of apply-URL hosts (same-host / ATS domains only)
 # ---------------------------------------------------------------------------
@@ -418,6 +424,24 @@ class BrowserDriver(Protocol):
     def screenshot(self, path: str) -> str: ...
     def detect_captcha(self) -> bool: ...
     def check_readiness(self) -> DriverReadiness: ...
+    def element_label(self, selector: str) -> str:
+        """Visible text of the element (read BEFORE any click).
+
+        The engine runs the dangerous-click guard on this label before
+        clicking submit — a real driver must return the actual button
+        text, not the label the engine guessed.
+        """
+        ...
+
+    def current_url(self) -> str:
+        """URL the browser is on now, after any redirects.
+
+        The engine re-runs the SSRF guard on it after navigation — an
+        ATS host that 302s to an internal/phishing URL must not slip
+        past the pre-launch check.
+        """
+        ...
+
     def close(self) -> None: ...
 
 
@@ -441,6 +465,8 @@ class FakeDriver:
         fail_times: int | None = None,
         clock_advance: Callable[[float], None] | None = None,
         step_seconds: float = 0.0,
+        submit_label: str = "submit application",
+        redirect_to: str | None = None,
     ) -> None:
         self.resume_uploaded = resume_uploaded
         self.fields_filled = fields_filled
@@ -453,6 +479,12 @@ class FakeDriver:
         self._fail_count = 0
         self._clock_advance = clock_advance
         self._step_seconds = step_seconds
+        # Test knobs for the driver-hardening guards (review fix, 7 Dec
+        # 2026): the visible submit-button text, and a redirect target
+        # the browser lands on instead of the requested URL.
+        self.submit_label = submit_label
+        self.redirect_to = redirect_to
+        self._current_url = ""
         self.calls: list[tuple] = []
         self.closed = False
 
@@ -468,6 +500,15 @@ class FakeDriver:
 
     def navigate(self, url: str) -> None:
         self._tick("navigate", url)
+        self._current_url = self.redirect_to or url
+
+    def element_label(self, selector: str) -> str:
+        self.calls.append(("element_label", selector))
+        return self.submit_label if selector == "button[type=submit]" else ""
+
+    def current_url(self) -> str:
+        self.calls.append(("current_url",))
+        return self._current_url
 
     def fill_field(self, selector: str, value: str) -> None:
         self._tick("fill_field", selector, value)
@@ -551,22 +592,37 @@ class SubmitOnceLock:
         self.path = Path(path) if path else None
         self._submitted: set[str] = set()
         if self.path is not None and self.path.exists():
-            try:
-                import json
+            import json
 
+            try:
                 data = json.loads(self.path.read_text())
-                if isinstance(data, list):
-                    self._submitted = {str(x) for x in data}
-            except (OSError, ValueError):
-                self._submitted = set()
+            except (OSError, ValueError) as exc:
+                # Fail closed (review fix, 7 Dec 2026): a corrupt lock
+                # file used to reset the lock to empty, so a restart
+                # could submit the same lead twice.
+                raise LockCorruptError(
+                    f"submit-once lock file {self.path} is unreadable: "
+                    f"{exc}. Refusing to submit until it is repaired or "
+                    "deleted by hand."
+                ) from exc
+            if isinstance(data, list):
+                self._submitted = {str(x) for x in data}
+            else:
+                raise LockCorruptError(
+                    f"submit-once lock file {self.path} holds "
+                    f"{type(data).__name__}, not a list."
+                )
 
     def _persist(self) -> None:
         if self.path is None:
             return
         import json
 
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(sorted(self._submitted), indent=2))
+        from hiremeorelse.atomic import atomic_write_json
+
+        # Atomic write (review fix): a crash mid-write used to leave a
+        # torn file, which the next load read as empty.
+        atomic_write_json(self.path, sorted(self._submitted))
 
     def is_submitted(self, lead_id: str) -> bool:
         return lead_id in self._submitted
@@ -935,6 +991,13 @@ class SubmissionEngine:
         self._check_deadline(started)
         driver.navigate(request.apply_url)
         self._check_deadline(started)
+        # Post-navigation SSRF re-check (review fix, 7 Dec 2026): the
+        # pre-launch guard only saw the requested URL. If the ATS host
+        # redirected somewhere else, the final URL gets the same guard
+        # before anything is filled or clicked.
+        final_url = driver.current_url()
+        if final_url and final_url != request.apply_url:
+            check_apply_url(final_url)
         if driver.detect_captcha():
             raise CaptchaDetected("CAPTCHA / bot challenge detected on the form")
         readiness = driver.check_readiness()
@@ -953,11 +1016,17 @@ class SubmissionEngine:
             self._check_deadline(started)
         if driver.detect_captcha():
             raise CaptchaDetected("CAPTCHA / bot challenge detected before submit")
-        # The submit click itself: the label is checked against the
-        # dangerous-click guard (pay / purchase / authorise-payment).
-        check_click_target("submit application")
+        # The submit click itself: read the ACTUAL button label from the
+        # DOM and run the dangerous-click guard on it (pay / purchase /
+        # authorise-payment) BEFORE clicking. The old code checked the
+        # hardcoded string "submit application", which could never match
+        # — the guard was dead in the engine path (review fix, 7 Dec 2026).
+        # An empty label falls back to the declared one; a real driver is
+        # contractually required to return the actual text.
+        label = driver.element_label("button[type=submit]") or "submit application"
+        check_click_target(label)
         self._check_deadline(started)
-        driver.click("button[type=submit]", label="submit application")
+        driver.click("button[type=submit]", label=label)
         self._check_deadline(started)
 
 

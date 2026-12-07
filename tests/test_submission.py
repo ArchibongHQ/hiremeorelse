@@ -273,6 +273,23 @@ class TestSubmitOnceLock(unittest.TestCase):
             with self.assertRaises(AlreadySubmittedError):
                 engine2.submit(make_request("lead-1"), make_auth(card), FakeDriver())
 
+    def test_corrupt_lock_file_fails_closed(self):
+        # Review fix (7 Dec 2026): a corrupt lock file used to reset the
+        # lock to empty, so a restart could submit the same lead twice.
+        # Now it refuses to load at all.
+        import tempfile
+
+        from approval.submission import LockCorruptError
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lock.json"
+            path.write_text("{corrupt!!")
+            with self.assertRaises(LockCorruptError):
+                SubmitOnceLock(path)
+            path.write_text('{"not": "a list"}')
+            with self.assertRaises(LockCorruptError):
+                SubmitOnceLock(path)
+
 
 class TestRetryRules(unittest.TestCase):
     def test_one_retry_then_success(self):
@@ -375,9 +392,56 @@ class TestSsrfGuard(unittest.TestCase):
             )
         self.assertEqual(driver.calls, [])  # browser never launched
 
+    def test_redirect_to_internal_url_refused_after_navigation(self):
+        # Review fix (7 Dec 2026): the pre-launch guard only saw the
+        # requested URL. An ATS host that 302s internally must be refused
+        # on the FINAL url, before anything is filled or clicked.
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(redirect_to="http://169.254.169.254/latest/")
+        with self.assertRaises(SsrfBlockedError):
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+        kinds = [c[0] for c in driver.calls]
+        self.assertNotIn("fill_field", kinds)
+        self.assertNotIn("click", kinds)
+
+    def test_redirect_to_another_ats_host_succeeds(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(
+            redirect_to="https://jobs.lever.co/acme/apply/123")
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+
     def test_check_apply_url_raises(self):
         with self.assertRaises(SsrfBlockedError):
             check_apply_url("https://evil.example.com/apply")
+
+
+class TestDangerousClick(unittest.TestCase):
+    def test_pay_button_refused_before_click(self):
+        # Review fix (7 Dec 2026): the guard used to check the hardcoded
+        # string "submit application", which could never match — it was
+        # dead in the engine path. Now the actual button label is read
+        # from the DOM and checked before clicking.
+        from approval.submission import DangerousClickError
+
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(submit_label="Pay & Submit")
+        with self.assertRaises(DangerousClickError):
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+        kinds = [c[0] for c in driver.calls]
+        self.assertNotIn("click", kinds)
+
+    def test_safe_button_clicks(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(submit_label="Submit application")
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+        self.assertIn(("click", "button[type=submit]", "Submit application"),
+                      driver.calls)
 
 
 class TestDeadline(unittest.TestCase):
