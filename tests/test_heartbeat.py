@@ -180,14 +180,21 @@ class TestSmtpSend(unittest.TestCase):
             self.assertEqual(FakeSMTP.sent, [])
 
     def test_missing_smtp_host_refuses(self):
+        # The SMTP host now defaults to smtp.gmail.com (comms slice,
+        # 7 Dec 2026), so unsetting the env var no longer refuses —
+        # the default applies. Only an EXPLICITLY blank host refuses.
         os.environ.pop("HIREMEORELSE_SMTP_HOST")
         with tempfile.TemporaryDirectory() as tmp:
-            store = make_store(Path(tmp))
             config = HeartbeatConfig.from_env_and_file(data_dir=Path(tmp))
+            self.assertEqual(config.smtp_host, "smtp.gmail.com")
+            self.assertEqual(config.smtp_port, 587)
+            blank = HeartbeatConfig.from_env_and_file(data_dir=Path(tmp))
+            blank.smtp_host = ""
+            store = make_store(Path(tmp))
             with self.assertRaises(HeartbeatError):
-                dispatch_digest(store=store, config=config,
+                dispatch_digest(store=store, config=blank,
                                 smtp_class=FakeSMTP)
-
+            self.assertEqual(FakeSMTP.sent, [])
     def test_gmail_api_stub_refuses(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = make_store(Path(tmp))
