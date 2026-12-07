@@ -61,15 +61,16 @@ export interface TrackerRow {
   salary_normalised: string | null;
   materials_json: { resume_pdf: string | null; resume_latex: string | null; cover_letter: string | null };
   contacts_json: { connections: string; contact_1: string; referral: string };
-  status: Status; notes: string;
+  status: Status; resume_via_form: boolean; notes: string;
 }
 
-// The 19 tracker columns, in spreadsheet order (P0 db.TRACKER_COLUMNS).
+// The 20 tracker columns, in spreadsheet order (P0 db.TRACKER_COLUMNS).
 export const TRACKER_COLUMNS = [
   "job_id", "position_title", "company", "industry", "role_family",
   "location_work_mode", "source", "apply_url", "date_posted", "date_found",
   "date_applied", "follow_up_date", "last_update", "assessment_json",
-  "salary_normalised", "materials_json", "contacts_json", "status", "notes",
+  "salary_normalised", "materials_json", "contacts_json", "status",
+  "resume_via_form", "notes",
 ] as const;
 
 export interface SourceHealth {

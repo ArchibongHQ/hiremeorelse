@@ -9,9 +9,9 @@ import { FitScore, StatusPill } from "../components/badges";
 
 const columnHelper = createColumnHelper<TrackerRow>();
 
-/** Tracker (PRD §10): the full 19-column spreadsheet view. Inline editing
-    (status, notes, priority), filter by status/source/date, sort by fit
-    score or date, CSV/JSON export. Dense table, no scroll-linked motion. */
+/** Tracker (PRD §10): the full 20-column spreadsheet view. Inline editing
+    (status, résumé-form flag, notes, priority), filter by status/source/date,
+    sort by fit score or date, CSV/JSON export. Dense table, no scroll-linked motion. */
 export default function TrackerPage({ api }: { api: ApiClient }) {
   const [rows, setRows] = useState<TrackerRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +83,21 @@ export default function TrackerPage({ api }: { api: ApiClient }) {
         >
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
+      ),
+    }),
+    columnHelper.accessor("resume_via_form", {
+      header: "Résumé Form?",
+      cell: (c) => (
+        <input
+          type="checkbox"
+          aria-label={`Submitted via online form for ${c.row.original.position_title}`}
+          checked={c.getValue()}
+          onChange={async (e) => {
+            const resume_via_form = e.target.checked;
+            const updated = await api.updateTracker(c.row.original.job_id, { resume_via_form });
+            setRows((rs) => rs.map((r) => (r.job_id === updated.job_id ? updated : r)));
+          }}
+        />
       ),
     }),
     columnHelper.accessor("notes", {
