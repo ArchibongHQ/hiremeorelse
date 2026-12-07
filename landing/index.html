@@ -24,6 +24,11 @@
   .dark { background: #111827; color: #eef0f5; }
   .dark h2, .dark h3, .dark p { color: #eef0f5; }
   .dark .muted { color: #c3cad6; }
+  /* Stats strip lives inside .dark: the light-theme ink colours on
+     .stat b / .stat span below are invisible on #111827 (1.00:1),
+     so the strip gets the dark-section palette already used above. */
+  .dark .stat b { color: #eef0f5; }
+  .dark .stat span { color: #c3cad6; }
   .dark section { max-width: 960px; }
   .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; font-size: 17px; padding: 14px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
   .btn-secondary { display: inline-block; background: #ffffff; color: #111827; border: 2px solid #111827; font-weight: 600; font-size: 17px; padding: 12px 22px; border-radius: 10px; text-decoration: none; min-height: 48px; }
