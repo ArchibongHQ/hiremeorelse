@@ -24,7 +24,7 @@ TRACKER_COLUMNS = [
     "location_work_mode", "source", "apply_url", "date_posted",
     "date_found", "date_applied", "follow_up_date", "last_update",
     "assessment_json", "salary_normalised", "materials_json",
-    "contacts_json", "status", "notes",
+    "contacts_json", "status", "resume_via_form", "notes",
 ]
 
 
@@ -55,6 +55,7 @@ class TestDemoFixtures(unittest.TestCase):
         self.assertEqual(len(tracker["rows"]), 5)
         for row in tracker["rows"]:
             self.assertEqual(set(row), set(TRACKER_COLUMNS))
+            self.assertIsInstance(row["resume_via_form"], bool)
             self.assertIn(row["status"], STATUSES)
             self.assertIn(row["job_id"], lead_ids)
         for event in events:

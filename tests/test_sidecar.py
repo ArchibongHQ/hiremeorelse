@@ -45,7 +45,7 @@ class TestSidecar(unittest.TestCase):
     def test_health(self) -> None:
         r = self.client.get("/api/v1/health")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json(), {"status": "ok", "schema_version": 1})
+        self.assertEqual(r.json(), {"status": "ok", "schema_version": 2})
 
     def test_dashboard_empty(self) -> None:
         r = self.client.get("/api/v1/dashboard/summary")
@@ -119,6 +119,31 @@ class TestSidecar(unittest.TestCase):
         # Priority lives inside assessment_json.
         self.assertEqual(row["assessment_json"].get("priority"),
                          f"prio-{rounds - 1}")
+
+    def test_patch_tracker_resume_via_form(self) -> None:
+        # The Notion template's "Résumé Form?" column: PATCH accepts a
+        # boolean, persists it, reports it back as a bool, and includes
+        # it in both exports. A non-boolean is a 400, not a silent cast.
+        self._seed_tracker_row("lead-013")
+        rows = self.client.get("/api/v1/tracker").json()
+        row = next(r for r in rows if r["job_id"] == "lead-013")
+        self.assertIs(row["resume_via_form"], False)
+        r = self.client.patch("/api/v1/tracker/lead-013",
+                              json={"resume_via_form": True})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertIs(r.json()["resume_via_form"], True)
+        rows = self.client.get("/api/v1/tracker").json()
+        row = next(r for r in rows if r["job_id"] == "lead-013")
+        self.assertIs(row["resume_via_form"], True)
+        csv_text = self.client.get("/api/v1/tracker/export?format=csv").text
+        header, *lines = csv_text.strip().splitlines()
+        self.assertIn("resume_via_form", header.split(","))
+        json_text = self.client.get("/api/v1/tracker/export?format=json").text
+        self.assertIn('"resume_via_form": true', json_text)
+        r = self.client.patch("/api/v1/tracker/lead-013",
+                              json={"resume_via_form": "yes"})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"]["code"], "bad_patch")
 
     def _seed_tracker_row(self, job_id: str) -> None:
         conn = self.state.connect()

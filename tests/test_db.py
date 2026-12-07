@@ -37,11 +37,11 @@ class TestSchema(unittest.TestCase):
         row = self.conn.execute(
             "SELECT value FROM meta WHERE key='schema_version'"
         ).fetchone()
-        self.assertEqual(row[0], "1")
+        self.assertEqual(row[0], "2")
 
-    def test_tracker_has_exactly_19_columns(self):
+    def test_tracker_has_exactly_20_columns(self):
         cols = tracker_columns(self.conn)
-        self.assertEqual(len(cols), 19, cols)
+        self.assertEqual(len(cols), 20, cols)
         self.assertEqual(cols, TRACKER_COLUMNS)
 
     def test_tracker_columns_cover_plan_items(self):
@@ -96,7 +96,85 @@ class TestSchema(unittest.TestCase):
 
     def test_init_is_idempotent(self):
         init_db(self.conn)  # second run must not raise or duplicate
-        self.assertEqual(len(tracker_columns(self.conn)), 19)
+        self.assertEqual(len(tracker_columns(self.conn)), 20)
+
+    def test_resume_via_form_defaults_to_false(self):
+        self.conn.execute(
+            "INSERT INTO leads(id, title, company, source, apply_url) "
+            "VALUES ('abc123', 'Engineer', 'Acme', 'Greenhouse', 'https://example.com/j/1')"
+        )
+        self.conn.execute(
+            "INSERT INTO tracker(job_id, position_title, company, status) "
+            "VALUES ('abc123', 'Engineer', 'Acme', 'Discovered')"
+        )
+        self.conn.commit()
+        found = self.conn.execute(
+            "SELECT resume_via_form FROM tracker WHERE job_id='abc123'"
+        ).fetchone()
+        self.assertEqual(found[0], 0)
+
+    def test_init_migrates_v1_database(self):
+        # A database created by schema v1 has no resume_via_form column.
+        # init_db must add it in place, keep existing rows, and default
+        # them to 0 — never rewrite or drop user data.
+        conn = connect(":memory:")
+        conn.execute(
+            "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
+        conn.execute(
+            "CREATE TABLE leads (id TEXT PRIMARY KEY, title TEXT NOT NULL,"
+            " company TEXT NOT NULL, location TEXT NOT NULL DEFAULT '',"
+            " work_mode TEXT NOT NULL DEFAULT '', source TEXT NOT NULL,"
+            " apply_url TEXT NOT NULL UNIQUE,"
+            " date_posted TEXT NOT NULL DEFAULT '',"
+            " date_found TEXT NOT NULL DEFAULT '', fit_score REAL,"
+            " gate_passed INTEGER, gate_reason TEXT NOT NULL DEFAULT '')"
+        )
+        conn.execute(
+            "CREATE TABLE tracker (job_id TEXT PRIMARY KEY REFERENCES leads(id),"
+            " position_title TEXT NOT NULL DEFAULT '',"
+            " company TEXT NOT NULL DEFAULT '',"
+            " industry TEXT NOT NULL DEFAULT '',"
+            " role_family TEXT NOT NULL DEFAULT '',"
+            " location_work_mode TEXT NOT NULL DEFAULT '',"
+            " source TEXT NOT NULL DEFAULT '',"
+            " apply_url TEXT NOT NULL DEFAULT '',"
+            " date_posted TEXT NOT NULL DEFAULT '',"
+            " date_found TEXT NOT NULL DEFAULT '',"
+            " date_applied TEXT NOT NULL DEFAULT '',"
+            " follow_up_date TEXT NOT NULL DEFAULT '',"
+            " last_update TEXT NOT NULL DEFAULT '',"
+            " assessment_json TEXT NOT NULL DEFAULT '{}',"
+            " salary_normalised TEXT NOT NULL DEFAULT '',"
+            " materials_json TEXT NOT NULL DEFAULT '{}',"
+            " contacts_json TEXT NOT NULL DEFAULT '{}',"
+            " status TEXT NOT NULL DEFAULT 'Discovered',"
+            " notes TEXT NOT NULL DEFAULT '')"
+        )
+        conn.execute(
+            "INSERT INTO leads(id, title, company, source, apply_url) "
+            "VALUES ('old1', 'Engineer', 'Acme', 'Greenhouse', 'https://example.com/j/1')"
+        )
+        conn.execute(
+            "INSERT INTO tracker(job_id, position_title, company, status, notes) "
+            "VALUES ('old1', 'Engineer', 'Acme', 'Submitted', 'keep me')"
+        )
+        conn.commit()
+        self.assertNotIn("resume_via_form", tracker_columns(conn))
+        init_db(conn)
+        self.assertIn("resume_via_form", tracker_columns(conn))
+        found = conn.execute(
+            "SELECT position_title, status, notes, resume_via_form"
+            " FROM tracker WHERE job_id='old1'"
+        ).fetchone()
+        self.assertEqual(tuple(found), ("Engineer", "Submitted", "keep me", 0))
+        version = conn.execute(
+            "SELECT value FROM meta WHERE key='schema_version'"
+        ).fetchone()
+        self.assertEqual(version[0], "2")
+        init_db(conn)  # second run: migration must not raise or duplicate
+        self.assertEqual(len(tracker_columns(conn)), 20)
+        conn.close()
 
     def test_all_tables_have_expected_columns(self):
         self.assertIn("master_resume_text", table_columns(self.conn, "profiles"))

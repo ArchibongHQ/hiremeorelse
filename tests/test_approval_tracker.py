@@ -160,10 +160,11 @@ class TestAutoDates(unittest.TestCase):
 
 
 class TestNewRow(unittest.TestCase):
-    def test_new_row_has_19_columns(self):
+    def test_new_row_has_20_columns(self):
         row = new_tracker_row(job_id="lead-1")
-        self.assertEqual(len(row), 19)
+        self.assertEqual(len(row), 20)
         self.assertEqual(row["status"], "Discovered")
+        self.assertFalse(row["resume_via_form"])
         self.assertEqual(row["date_applied"], "")
         self.assertEqual(row["follow_up_date"], "")
 
