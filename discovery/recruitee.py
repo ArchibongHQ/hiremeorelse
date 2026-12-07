@@ -4,6 +4,9 @@ Endpoint (live-probed 200, 7 Dec 2026, bunq):
     GET https://{company}.recruitee.com/api/offers/
 
 Shape: {"offers": [...]}; salary fields are present on many offers.
+Work mode comes from the bool fields ``remote`` / ``hybrid`` /
+``on_site`` (present on every live offer), with the free-text
+``location`` as fallback.
 """
 
 from __future__ import annotations
@@ -36,6 +39,20 @@ def _salary(item: dict) -> str:
     return str(salary)
 
 
+def _work_mode(item: dict) -> str:
+    """Work mode from Recruitee's structured booleans, falling back to the
+    free-text location. Live feed (7 Dec 2026): ``remote`` / ``hybrid`` /
+    ``on_site`` are bools on every offer — they must never be passed to
+    ``normalise_work_mode`` as text (a bool has no ``.strip()``)."""
+    if item.get("remote") is True:
+        return "remote"
+    if item.get("hybrid") is True:
+        return "hybrid"
+    if item.get("on_site") is True:
+        return "onsite"
+    return normalise_work_mode(item.get("location", ""))
+
+
 def parse(payload: dict, board: dict) -> list[JobPosting]:
     """Pure parser: Recruitee offers payload -> JobPostings."""
     slug = board.get("slug", "")
@@ -54,7 +71,7 @@ def parse(payload: dict, board: dict) -> list[JobPosting]:
             title=item.get("title", ""),
             company=company,
             location=item.get("location", "") or "",
-            work_mode=normalise_work_mode(item.get("remote", "") or item.get("location", "")),
+            work_mode=_work_mode(item),
             url=item.get("careers_url", "") or item.get("url", ""),
             posted_at=_parse_date(item.get("created_at") or item.get("published_at")),
             description=item.get("description", "") or "",

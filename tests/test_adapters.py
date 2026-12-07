@@ -77,6 +77,31 @@ class TestAshby(unittest.TestCase):
         self.assertTrue(jobs[0].date_only)
         self.assertEqual(jobs[0].posted_at.day, 7)
 
+    def test_fetch_dotted_slug(self):
+        # Ashby board slugs can contain dots (kraken.com, mistral.ai):
+        # the slug is a path segment, not a hostname, so it is passed
+        # through verbatim — nothing in the adapter rejects ".".
+        payload = json.dumps({"jobs": [{
+            "id": "1", "title": "Engineer", "companyName": "Kraken",
+            "location": "Remote", "workplaceType": "Remote",
+            "jobUrl": "https://jobs.ashbyhq.com/kraken.com/1",
+            "publishedAt": "2026-12-07",
+            "descriptionPlain": "Build things.",
+        }]}).encode()
+        seen = {}
+
+        def stub(url, headers=None, data=None, method="GET"):
+            seen["url"] = url
+            return payload
+
+        jobs = ashby.fetch({"slug": "kraken.com", "company": "Kraken"},
+                           http_get=stub)
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].company, "Kraken")
+        self.assertIn("kraken.com", seen["url"])
+        self.assertTrue(seen["url"].startswith(
+            "https://api.ashbyhq.com/posting-api/job-board/kraken.com?"))
+
 
 class TestWorkday(unittest.TestCase):
     BOARD = {"tenant": "nvidia", "shard": "wd5", "site": "NVIDIA", "company": "NVIDIA"}
@@ -160,6 +185,56 @@ class TestRecruitee(unittest.TestCase):
         self.assertEqual(jobs[0].salary_raw, "60000 - 80000 - EUR")
         self.assertEqual(jobs[0].posted_at.day, 7)
 
+    def _offer(self, **overrides):
+        offer = {
+            "id": 1, "title": "Engineer", "location": "Berlin, Germany",
+            "careers_url": "https://x.recruitee.com/o/engineer",
+            "created_at": "2026-12-07T07:00:00Z",
+            "description": "Build things.",
+        }
+        offer.update(overrides)
+        return {"offers": [offer]}
+
+    def test_parse_bool_remote(self):
+        # Live feed: `remote` is a bool on every offer (219 True / 590
+        # False on the tgs board, 7 Dec 2026). It must not reach
+        # normalise_work_mode as text (bool has no .strip()).
+        jobs = recruitee.parse(self._offer(remote=True),
+                               {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "remote")
+
+    def test_parse_bool_remote_false_falls_back(self):
+        jobs = recruitee.parse(self._offer(remote=False),
+                               {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "unknown")  # Berlin, no signal
+
+    def test_parse_bool_hybrid_and_on_site(self):
+        jobs = recruitee.parse(self._offer(remote=False, hybrid=True),
+                               {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "hybrid")
+        jobs = recruitee.parse(
+            self._offer(remote=False, hybrid=False, on_site=True),
+            {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "onsite")
+
+    def test_parse_remote_beats_location_text(self):
+        jobs = recruitee.parse(
+            self._offer(remote=True, location="On-site in Berlin"),
+            {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "remote")
+
+
+class TestNormaliseWorkMode(unittest.TestCase):
+    def test_bool_input(self):
+        from discovery.models import normalise_work_mode
+        self.assertEqual(normalise_work_mode(True), "remote")
+        self.assertEqual(normalise_work_mode(False), "unknown")
+
+    def test_non_string_input_is_unknown(self):
+        from discovery.models import normalise_work_mode
+        self.assertEqual(normalise_work_mode({"city": "Berlin"}), "unknown")
+        self.assertEqual(normalise_work_mode(None), "unknown")
+
 
 class TestPersonio(unittest.TestCase):
     def test_parse_xml(self):
@@ -188,6 +263,62 @@ class TestBreezy(unittest.TestCase):
         jobs = breezy.parse(payload, {"slug": "demo"})
         self.assertEqual(jobs[0].title, "Support Engineer")
         self.assertEqual(jobs[0].posted_at.day, 5)
+
+    def test_parse_real_board_shape(self):
+        # Live shape (busha board, 7 Dec 2026): title in `name`,
+        # location/company are dicts, no description/compensation keys.
+        payload = [{
+            "id": "028b444045e201",
+            "name": "Business Development Manager (Financial Services)",
+            "url": "https://busha.breezy.hr/p/028b444045e201-business-development-manager-financial-services",
+            "published_date": "2026-10-08T11:57:12.624Z",
+            "type": {"id": "fullTime", "name": "Full-Time"},
+            "location": {"country": {"name": "Kenya", "id": "KE"},
+                         "city": "Nairobi", "primary": True,
+                         "is_remote": False, "name": "Nairobi, KE"},
+            "department": "Business Development",
+            "salary": "",
+            "company": {"name": "Busha", "logo_url": None,
+                        "friendly_id": "busha"},
+        }]
+        jobs = breezy.parse(payload, {"slug": "busha", "company": "Busha"})
+        self.assertEqual(len(jobs), 1)
+        job = jobs[0]
+        self.assertEqual(job.title,
+                         "Business Development Manager (Financial Services)")
+        self.assertEqual(job.company, "Busha")
+        self.assertIsInstance(job.company, str)
+        self.assertEqual(job.location, "Nairobi, KE")
+        self.assertIsInstance(job.location, str)
+        self.assertEqual(job.work_mode, "unknown")
+        self.assertEqual(job.posted_at.day, 8)
+        self.assertEqual(job.description, "")
+
+    def test_parse_dict_location_without_name(self):
+        payload = [{
+            "id": "1", "name": "Engineer",
+            "location": {"country": {"name": "Germany", "id": "DE"},
+                         "city": "Berlin", "is_remote": False},
+            "company": {"name": "Acme"},
+            "url": "https://acme.breezy.hr/p/1",
+            "published_date": "2026-12-07T10:00:00Z",
+        }]
+        jobs = breezy.parse(payload, {"slug": "acme"})
+        self.assertEqual(jobs[0].location, "Berlin, Germany")
+
+    def test_parse_remote_location_flag(self):
+        payload = [{
+            "id": "1", "name": "Engineer",
+            "location": {"city": "", "country": {"name": "", "id": ""},
+                         "is_remote": True, "name": "Remote"},
+            "company": {"name": "Acme"},
+            "url": "https://acme.breezy.hr/p/1",
+            "published_date": "2026-12-07T10:00:00Z",
+        }]
+        jobs = breezy.parse(payload, {"slug": "acme"})
+        self.assertEqual(jobs[0].work_mode, "remote")
+        self.assertEqual(jobs[0].location, "Remote")
+
 
 
 class TestWrongShapePayloads(unittest.TestCase):

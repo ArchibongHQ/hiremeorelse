@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07 10:30 WAT",
+  "generated_at": "2026-12-07 10:58 WAT",
   "results": [
     {
       "source": "ashby",
@@ -347,10 +347,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 172,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 165,
-      "note": "feed live with 165 jobs; repo board-field validator rejects '.' in slug",
-      "seconds": 8.11
+      "note": "",
+      "seconds": 5.68
     },
     {
       "source": "ashby",
@@ -763,10 +763,10 @@
       },
       "provenance": "manual",
       "csv_open_jobs": null,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 46,
-      "note": "feed live with 46 jobs; repo board-field validator rejects '.' in slug",
-      "seconds": 7.34
+      "note": "",
+      "seconds": 3.78
     },
     {
       "source": "ashby",
@@ -945,10 +945,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 252,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 287,
-      "note": "feed live with 287 jobs; repo board-field validator rejects '.' in slug",
-      "seconds": 7.9
+      "note": "",
+      "seconds": 6.14
     },
     {
       "source": "ashby",
@@ -984,10 +984,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 125,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 131,
-      "note": "feed live with 131 jobs; repo board-field validator rejects '.' in slug",
-      "seconds": 7.77
+      "note": "",
+      "seconds": 8.24
     },
     {
       "source": "ashby",
@@ -1244,10 +1244,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 182,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 168,
-      "note": "feed live with 168 jobs; repo board-field validator rejects '.' in slug",
-      "seconds": 4.58
+      "note": "",
+      "seconds": 6.31
     },
     {
       "source": "ashby",
@@ -1569,10 +1569,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 150,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 150,
-      "note": "feed live with 150 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.9
+      "note": "",
+      "seconds": 4.89
     },
     {
       "source": "breezy",
@@ -1582,10 +1582,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 183,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 183,
-      "note": "feed live with 183 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 7.14
+      "note": "",
+      "seconds": 3.99
     },
     {
       "source": "breezy",
@@ -1595,10 +1595,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 2760,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 2760,
-      "note": "feed live with 2760 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 9.77
+      "note": "",
+      "seconds": 6.1
     },
     {
       "source": "breezy",
@@ -1608,10 +1608,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 121,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 121,
-      "note": "feed live with 121 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.89
+      "note": "",
+      "seconds": 5.01
     },
     {
       "source": "breezy",
@@ -1621,10 +1621,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 125,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 126,
-      "note": "feed live with 126 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.47
+      "note": "",
+      "seconds": 3.97
     },
     {
       "source": "breezy",
@@ -1634,10 +1634,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 181,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 175,
-      "note": "feed live with 175 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.88
+      "note": "",
+      "seconds": 3.43
     },
     {
       "source": "breezy",
@@ -1647,10 +1647,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 8,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 8,
-      "note": "feed live with 8 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.64
+      "note": "",
+      "seconds": 7.46
     },
     {
       "source": "breezy",
@@ -1660,10 +1660,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 14,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 13,
-      "note": "feed live with 13 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.52
+      "note": "",
+      "seconds": 3.6
     },
     {
       "source": "breezy",
@@ -1673,10 +1673,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 255,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 251,
-      "note": "feed live with 251 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.21
+      "note": "",
+      "seconds": 4.56
     },
     {
       "source": "breezy",
@@ -1686,10 +1686,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 250,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 254,
-      "note": "feed live with 254 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.2
+      "note": "",
+      "seconds": 3.75
     },
     {
       "source": "breezy",
@@ -1699,10 +1699,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 206,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 211,
-      "note": "feed live with 211 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.96
+      "note": "",
+      "seconds": 4.05
     },
     {
       "source": "breezy",
@@ -1712,10 +1712,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 203,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 203,
-      "note": "feed live with 203 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.35
+      "note": "",
+      "seconds": 4.25
     },
     {
       "source": "breezy",
@@ -1725,10 +1725,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 227,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 227,
-      "note": "feed live with 227 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.98
+      "note": "",
+      "seconds": 5.09
     },
     {
       "source": "breezy",
@@ -1738,10 +1738,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 171,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 169,
-      "note": "feed live with 169 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.02
+      "note": "",
+      "seconds": 3.67
     },
     {
       "source": "breezy",
@@ -1751,10 +1751,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 403,
-      "status": "adapter-blocked",
-      "jobs": 395,
-      "note": "feed live with 395 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.88
+      "status": "validated",
+      "jobs": 394,
+      "note": "",
+      "seconds": 3.94
     },
     {
       "source": "breezy",
@@ -1764,10 +1764,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 295,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 295,
-      "note": "feed live with 295 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.1
+      "note": "",
+      "seconds": 4.43
     },
     {
       "source": "breezy",
@@ -1777,10 +1777,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 171,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 171,
-      "note": "feed live with 171 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.98
+      "note": "",
+      "seconds": 4.29
     },
     {
       "source": "breezy",
@@ -1790,10 +1790,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 1,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 1,
-      "note": "feed live with 1 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.36
+      "note": "",
+      "seconds": 4.86
     },
     {
       "source": "breezy",
@@ -1803,10 +1803,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 422,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 425,
-      "note": "feed live with 425 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.36
+      "note": "",
+      "seconds": 4.04
     },
     {
       "source": "breezy",
@@ -1816,10 +1816,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 393,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 393,
-      "note": "feed live with 393 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 8.36
+      "note": "",
+      "seconds": 5.63
     },
     {
       "source": "breezy",
@@ -1829,10 +1829,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 436,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 436,
-      "note": "feed live with 436 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 7.69
+      "note": "",
+      "seconds": 3.76
     },
     {
       "source": "breezy",
@@ -1842,10 +1842,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 197,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 185,
-      "note": "feed live with 185 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 8.85
+      "note": "",
+      "seconds": 4.43
     },
     {
       "source": "breezy",
@@ -1855,10 +1855,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 526,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 515,
-      "note": "feed live with 515 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 7.89
+      "note": "",
+      "seconds": 4.11
     },
     {
       "source": "breezy",
@@ -1868,10 +1868,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 117,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 88,
-      "note": "feed live with 88 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 7.11
+      "note": "",
+      "seconds": 4.13
     },
     {
       "source": "breezy",
@@ -1881,10 +1881,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 250,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 250,
-      "note": "feed live with 250 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.94
+      "note": "",
+      "seconds": 3.65
     },
     {
       "source": "breezy",
@@ -1894,10 +1894,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 238,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 236,
-      "note": "feed live with 236 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 8.02
+      "note": "",
+      "seconds": 4.99
     },
     {
       "source": "breezy",
@@ -1907,10 +1907,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 337,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 337,
-      "note": "feed live with 337 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.69
+      "note": "",
+      "seconds": 4.59
     },
     {
       "source": "breezy",
@@ -1920,10 +1920,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 237,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 224,
-      "note": "feed live with 224 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.81
+      "note": "",
+      "seconds": 4.57
     },
     {
       "source": "breezy",
@@ -1933,10 +1933,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 312,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 312,
-      "note": "feed live with 312 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 7.38
+      "note": "",
+      "seconds": 4.78
     },
     {
       "source": "breezy",
@@ -1946,10 +1946,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 468,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 274,
-      "note": "feed live with 274 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 6.43
+      "note": "",
+      "seconds": 3.02
     },
     {
       "source": "breezy",
@@ -1959,10 +1959,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 313,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 313,
-      "note": "feed live with 313 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.6
+      "note": "",
+      "seconds": 5.91
     },
     {
       "source": "breezy",
@@ -1972,10 +1972,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 149,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 149,
-      "note": "feed live with 149 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.82
+      "note": "",
+      "seconds": 4.04
     },
     {
       "source": "breezy",
@@ -1985,10 +1985,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 260,
-      "status": "adapter-blocked",
-      "jobs": 272,
-      "note": "feed live with 272 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.64
+      "status": "validated",
+      "jobs": 271,
+      "note": "",
+      "seconds": 4.14
     },
     {
       "source": "breezy",
@@ -1998,10 +1998,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 130,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 130,
-      "note": "feed live with 130 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.21
+      "note": "",
+      "seconds": 4.31
     },
     {
       "source": "breezy",
@@ -2011,10 +2011,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 284,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 275,
-      "note": "feed live with 275 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.71
+      "note": "",
+      "seconds": 4.29
     },
     {
       "source": "breezy",
@@ -2024,10 +2024,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 228,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 244,
-      "note": "feed live with 244 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.04
+      "note": "",
+      "seconds": 5.57
     },
     {
       "source": "breezy",
@@ -2037,10 +2037,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 130,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 131,
-      "note": "feed live with 131 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.22
+      "note": "",
+      "seconds": 4.36
     },
     {
       "source": "breezy",
@@ -2050,10 +2050,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 155,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 156,
-      "note": "feed live with 156 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.68
+      "note": "",
+      "seconds": 4.35
     },
     {
       "source": "breezy",
@@ -2063,10 +2063,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 773,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 796,
-      "note": "feed live with 796 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.19
+      "note": "",
+      "seconds": 5.12
     },
     {
       "source": "breezy",
@@ -2076,10 +2076,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 168,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 167,
-      "note": "feed live with 167 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.52
+      "note": "",
+      "seconds": 3.88
     },
     {
       "source": "breezy",
@@ -2089,10 +2089,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 200,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 204,
-      "note": "feed live with 204 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 5.62
+      "note": "",
+      "seconds": 5.01
     },
     {
       "source": "breezy",
@@ -2102,10 +2102,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 283,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 294,
-      "note": "feed live with 294 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.52
+      "note": "",
+      "seconds": 4.38
     },
     {
       "source": "breezy",
@@ -2115,10 +2115,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 128,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 127,
-      "note": "feed live with 127 jobs; repo adapter crashes on real payloads (location/company are dicts, title is `name`, not `position`)",
-      "seconds": 4.76
+      "note": "",
+      "seconds": 3.51
     },
     {
       "source": "greenhouse",
@@ -6008,10 +6008,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 2,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 5,
-      "note": "feed live with 5 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.89
+      "note": "",
+      "seconds": 5.7
     },
     {
       "source": "recruitee",
@@ -6021,10 +6021,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 117,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 138,
-      "note": "feed live with 138 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.78
+      "note": "",
+      "seconds": 6.33
     },
     {
       "source": "recruitee",
@@ -6034,10 +6034,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 178,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 148,
-      "note": "feed live with 148 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 7.58
+      "note": "",
+      "seconds": 7.22
     },
     {
       "source": "recruitee",
@@ -6047,10 +6047,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 142,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 132,
-      "note": "feed live with 132 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 7.92
+      "note": "",
+      "seconds": 7.88
     },
     {
       "source": "recruitee",
@@ -6060,10 +6060,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 142,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 144,
-      "note": "feed live with 144 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 9.59
+      "note": "",
+      "seconds": 9.67
     },
     {
       "source": "recruitee",
@@ -6073,10 +6073,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 134,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 136,
-      "note": "feed live with 136 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 7.41
+      "note": "",
+      "seconds": 7.72
     },
     {
       "source": "recruitee",
@@ -6086,10 +6086,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 287,
-      "status": "adapter-blocked",
-      "jobs": 268,
-      "note": "feed live with 268 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.19
+      "status": "validated",
+      "jobs": 266,
+      "note": "",
+      "seconds": 4.24
     },
     {
       "source": "recruitee",
@@ -6099,10 +6099,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 320,
-      "status": "adapter-blocked",
-      "jobs": 318,
-      "note": "feed live with 318 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 4.29
+      "status": "validated",
+      "jobs": 316,
+      "note": "",
+      "seconds": 3.15
     },
     {
       "source": "recruitee",
@@ -6112,10 +6112,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 15,
-      "status": "adapter-blocked",
-      "jobs": 13,
-      "note": "feed live with 13 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.68
+      "status": "validated",
+      "jobs": 12,
+      "note": "",
+      "seconds": 4.66
     },
     {
       "source": "recruitee",
@@ -6125,10 +6125,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 139,
-      "status": "adapter-blocked",
-      "jobs": 134,
-      "note": "feed live with 134 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 10.97
+      "status": "validated",
+      "jobs": 135,
+      "note": "",
+      "seconds": 9.75
     },
     {
       "source": "recruitee",
@@ -6138,10 +6138,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 156,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 155,
-      "note": "feed live with 155 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 9.1
+      "note": "",
+      "seconds": 8.72
     },
     {
       "source": "recruitee",
@@ -6151,10 +6151,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 374,
-      "status": "adapter-blocked",
-      "jobs": 383,
-      "note": "feed live with 383 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 5.79
+      "status": "validated",
+      "jobs": 380,
+      "note": "",
+      "seconds": 6.13
     },
     {
       "source": "recruitee",
@@ -6164,10 +6164,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 243,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 500,
-      "note": "feed live with 500 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.86
+      "note": "",
+      "seconds": 4.9
     },
     {
       "source": "recruitee",
@@ -6177,10 +6177,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 169,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 171,
-      "note": "feed live with 171 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.42
+      "note": "",
+      "seconds": 7.44
     },
     {
       "source": "recruitee",
@@ -6190,10 +6190,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 188,
-      "status": "adapter-blocked",
-      "jobs": 183,
-      "note": "feed live with 183 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 12.73
+      "status": "validated",
+      "jobs": 182,
+      "note": "",
+      "seconds": 7.02
     },
     {
       "source": "recruitee",
@@ -6203,10 +6203,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 123,
-      "status": "adapter-blocked",
-      "jobs": 130,
-      "note": "feed live with 130 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 9.66
+      "status": "validated",
+      "jobs": 131,
+      "note": "",
+      "seconds": 4.56
     },
     {
       "source": "recruitee",
@@ -6216,10 +6216,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 276,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 286,
-      "note": "feed live with 286 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 10.44
+      "note": "",
+      "seconds": 6.72
     },
     {
       "source": "recruitee",
@@ -6229,10 +6229,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 186,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 189,
-      "note": "feed live with 189 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 9.45
+      "note": "",
+      "seconds": 7.4
     },
     {
       "source": "recruitee",
@@ -6242,10 +6242,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 195,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 194,
-      "note": "feed live with 194 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.44
+      "note": "",
+      "seconds": 6.72
     },
     {
       "source": "recruitee",
@@ -6255,10 +6255,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 172,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 192,
-      "note": "feed live with 192 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.98
+      "note": "",
+      "seconds": 7.19
     },
     {
       "source": "recruitee",
@@ -6268,10 +6268,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 165,
-      "status": "adapter-blocked",
-      "jobs": 152,
-      "note": "feed live with 152 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 9.01
+      "status": "validated",
+      "jobs": 150,
+      "note": "",
+      "seconds": 6.86
     },
     {
       "source": "recruitee",
@@ -6281,10 +6281,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 242,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 247,
-      "note": "feed live with 247 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 7.04
+      "note": "",
+      "seconds": 3.59
     },
     {
       "source": "recruitee",
@@ -6294,10 +6294,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 242,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 247,
-      "note": "feed live with 247 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 15.41
+      "note": "",
+      "seconds": 9.05
     },
     {
       "source": "recruitee",
@@ -6307,10 +6307,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 129,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 152,
-      "note": "feed live with 152 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.03
+      "note": "",
+      "seconds": 4.49
     },
     {
       "source": "recruitee",
@@ -6320,10 +6320,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 128,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 127,
-      "note": "feed live with 127 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 10.93
+      "note": "",
+      "seconds": 4.32
     },
     {
       "source": "recruitee",
@@ -6333,10 +6333,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 214,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 214,
-      "note": "feed live with 214 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.12
+      "note": "",
+      "seconds": 7.09
     },
     {
       "source": "recruitee",
@@ -6346,10 +6346,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 139,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 135,
-      "note": "feed live with 135 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 10.15
+      "note": "",
+      "seconds": 8.34
     },
     {
       "source": "recruitee",
@@ -6359,10 +6359,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 5,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 4,
-      "note": "feed live with 4 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 7.93
+      "note": "",
+      "seconds": 6.57
     },
     {
       "source": "recruitee",
@@ -6372,10 +6372,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 125,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 125,
-      "note": "feed live with 125 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.97
+      "note": "",
+      "seconds": 3.53
     },
     {
       "source": "recruitee",
@@ -6385,10 +6385,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 127,
-      "status": "adapter-blocked",
-      "jobs": 107,
-      "note": "feed live with 107 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.0
+      "status": "validated",
+      "jobs": 105,
+      "note": "",
+      "seconds": 3.57
     },
     {
       "source": "recruitee",
@@ -6398,10 +6398,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 293,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 293,
-      "note": "feed live with 293 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.67
+      "note": "",
+      "seconds": 6.01
     },
     {
       "source": "recruitee",
@@ -6411,10 +6411,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 217,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 227,
-      "note": "feed live with 227 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.84
+      "note": "",
+      "seconds": 7.68
     },
     {
       "source": "recruitee",
@@ -6424,10 +6424,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 234,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 188,
-      "note": "feed live with 188 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.78
+      "note": "",
+      "seconds": 7.88
     },
     {
       "source": "recruitee",
@@ -6437,10 +6437,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 128,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 132,
-      "note": "feed live with 132 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 9.31
+      "note": "",
+      "seconds": 3.5
     },
     {
       "source": "recruitee",
@@ -6450,10 +6450,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 715,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 809,
-      "note": "feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 15.73
+      "note": "",
+      "seconds": 14.63
     },
     {
       "source": "recruitee",
@@ -6463,10 +6463,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 715,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 809,
-      "note": "feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 13.23
+      "note": "",
+      "seconds": 8.86
     },
     {
       "source": "recruitee",
@@ -6476,10 +6476,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 715,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 809,
-      "note": "feed live with 809 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 14.93
+      "note": "",
+      "seconds": 13.32
     },
     {
       "source": "recruitee",
@@ -6489,10 +6489,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 704,
-      "status": "adapter-blocked",
-      "jobs": 719,
-      "note": "feed live with 719 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 10.2
+      "status": "validated",
+      "jobs": 720,
+      "note": "",
+      "seconds": 8.02
     },
     {
       "source": "recruitee",
@@ -6502,10 +6502,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 120,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 89,
-      "note": "feed live with 89 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.47
+      "note": "",
+      "seconds": 6.03
     },
     {
       "source": "recruitee",
@@ -6515,10 +6515,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 287,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 292,
-      "note": "feed live with 292 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 7.18
+      "note": "",
+      "seconds": 7.1
     },
     {
       "source": "recruitee",
@@ -6528,10 +6528,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 349,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 333,
-      "note": "feed live with 333 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 5.89
+      "note": "",
+      "seconds": 6.38
     },
     {
       "source": "recruitee",
@@ -6541,10 +6541,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 23,
-      "status": "adapter-blocked",
-      "jobs": 16,
-      "note": "feed live with 16 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 6.3
+      "status": "validated",
+      "jobs": 15,
+      "note": "",
+      "seconds": 8.41
     },
     {
       "source": "recruitee",
@@ -6554,10 +6554,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 185,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 201,
-      "note": "feed live with 201 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 11.43
+      "note": "",
+      "seconds": 7.62
     },
     {
       "source": "recruitee",
@@ -6567,10 +6567,10 @@
       },
       "provenance": "csv-top40",
       "csv_open_jobs": 252,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 252,
-      "note": "feed live with 252 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.25
+      "note": "",
+      "seconds": 5.83
     },
     {
       "source": "recruitee",
@@ -6580,10 +6580,10 @@
       },
       "provenance": "csv-curated",
       "csv_open_jobs": 8,
-      "status": "adapter-blocked",
+      "status": "validated",
       "jobs": 8,
-      "note": "feed live with 8 offers; repo adapter crashes on bool `remote` (normalise_work_mode .strip())",
-      "seconds": 8.58
+      "note": "",
+      "seconds": 8.0
     },
     {
       "source": "smartrecruiters",

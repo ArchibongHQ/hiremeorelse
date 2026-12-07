@@ -31,8 +31,16 @@ def as_utc(value: datetime | None) -> datetime | None:
 
 
 def normalise_work_mode(raw: str | None) -> str:
-    """Map a source's free-text work-mode value onto remote/hybrid/onsite."""
-    if not raw:
+    """Map a source's free-text work-mode value onto remote/hybrid/onsite.
+
+    Tolerates non-string input: a bool means "is this remote?" (True ->
+    remote, False -> unknown) and anything else non-string is unknown —
+    feed values are not always strings (Recruitee's ``remote`` is a
+    bool), and this must never raise on a real payload.
+    """
+    if isinstance(raw, bool):
+        return "remote" if raw else "unknown"
+    if not raw or not isinstance(raw, str):
         return "unknown"
     text = raw.strip().lower()
     if "remote" in text or "work from home" in text or "wfh" in text:

@@ -53,7 +53,7 @@ Python-urllib UA).
 
 | Tier | Sources | How |
 |------|---------|-----|
-| **A** — official ATS feeds, no auth | Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, Recruitee, Personio, Breezy | Public JSON/XML endpoints, live-probed 200 OK 7 Dec 2026. Coverage = the employer seed list (~500 employers ≈ 100–300k roles). |
+| **A** — official ATS feeds, no auth | Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, Recruitee, Personio, Breezy | Public JSON/XML endpoints, live-probed 200 OK 7 Dec 2026. Coverage = the employer seed list (~600 employers ≈ 350k roles). |
 | **B** — RSS / keyed feeds | RSS/Atom feeds, Hacker News "Who is Hiring", JSearch | `feeds.py` parses RSS 2.0 + Atom with stdlib `xml.etree`; HN via the public Algolia API (no HTML scraping). `jsearch.py` wraps Google for Jobs via RapidAPI — the **only** route to LinkedIn/Indeed/Glassdoor listings, labelled by publisher (`jsearch:linkedin`, …). |
 | **C** — paid actor / manual only | Wellfound, YC Work at a Startup, HiringCafe | Manual deep link only. HiringCafe is never a crawl source (Terms 27 Oct 2026: personal use only; robots.txt disallows `?searchState=` / `?page=`). |
 | **D** — do not automate | LinkedIn, Indeed, Glassdoor, ZipRecruiter, Monster, Dice, Otta, iCIMS/Taleo | **Never crawled.** `linkout.py` raises `TierDGuardError` on any crawl attempt and builds manual deep links instead (LinkedIn's `f_TPR=r86400` past-24h parameter is deep-link only, never a crawl parameter). |
@@ -146,14 +146,16 @@ and `discovery/jsearch.py` (`search_nigeria()`).
 `seed_list.example.json` shows the format:
 `[{"source": "greenhouse", "board": {"slug": "stripe", "company": "Stripe"}, "top50": true}, …]`.
 Load it with `registry.load_seed_list()` / `register_seed_list()`.
-The real seed list is `data/seed_employers.json` — 506 boards, 50 top-50,
+The real seed list is `data/seed_employers.json` — 599 boards, 50 top-50,
 validated live 7 Dec 2026 (see `docs/seed-list-validation.md` for the
 per-board report and `data/seed_candidates.json` for every candidate
 probed; `scripts/validate_seed_list.py` re-runs the probe).
-Estimated coverage ~328k open roles. Two ATS are absent on purpose:
-Recruitee and Breezy feeds are live but the repo adapters crash on real
-payloads (see the validation report's Blockers section) — no board of
-theirs can ship until the adapters are fixed.
+Estimated coverage ~352k open roles. All nine Tier A ATS ship, including
+Recruitee (45 boards) and Breezy (43) — their adapters were fixed the
+same day for real payload shapes (bool `remote`, dict location/company,
+`name` title) — and Ashby boards with dotted slugs (kraken.com,
+mistral.ai), which the adapter always accepted; the probe script's
+raw-probe workaround for them is removed.
 
 ## Tests
 
@@ -174,18 +176,16 @@ loop, and each Tier A adapter's parser.
 ## Open items (not Phase 1)
 
 - Employer seed list at real scale — DONE 7 Dec 2026:
-  `data/seed_employers.json` (506 boards, 50 top-50, ~328k roles;
+  `data/seed_employers.json` (599 boards, 50 top-50, ~352k roles;
   `docs/seed-list-validation.md`).
 - Workable parser shape: re-verified live 7 Dec 2026 against 49 real
   boards fetched through the adapter (45 with jobs, 4 empty) — the
   jobs-array shape parses; the caution in `workable.py` can be retired
   when the adapter is next touched.
-- Breezy: validated against 43 real customer boards 7 Dec 2026 — the
-  feeds are live (up to 2,760 jobs) but the adapter crashes on every
-  real payload (`location`/`company` are dicts, title is `name`, not
-  `position`); a parser fix is required before shipping as a core feed
-  (see `docs/seed-list-validation.md`, Blockers). The demo board from
-  the 7 Dec probe is gone (404).
+- Breezy: DONE 7 Dec 2026 — the adapter now parses the real customer
+  shape (`location`/`company` dicts, title in `name`); all 43 boards
+  ship in the seed list, one (American Logistics Authority) in the
+  top-50. The demo board from the 7 Dec probe is gone (404).
 - Real embedding backend (local ONNX `all-MiniLM-L6-v2`) + LanceDB
   wiring — the ranking module accepts any `embed` callable; the hash
   fallback is the honest default until then.
