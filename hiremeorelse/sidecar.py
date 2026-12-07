@@ -874,7 +874,16 @@ def create_app(state: SidecarState | None = None,
                     settings["heartbeat_times"] = list(times)
                     settings["heartbeat_per_day"] = len(times)
             except (OSError, ValueError):
-                pass  # corrupt heartbeat.json: keep the preferences value
+                # Gstack informational (7 Dec 2026): a corrupt
+                # heartbeat.json used to be swallowed silently, while
+                # the same endpoint surfaces a corrupt preferences
+                # file as an error field — and the scheduler treats
+                # heartbeat.json as source of truth, so the corruption
+                # surfaced later with no hint here. Keep the
+                # preferences value for the times, but say so.
+                settings["heartbeat_error"] = (
+                    "heartbeat.json is corrupt; using the preferences "
+                    "times — re-save settings to repair it")
         return settings
 
     @app.patch("/api/v1/settings")
@@ -1033,8 +1042,17 @@ def main(argv: list[str] | None = None) -> None:
     import uvicorn
 
     state = SidecarState(db_path=args.db, mock=args.mock)
+    # Gstack informational (7 Dec 2026): uvicorn's access log records
+    # the request line, and the WebSocket handshake accepts the token
+    # as ?token= — so with access logging on, the token lands in
+    # sidecar stdout logs, contradicting "never logged". The sidecar
+    # is a loopback desktop process; submission attempts are logged
+    # by the engine, not by the HTTP access log, so access logging
+    # stays off here rather than dropping the ?token= path browsers
+    # need for the WebSocket handshake.
     uvicorn.run(create_app(state, token=args.token),
-                host=args.host, port=args.port, log_level="info")
+                host=args.host, port=args.port, log_level="info",
+                access_log=False)
 
 
 if __name__ == "__main__":
