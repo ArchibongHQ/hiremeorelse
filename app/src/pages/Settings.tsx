@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { ApiClient } from "../lib/api";
+import { deliverDueNotifications, notificationPermission, type NotificationPermission } from "../lib/notifications";
 import type { Settings, TelegramSettings, WhatsAppStatus } from "../lib/types";
 
 const TELEGRAM_GUIDE_STEPS = [
@@ -37,12 +38,33 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
   const [botToken, setBotToken] = useState("");
   const [chatId, setChatId] = useState("");
   const [telegramChats, setTelegramChats] = useState<{ chat_id: string; title: string }[]>([]);
+  const [permission, setPermission] = useState<NotificationPermission>("prompt");
+  const isMock = import.meta.env.VITE_HME_API === "mock";
 
   useEffect(() => {
     api.getSettings().then(setSettings).catch((e: Error) => setError(e.message));
     api.getWhatsApp().then(setWhatsapp).catch((e: Error) => setError(e.message));
     api.getTelegramSettings().then((t) => { setTelegram(t); setChatId(t.chat_id); }).catch(() => undefined);
   }, [api]);
+
+  useEffect(() => {
+    notificationPermission().then(setPermission).catch(() => setPermission("unavailable"));
+  }, []);
+
+  async function sendTestNotification() {
+    try {
+      const event = await api.sendTestNotification();
+      if (isMock) {
+        setNotice("Demo mode: no OS notification is sent. The test event would read: “" + event.title + "”.");
+        return;
+      }
+      // Deliver it right away through the OS notification centre.
+      await deliverDueNotifications(api);
+      setNotice("Test notification sent — check your notification centre.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
 
   async function save(patch: Partial<Settings>) {
     try {
@@ -221,6 +243,56 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
         <label style={{ display: "block" }}>Heartbeat times (comma-separated HH:MM, 1–5 — the digests go out at these local times){" "}
           <input value={settings.heartbeat_times.join(", ")} onChange={(e) => save({ heartbeat_times: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
         </label>
+        <p style={{ color: "#4b5565" }}>
+          Desktop notifications are the recommended reminder channel — see below. Email digests stay opt-in and unchanged.
+        </p>
+      </section>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 15, marginBottom: 12 }}>Desktop notifications</h2>
+        <p style={{ color: "#4b5565" }}>
+          Reminders as native desktop notifications — no server, no account, nothing leaves your machine.
+          Off by default; a notification carries counts and role titles only, never CV text or keys.
+        </p>
+        {permission === "denied" && (
+          <p role="alert" style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: 12 }}>
+            Notifications are blocked for HireMeOrElse in your OS settings — enable them there to receive reminders.
+          </p>
+        )}
+        <label style={{ display: "block", marginBottom: 12 }}>
+          <input type="checkbox" checked={settings.notifications_enabled}
+            onChange={(e) => save({ notifications_enabled: e.target.checked })} />{" "}
+          Enable desktop notifications
+        </label>
+        <fieldset disabled={!settings.notifications_enabled} style={{ border: "none", padding: 0, margin: 0 }}>
+          <label style={{ display: "block", marginBottom: 8 }}>
+            <input type="checkbox" checked={settings.notify_approvals}
+              onChange={(e) => save({ notify_approvals: e.target.checked })} />{" "}
+            Applications waiting for approval
+          </label>
+          <label style={{ display: "block", marginBottom: 8 }}>
+            <input type="checkbox" checked={settings.notify_digest}
+              onChange={(e) => save({ notify_digest: e.target.checked })} />{" "}
+            Digest ready (at the heartbeat times above)
+          </label>
+          <label style={{ display: "block", marginBottom: 8 }}>
+            <input type="checkbox" checked={settings.notify_submitted}
+              onChange={(e) => save({ notify_submitted: e.target.checked })} />{" "}
+            An application was submitted
+          </label>
+          <label style={{ display: "block", marginBottom: 12 }}>
+            <input type="checkbox" checked={settings.notify_new_roles}
+              onChange={(e) => save({ notify_new_roles: e.target.checked })} />{" "}
+            A new role matching your filters appeared
+          </label>
+          <label style={{ display: "block", marginBottom: 12 }}>Quiet hours — no notifications between{" "}
+            <input type="time" value={settings.notify_quiet_start}
+              onChange={(e) => save({ notify_quiet_start: e.target.value })} />{" "}and{" "}
+            <input type="time" value={settings.notify_quiet_end}
+              onChange={(e) => save({ notify_quiet_end: e.target.value })} />
+          </label>
+        </fieldset>
+        <button type="button" onClick={sendTestNotification}>Send test notification</button>
       </section>
 
       <section className="card" style={{ marginBottom: 16 }}>

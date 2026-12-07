@@ -10,7 +10,7 @@
 //   VITE_HME_API=sidecar (approval wiring, 7 Dec 2026).
 // The UI never knows which adapter it talks to.
 
-import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TelegramSettings, TrackerRow, WhatsAppPatch, WhatsAppStatus } from "./types";
+import type { ApprovalCardData, DashboardSummary, NotificationEvent, Settings, SourceHealth, TelegramSettings, TrackerRow, WhatsAppPatch, WhatsAppStatus } from "./types";
 import { MOCK_APPROVALS, MOCK_SETTINGS, MOCK_SOURCES, MOCK_SUMMARY, MOCK_TRACKER } from "./mockData";
 
 export interface ApiClient {
@@ -39,6 +39,9 @@ export interface ApiClient {
   linkTelegram(botToken: string, chatId: string): Promise<{ linked: boolean; bot_username: string | null }>;
   unlinkTelegram(): Promise<void>;
   sendTelegramTest(): Promise<void>;
+  getDueNotifications(): Promise<NotificationEvent[]>;
+  ackNotification(id: string): Promise<void>;
+  sendTestNotification(): Promise<NotificationEvent>;
 }
 
 const SIDECAR = "http://127.0.0.1:8765/api/v1";
@@ -97,6 +100,16 @@ export class SidecarApi implements ApiClient {
     await sidecar<void>("/telegram/unlink", { method: "POST" });
   };
   sendTelegramTest = () => sidecar<void>("/telegram/test", { method: "POST" });
+  getDueNotifications = async () => {
+    const res = await sidecar<{ enabled: boolean; events: NotificationEvent[] }>("/notifications/due");
+    return res.events;
+  };
+  ackNotification = (id: string) =>
+    sidecar<void>(`/notifications/due/${encodeURIComponent(id)}/ack`, { method: "POST" });
+  sendTestNotification = async () => {
+    const res = await sidecar<{ event: NotificationEvent }>("/notifications/test", { method: "POST" });
+    return res.event;
+  };
 }
 
 /** Mock adapter (DEV/DEMO ONLY): local state seeded from mockData;
@@ -220,6 +233,19 @@ export class MockApi implements ApiClient {
   async unlinkTelegram(): Promise<void> { return; }
   async sendTelegramTest(): Promise<void> {
     throw new Error("Telegram is disabled in the demo — it sends nothing anywhere. Use the desktop app.");
+  }
+  // Demo mode has no OS notification centre: nothing is due, and the
+  // test button returns a canned event so the UI can show what would
+  // be sent — without sending anything.
+  async getDueNotifications(): Promise<NotificationEvent[]> { return []; }
+  async ackNotification(_id: string): Promise<void> { return; }
+  async sendTestNotification(): Promise<NotificationEvent> {
+    return {
+      id: "demo-test", kind: "test",
+      title: "HireMeOrElse test notification",
+      body: "Desktop notifications are working. This is only a test — nothing was sent anywhere.",
+      created_at: new Date().toISOString(), dedup_key: "demo-test",
+    };
   }
 }
 

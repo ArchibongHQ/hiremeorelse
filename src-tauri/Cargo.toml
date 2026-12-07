@@ -23,6 +23,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2" }
 tauri-plugin-shell = "2"
+# Native desktop notifications (opt-in reminders): the React frontend
+# delivers due events through this plugin; the Python sidecar decides
+# what is due. No server, no push service.
+tauri-plugin-notification = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }

@@ -107,6 +107,9 @@ interface TrackerRow { job_id: string; position_title: string;
 | GET | `/api/v1/settings` | Preferences + LLM config, keys masked (`{ "provider": "openai", "key_present": true }` — never a raw key) |
 | PATCH | `/api/v1/settings` | Preferences (roles, locations, seniority, salary, daily cap ≤100, heartbeat 1–5, autonomy L1/L2/L3). L2/L3 are rejected (`409 autonomy_not_proven`) until Phase 3 Tier A proof is recorded |
 | POST | `/api/v1/settings/master-resume` | Upload master resume (PDF/DOCX/text) → P2 master builder |
+| GET | `/api/v1/notifications/due` | Due native-notification events (`{ "enabled": bool, "events": [...] }`). The sidecar decides what is due from live state; the React frontend delivers each event through the Tauri notification plugin and acks it. Opt-in only; empty when notifications are off, during quiet hours, or when there is nothing to report |
+| POST | `/api/v1/notifications/test` | One immediate test notification (explicit user action; bypasses the master switch and quiet hours) |
+| POST | `/api/v1/notifications/due/{id}/ack` | Acknowledge a delivered event (404 `not_found` when unknown) |
 | GET | `/api/v1/mcp/tools` | The 7 MCP tools (P4) and their schemas, for agents driving the app |
 | GET | `/api/v1/telegram/settings` | Telegram channel settings — chat ID + per-kind toggles + `linked`/`token_present` flags. Never a token value |
 | PATCH | `/api/v1/telegram/settings` | Toggles + chat ID only. Any token key is `400 bad_settings` — the token is stored in the OS keychain only |

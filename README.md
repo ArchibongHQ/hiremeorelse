@@ -24,6 +24,13 @@ Track → Heartbeat (5 digests/day by default, configurable 1–5).
 Applications queue independently — new ones pile up while earlier ones await
 review. "Pending" is a first-class state, not an error.
 
+Reminders are native desktop notifications (opt-in, Settings → Desktop
+notifications): approvals waiting, digest ready, submissions, and new
+matching roles, on the same 1–5×/day rhythm as the email heartbeat, with
+a quiet-hours window. The email heartbeat stays opt-in and unchanged;
+notifications are the recommended reminder channel because they need no
+credentials and cannot land in spam.
+
 ## Quick start
 
 Requires Python 3.12+, stdlib only — no third-party packages.
