@@ -68,6 +68,16 @@ class TestResolveToken(unittest.TestCase):
         self.assertIsNone(
             resolve_token(env_names=(ENV_SIDECAR_TOKEN, ENV_LOCAL_TOKEN)))
 
+    def test_whitespace_padded_token_is_stripped(self):
+        # Gstack informational (7 Dec 2026): resolve_token checked
+        # value.strip() but returned the raw value, while parse_bearer
+        # strips the presented side — a padded configured token could
+        # never match. The configured side is stripped now, on both
+        # the explicit and the env path.
+        self.assertEqual(resolve_token("  from-arg  "), "from-arg")
+        os.environ[ENV_LOCAL_TOKEN] = "\tfrom-env\n"
+        self.assertEqual(resolve_token(), "from-env")
+
 
 class TestParseBearer(unittest.TestCase):
     def test_valid_bearer(self):
@@ -114,6 +124,13 @@ class TestIsAuthorized(unittest.TestCase):
 
     def test_correct_bearer_authorised(self):
         self.assertTrue(is_authorized(f"Bearer {FAKE}", FAKE))
+
+    def test_padded_configured_token_authorises(self):
+        # The reported failure end to end: a token configured with
+        # accidental surrounding whitespace must still authorise the
+        # clean token presented in the header.
+        expected = resolve_token("  " + FAKE + " ")
+        self.assertTrue(is_authorized(f"Bearer {FAKE}", expected))
 
     def test_missing_wrong_or_other_scheme_refused(self):
         self.assertFalse(is_authorized(None, FAKE))

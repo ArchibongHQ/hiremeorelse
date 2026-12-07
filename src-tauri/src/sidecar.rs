@@ -37,7 +37,7 @@ pub(crate) fn sidecar_token() -> Option<String> {
     for name in ["HIREMEORELSE_SIDECAR_TOKEN", "HIREMEORELSE_LOCAL_TOKEN"] {
         if let Ok(value) = std::env::var(name) {
             if !value.trim().is_empty() {
-                return Some(value);
+                return Some(value.trim().to_string());
             }
         }
     }
