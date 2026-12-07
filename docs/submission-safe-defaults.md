@@ -108,8 +108,14 @@ Greenhouse has two board shapes.
   not be verified (connection reset / 403 on plain HTTP; a browser
   may behave differently — unverified).
 
-**Decision:** the guard stays as it is. No company host was added to
-the allowlist in this slice.
+**Decision (updated 7 Dec 2026 ~13:16 WAT): Option A APPROVED by Peter
+and implemented** in `approval/submission.py` as `ALLOWED_EMBEDDED_HOSTS`
+(branch `feat/greenhouse-allowlist`): the six hosts in the table above
+are now allowed as exact hosts only, each with a test asserting it
+passes and lookalikes still fail. The guard itself is unchanged —
+the same pre-launch check and post-navigation re-check now consult
+the per-company list as well as the ATS allowlist. `app.careerpuck.com`
+carries the third-party-host comment in code.
 
 ### Allowlist design proposal (for a human decision)
 

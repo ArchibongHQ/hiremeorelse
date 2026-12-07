@@ -451,6 +451,73 @@ class TestSsrfGuard(unittest.TestCase):
             check_apply_url("https://evil.example.com/apply")
 
 
+class TestEmbeddedAllowlist(unittest.TestCase):
+    """Option A (approved by Peter 7 Dec 2026): per-company EXACT-host
+    allowlist for Greenhouse embedded boards. Each host below was
+    observed as the redirect target of a Greenhouse boards.greenhouse.io
+    URL for that company and human-verified as its career domain."""
+
+    def test_embedded_hosts_allowed(self):
+        for url in (
+            "https://stripe.com/jobs/123",
+            "https://careers.datadoghq.com/jobs/123",
+            "https://careers.airbnb.com/jobs/123",
+            "https://app.careerpuck.com/lyft/jobs/123",
+            "https://www.okta.com/careers/123",
+            "https://asana.com/jobs/123",
+        ):
+            allowed, _ = is_allowed_apply_url(url)
+            self.assertTrue(allowed, url)
+
+    def test_embedded_hosts_allowed_case_insensitive(self):
+        allowed, _ = is_allowed_apply_url("https://STRIPE.COM/jobs/123")
+        self.assertTrue(allowed)
+
+    def test_embedded_lookalikes_refused(self):
+        # Exact host only: subdomains, suffix tricks and bare parent
+        # domains must NOT pass, even when they contain a listed host.
+        for url, why in (
+            ("https://sub.stripe.com/jobs/123", "subdomain of a listed host"),
+            ("https://www.stripe.com/jobs/123", "www. is not the listed host"),
+            ("https://careers.stripe.com/jobs/123", "unlisted subdomain"),
+            ("https://evil-stripe.com/jobs/123", "lookalike domain"),
+            ("https://stripe.com.evil.com/jobs/123", "suffix trick"),
+            ("https://stripe.com@evil.com/jobs/123", "userinfo + lookalike"),
+            ("https://datadoghq.com/jobs/123", "bare parent domain"),
+            ("https://www.datadoghq.com/jobs/123", "unlisted subdomain"),
+            ("https://careers.datadoghq.com.evil.com/jobs/123", "suffix trick"),
+            ("https://careerpuck.com/lyft/jobs/123", "bare CareerPuck host"),
+            ("https://app.careerpuck.com.evil.com/lyft/jobs/123", "suffix trick"),
+            ("https://okta.com/careers/123", "bare parent domain"),
+            ("https://www.asana.com/jobs/123", "unlisted subdomain"),
+            ("https://asana.com.evil.com/jobs/123", "suffix trick"),
+            ("http://stripe.com/jobs/123", "http, not https"),
+            ("https://stripe.com:8443/jobs/123", "non-standard port"),
+        ):
+            allowed, reason = is_allowed_apply_url(url)
+            self.assertFalse(allowed, f"{url} ({why}): {reason}")
+
+    def test_redirect_to_embedded_host_succeeds(self):
+        # Post-navigation re-check: a Greenhouse board that 302s to an
+        # embedded-board host must now pass, the way the hosted-board
+        # redirect to job-boards.greenhouse.io already did.
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(redirect_to="https://stripe.com/jobs/123")
+        outcome = engine.submit(make_request("lead-1"), make_auth(card), driver)
+        self.assertEqual(outcome.status, "submitted")
+
+    def test_redirect_to_embedded_lookalike_refused(self):
+        engine = _engine()
+        card = make_approved_card("lead-1")
+        driver = FakeDriver(redirect_to="https://sub.stripe.com/jobs/123")
+        with self.assertRaises(SsrfBlockedError):
+            engine.submit(make_request("lead-1"), make_auth(card), driver)
+        kinds = [c[0] for c in driver.calls]
+        self.assertNotIn("fill_field", kinds)
+        self.assertNotIn("click", kinds)
+
+
 class TestDangerousClick(unittest.TestCase):
     def test_pay_button_refused_before_click(self):
         # Review fix (7 Dec 2026): the guard used to check the hardcoded
