@@ -10,9 +10,10 @@ Profile's free-text field does not carry (experience bullets, skills,
 education). No claim may appear in a tailored document unless it is
 traceable to this master (see ``tailoring.tailor.grounding_audit``).
 
-Upload import (PDF / DOCX / plain text) is OUT OF SCOPE for Phase 2:
-this module accepts a structured master-resume dict or a LaTeX source
-string as input. That gap is recorded in README.md as open work.
+Upload import (PDF / DOCX / plain text) lives in
+``tailoring.resume_import`` (stdlib-only extractors + a best-effort
+section parse). This module accepts a structured master-resume dict
+or a LaTeX source string as input; see ``resume_import`` for files.
 """
 
 from __future__ import annotations
@@ -125,6 +126,10 @@ class MasterResume:
             parts.append(" ".join(str(v) for v in edu.values()))
         for proj in self.data.get("projects") or []:
             parts.append(" ".join(str(v) for v in proj.values()))
+        # Full imported text (resume_import keeps it under "raw_text"):
+        # grounding must cover every word of the source document, even
+        # where the section parse recovered no structure for it.
+        parts.append(str(self.data.get("raw_text", "") or ""))
         return "\n".join(p for p in parts if p)
 
     def fact_tokens(self) -> set[str]:

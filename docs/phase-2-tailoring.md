@@ -161,11 +161,16 @@ dispatches on task markers and never touches a network.
 
 ## Still open
 
-- **Upload import (PDF/DOCX/plain text).** Out of scope for this
-  phase: the master resume is accepted as a structured dict or a
-  LaTeX source string (`master_from_latex_source` is a shallow parse
-  only — name/email from the header). A full import path (PDF/DOCX
-  parsing, import report) is open work for a later phase.
+- **Upload import (PDF/DOCX/plain text).** DONE (validation closeout,
+  7 Dec 2026): `tailoring.resume_import` imports a master resume from
+  PDF (Flate/plain streams, `Tj`/`TJ`, subset fonts via ToUnicode
+  CMaps — proven against a real LibreOffice-exported PDF), DOCX
+  (main-document paragraphs), plain text and LaTeX, and the sidecar
+  upload endpoint accepts `.pdf` / `.docx`. Stdlib only, no new
+  dependency. Known limits: scanned-image PDFs (no OCR), encrypted
+  PDFs, and fonts with neither a ToUnicode CMap nor a
+  Windows-1252-compatible encoding are rejected with a plain-language
+  error; DOCX text in text boxes / headers / footers is not read.
 - **Live LaTeX on this VM.** DONE (vector-latex slice, 7 Dec 2026):
   pdflatex, tectonic and typst are installed — see the tool table
   above — and the Jake's resume compiles end to end with the
