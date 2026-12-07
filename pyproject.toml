@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hiremeorelse"
+version = "0.1.0"
+description = "Apply to 100 jobs. Every one tailored. Every one yours to approve."
+requires-python = ">=3.12"
+license = { text = "AGPL-3.0" }
+authors = [{ name = "Peter Archibong (ArchibongHQ)" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[tool.setuptools.packages.find]
+include = ["hiremeorelse"]
