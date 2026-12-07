@@ -48,6 +48,7 @@ Thumbs.db
 app/node_modules/
 app/dist/
 src-tauri/target/
+src-tauri/gen/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

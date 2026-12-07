@@ -10,6 +10,7 @@ mod keychain;
 mod sidecar;
 
 use std::sync::Arc;
+use tauri::Manager;
 use tokio::sync::Mutex;
 
 pub struct AppState {
