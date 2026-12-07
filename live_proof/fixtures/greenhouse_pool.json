@@ -1,0 +1,87 @@
+{
+  "fetched_at_utc": "2026-12-07T09:13:29Z",
+  "source": "Greenhouse public boards API https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
+  "note": "absolute_url is the company's own career site (not an ATS host); boards_url is the Greenhouse-hosted apply page",
+  "forms": [
+    {
+      "company": "stripe",
+      "id": 8138044,
+      "title": "Account Executive, AI Sales",
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8138044",
+      "boards_url": "https://boards.greenhouse.io/stripe/jobs/8138044",
+      "location": "San Francisco, CA"
+    },
+    {
+      "company": "stripe",
+      "id": 8332467,
+      "title": "Account Executive, AI Sales",
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8332467",
+      "boards_url": "https://boards.greenhouse.io/stripe/jobs/8332467",
+      "location": "San Francisco, CA"
+    },
+    {
+      "company": "datadog",
+      "id": 7194969,
+      "title": "AI Research Engineer - Datadog AI Research",
+      "absolute_url": "https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969",
+      "boards_url": "https://boards.greenhouse.io/datadog/jobs/7194969",
+      "location": "Paris, France"
+    },
+    {
+      "company": "datadog",
+      "id": 6652564,
+      "title": "AI Research Scientist - Datadog AI Research",
+      "absolute_url": "https://careers.datadoghq.com/detail/6652564/?gh_jid=6652564",
+      "boards_url": "https://boards.greenhouse.io/datadog/jobs/6652564",
+      "location": "Paris, France"
+    },
+    {
+      "company": "airbnb",
+      "id": 8365363,
+      "title": "Account Executive (Hotels)",
+      "absolute_url": "https://careers.airbnb.com/positions/8365363?gh_jid=8365363",
+      "boards_url": "https://boards.greenhouse.io/airbnb/jobs/8365363",
+      "location": "Barcelona, Spain"
+    },
+    {
+      "company": "airbnb",
+      "id": 8345532,
+      "title": "AirCover Specialist, Claims Experience",
+      "absolute_url": "https://careers.airbnb.com/positions/8345532?gh_jid=8345532",
+      "boards_url": "https://boards.greenhouse.io/airbnb/jobs/8345532",
+      "location": "Japan"
+    },
+    {
+      "company": "lyft",
+      "id": 8927798002,
+      "title": "Accountant, Lease & Fleet",
+      "absolute_url": "https://app.careerpuck.com/job-board/lyft/job/8927798002?gh_jid=8927798002",
+      "boards_url": "https://boards.greenhouse.io/lyft/jobs/8927798002",
+      "location": "New York, NY"
+    },
+    {
+      "company": "lyft",
+      "id": 8927794002,
+      "title": "Accountant, Lease & Fleet",
+      "absolute_url": "https://app.careerpuck.com/job-board/lyft/job/8927794002?gh_jid=8927794002",
+      "boards_url": "https://boards.greenhouse.io/lyft/jobs/8927794002",
+      "location": "San Francisco, CA"
+    },
+    {
+      "company": "coinbase",
+      "id": 8175363,
+      "title": "Acceleration Programs Intern",
+      "absolute_url": "https://www.coinbase.com/careers/positions/8175363?gh_jid=8175363",
+      "boards_url": "https://boards.greenhouse.io/coinbase/jobs/8175363",
+      "location": "Hybrid - New York, NY"
+    },
+    {
+      "company": "coinbase",
+      "id": 8173991,
+      "title": "Accounting Intern",
+      "absolute_url": "https://www.coinbase.com/careers/positions/8173991?gh_jid=8173991",
+      "boards_url": "https://boards.greenhouse.io/coinbase/jobs/8173991",
+      "location": "Hybrid - New York, NY"
+    }
+  ]
+}

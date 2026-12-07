@@ -1,0 +1,34 @@
+{
+  "fetched_at_utc": "2026-12-07T09:13:29Z",
+  "source": "Lever public postings API https://api.lever.co/v0/postings/{slug}?mode=json",
+  "forms": [
+    {
+      "company": "spotify",
+      "id": "a7434f24-4a92-4771-9a5e-82d3f73da02f",
+      "title": "2027 Summer Internship, Research Scientist - PhD, Content Platform (London)",
+      "apply_url": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f/apply",
+      "hosted_url": "https://jobs.lever.co/spotify/a7434f24-4a92-4771-9a5e-82d3f73da02f"
+    },
+    {
+      "company": "spotify",
+      "id": "c71bde83-3569-4602-95ef-8bd438f24e56",
+      "title": "2027 Summer Internship, Research Scientist - PhD, Content Platform (New York City)",
+      "apply_url": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56/apply",
+      "hosted_url": "https://jobs.lever.co/spotify/c71bde83-3569-4602-95ef-8bd438f24e56"
+    },
+    {
+      "company": "palantir",
+      "id": "6ed76ce8-4156-4b60-b120-403538bd66cd",
+      "title": "Administrative Business Partner",
+      "apply_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+      "hosted_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd"
+    },
+    {
+      "company": "palantir",
+      "id": "ac978161-6f46-4f6b-ad9e-a258e642751c",
+      "title": "Administrative Business Partner",
+      "apply_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+      "hosted_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c"
+    }
+  ]
+}
