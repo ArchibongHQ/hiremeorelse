@@ -75,7 +75,9 @@
 5. Live Space deployment — demo package documented, not deployed.
 6. Design Taste gate run (needs built pages + screenshots) and a real
    browser overflow check at 320/390 for the landing page.
-7. Demo video — none exists; landing ships without one.
+7. Demo video — DONE 7 Dec 2026: `landing/demo-video.mp4` (32 s, silent,
+   1280×720) + `landing/demo-poster.jpg`, embedded on the landing page
+   after the hero. Recorded from the mock-data demo; see `demo/README.md`.
 8. `.gitignore` gap — repo-root `.gitignore` exists and covers personal
    data/secrets, but lacks `app/node_modules/`, `app/dist/`,
    `src-tauri/target/` (see docs/PATCH-LIST.md item 5).
