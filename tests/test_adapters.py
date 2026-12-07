@@ -239,6 +239,62 @@ class TestBreezy(unittest.TestCase):
         self.assertEqual(jobs[0].title, "Support Engineer")
         self.assertEqual(jobs[0].posted_at.day, 5)
 
+    def test_parse_real_board_shape(self):
+        # Live shape (busha board, 7 Dec 2026): title in `name`,
+        # location/company are dicts, no description/compensation keys.
+        payload = [{
+            "id": "028b444045e201",
+            "name": "Business Development Manager (Financial Services)",
+            "url": "https://busha.breezy.hr/p/028b444045e201-business-development-manager-financial-services",
+            "published_date": "2026-10-08T11:57:12.624Z",
+            "type": {"id": "fullTime", "name": "Full-Time"},
+            "location": {"country": {"name": "Kenya", "id": "KE"},
+                         "city": "Nairobi", "primary": True,
+                         "is_remote": False, "name": "Nairobi, KE"},
+            "department": "Business Development",
+            "salary": "",
+            "company": {"name": "Busha", "logo_url": None,
+                        "friendly_id": "busha"},
+        }]
+        jobs = breezy.parse(payload, {"slug": "busha", "company": "Busha"})
+        self.assertEqual(len(jobs), 1)
+        job = jobs[0]
+        self.assertEqual(job.title,
+                         "Business Development Manager (Financial Services)")
+        self.assertEqual(job.company, "Busha")
+        self.assertIsInstance(job.company, str)
+        self.assertEqual(job.location, "Nairobi, KE")
+        self.assertIsInstance(job.location, str)
+        self.assertEqual(job.work_mode, "unknown")
+        self.assertEqual(job.posted_at.day, 8)
+        self.assertEqual(job.description, "")
+
+    def test_parse_dict_location_without_name(self):
+        payload = [{
+            "id": "1", "name": "Engineer",
+            "location": {"country": {"name": "Germany", "id": "DE"},
+                         "city": "Berlin", "is_remote": False},
+            "company": {"name": "Acme"},
+            "url": "https://acme.breezy.hr/p/1",
+            "published_date": "2026-12-07T10:00:00Z",
+        }]
+        jobs = breezy.parse(payload, {"slug": "acme"})
+        self.assertEqual(jobs[0].location, "Berlin, Germany")
+
+    def test_parse_remote_location_flag(self):
+        payload = [{
+            "id": "1", "name": "Engineer",
+            "location": {"city": "", "country": {"name": "", "id": ""},
+                         "is_remote": True, "name": "Remote"},
+            "company": {"name": "Acme"},
+            "url": "https://acme.breezy.hr/p/1",
+            "published_date": "2026-12-07T10:00:00Z",
+        }]
+        jobs = breezy.parse(payload, {"slug": "acme"})
+        self.assertEqual(jobs[0].work_mode, "remote")
+        self.assertEqual(jobs[0].location, "Remote")
+
+
 
 if __name__ == "__main__":
     unittest.main()
