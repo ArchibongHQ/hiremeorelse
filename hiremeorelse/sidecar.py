@@ -1,0 +1,524 @@
+# Copyright (c) 2026 Peter Archibong (ArchibongHQ)
+# HireMeOrElse — Python sidecar (FastAPI). AGPL-3.0.
+"""FastAPI sidecar: the HTTP/WebSocket server the Tauri shell spawns.
+
+Implements docs/API-CONTRACT.md: REST under ``/api/v1/`` on
+127.0.0.1:8765 (loopback only, never 0.0.0.0) plus ``/ws/events``.
+It mounts the real P0–P4 modules — SQLite tracker, P1 registry, P2
+tailoring/verification, P3 approval queue, P4 MCP tools — behind the
+endpoints the React frontend is written against.
+
+Honest limits, by design:
+- Approve marks a card approved; it does NOT submit. Submission needs
+  a live browser driver (P3 SubmissionEngine), which is not configured
+  in this environment — the approve response says so plainly.
+- LaTeX re-verification on edit needs a compiler; with none installed
+  the edit endpoint returns 409 ``latex_unavailable`` instead of
+  pretending a PDF was verified.
+- Master-resume upload accepts LaTeX/plain-text only. PDF/DOCX import
+  is open work (P2); those uploads return 415.
+- Settings L2/L3 are rejected with 409 ``autonomy_not_proven`` until
+  Phase 3 Tier A proof is recorded (P3 ReliabilityFlags).
+- Mock mode (``HME_MOCK=1``) serves demo/fixtures/ read-only; writes
+  return 409 ``mock_mode``.
+
+Run: ``python3 -m hiremeorelse.sidecar --host 127.0.0.1 --port 8765``
+Requires the ``sidecar`` extra: ``pip install ".[sidecar]"``
+(fastapi + uvicorn). Tests skip cleanly when FastAPI is absent.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import sqlite3
+from datetime import date, timedelta
+from pathlib import Path
+
+try:  # FastAPI is an optional dependency (sidecar extra).
+    from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+    from fastapi.responses import JSONResponse
+except ImportError:  # pragma: no cover - import-time guard for stdlib-only installs
+    FastAPI = None  # type: ignore[assignment]
+
+import hiremeorelse.db as dbmod
+from hiremeorelse.config import ConfigError, Preferences
+
+TIER_A_SOURCES = [
+    "greenhouse", "lever", "ashby", "workday", "smartrecruiters",
+    "workable", "recruitee", "personio", "breezy",
+]
+
+DEFAULT_DATA_DIR = Path("~/.hiremeorelse").expanduser()
+
+
+def _today() -> date:
+    return date.today()
+
+
+def _iso_days_ago(days: int) -> str:
+    return (_today() - timedelta(days=days)).isoformat()
+
+
+class SidecarState:
+    """Mutable sidecar state: DB, queue, registry, settings, sockets."""
+
+    def __init__(self, db_path: str | Path | None = None,
+                 data_dir: str | Path | None = None,
+                 mock: bool = False) -> None:
+        from approval.approval import ApprovalQueue
+        from discovery.registry import Registry
+
+        self.mock = mock or os.environ.get("HME_MOCK") == "1"
+        self.data_dir = Path(data_dir or DEFAULT_DATA_DIR).expanduser()
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.db_path = Path(
+            db_path or os.environ.get("HIREMEORELSE_DB")
+            or (self.data_dir / "hiremeorelse.db")
+        )
+        self.preferences_path = self.data_dir / "preferences.json"
+        self.queue = ApprovalQueue()
+        self.registry = Registry()
+        for name in TIER_A_SOURCES:
+            self.registry.register_tier_a(name)
+        self._sockets: set = set()
+        # P3 reliability flags: Tier A proof not recorded by default.
+        from approval.submission import ReliabilityFlags
+        self.flags = ReliabilityFlags()
+
+    # -- DB ---------------------------------------------------------------
+    def connect(self) -> sqlite3.Connection:
+        conn = dbmod.connect(str(self.db_path))
+        dbmod.init_db(conn)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def tracker_rows(self) -> list[dict]:
+        conn = self.connect()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM tracker ORDER BY date_found DESC, job_id"
+            ).fetchall()
+        finally:
+            conn.close()
+        return [self._tracker_row_to_dict(r) for r in rows]
+
+    @staticmethod
+    def _tracker_row_to_dict(row: sqlite3.Row) -> dict:
+        data = dict(row)
+        for key in ("assessment_json", "materials_json", "contacts_json"):
+            raw = data.get(key) or "{}"
+            try:
+                data[key] = json.loads(raw)
+            except (TypeError, ValueError):
+                data[key] = {}
+        return data
+
+    # -- events -------------------------------------------------------------
+    async def broadcast(self, event_type: str, payload: dict) -> None:
+        dead = set()
+        for ws in list(self._sockets):
+            try:
+                await ws.send_json({"type": event_type, "payload": payload})
+            except Exception:
+                dead.add(ws)
+        self._sockets -= dead
+
+    # -- settings -------------------------------------------------------------
+    def load_preferences(self) -> dict:
+        if not self.preferences_path.exists():
+            return {"configured": False, "preferences": None}
+        return {
+            "configured": True,
+            "preferences": json.loads(self.preferences_path.read_text()),
+        }
+
+    def save_preferences(self, data: dict) -> dict:
+        prefs = Preferences.from_dict(data)  # validates; raises ConfigError
+        self.preferences_path.write_text(json.dumps(prefs.to_dict(), indent=2))
+        return prefs.to_dict()
+
+
+def _error(status: int, code: str, message: str) -> HTTPException:
+    return HTTPException(status_code=status, detail={"code": code, "message": message})
+
+
+def create_app(state: SidecarState | None = None) -> "FastAPI":
+    if FastAPI is None:  # pragma: no cover
+        raise ImportError("FastAPI is required: pip install '.[sidecar]'")
+    from approval.approval import ApprovalError, BatchApprovalError
+    from approval.tracker_updates import STATUSES, transition_status
+
+    app = FastAPI(title="HireMeOrElse sidecar", version="0.1.0")
+    st = state or SidecarState()
+
+    @app.exception_handler(HTTPException)
+    async def _http_error(_, exc: HTTPException):  # type: ignore[no-untyped-def]
+        detail = exc.detail
+        if isinstance(detail, dict) and "code" in detail:
+            return JSONResponse(status_code=exc.status_code, content={"error": detail})
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"error": {"code": "http_error", "message": str(detail)}},
+        )
+
+    def _mock_guard() -> None:
+        if st.mock:
+            raise _error(409, "mock_mode", "Mock mode serves demo fixtures read-only.")
+
+    def _mock_fixture(name: str) -> list[dict]:
+        path = Path(__file__).resolve().parent.parent / "demo" / "fixtures" / name
+        if not path.exists():
+            return []
+        data = json.loads(path.read_text())
+        return data if isinstance(data, list) else data.get("rows", data)
+
+    # -- health / dashboard ---------------------------------------------------
+    @app.get("/api/v1/health")
+    def health() -> dict:
+        return {"status": "ok", "schema_version": 1}
+
+    @app.get("/api/v1/dashboard/summary")
+    def dashboard_summary() -> dict:
+        if st.mock:
+            rows = _mock_fixture("tracker.json")
+            return {
+                "pending_approvals": len(_mock_fixture("approvals.json")),
+                "applications_this_week": sum(
+                    1 for r in rows if (r.get("date_applied") or "") >= _iso_days_ago(7)
+                ),
+                "response_rate": 0.0,
+                "fit_score_distribution": {},
+                "mock": True,
+            }
+        rows = st.tracker_rows()
+        applied = [r for r in rows if r.get("date_applied")]
+        responded = [r for r in applied if r.get("status") in ("Interview", "Offer", "Rejected")]
+        dist: dict[str, int] = {}
+        for r in rows:
+            total = (r.get("assessment_json") or {}).get("fit", {}).get("total")
+            if total is None:
+                continue
+            band = ("excellent" if total >= 90 else "strong" if total >= 76
+                    else "plausible" if total >= 60 else "weak" if total >= 40
+                    else "wrong_field")
+            dist[band] = dist.get(band, 0) + 1
+        return {
+            "pending_approvals": len(st.queue.pending()),
+            "applications_this_week": sum(
+                1 for r in applied if (r.get("date_applied") or "") >= _iso_days_ago(7)
+            ),
+            "response_rate": (len(responded) / len(applied)) if applied else 0.0,
+            "fit_score_distribution": dist,
+        }
+
+    # -- tracker ----------------------------------------------------------------
+    @app.get("/api/v1/tracker")
+    def get_tracker(status: str | None = None, source: str | None = None,
+                    from_: str | None = None, to: str | None = None) -> list[dict]:
+        rows = _mock_fixture("tracker.json") if st.mock else st.tracker_rows()
+        if status:
+            rows = [r for r in rows if r.get("status") == status]
+        if source:
+            rows = [r for r in rows if r.get("source") == source]
+        if from_:
+            rows = [r for r in rows if (r.get("date_found") or "") >= from_]
+        if to:
+            rows = [r for r in rows if (r.get("date_found") or "") <= to]
+        return rows
+
+    @app.get("/api/v1/tracker/export")
+    def export_tracker(format: str = "json") -> str:
+        rows = get_tracker()
+        if format == "csv":
+            buf = io.StringIO()
+            writer = csv.DictWriter(buf, fieldnames=dbmod.TRACKER_COLUMNS)
+            writer.writeheader()
+            for r in rows:
+                writer.writerow({
+                    k: (json.dumps(v) if isinstance(v, (dict, list)) else v)
+                    for k, v in r.items() if k in dbmod.TRACKER_COLUMNS
+                })
+            return buf.getvalue()
+        if format == "json":
+            return json.dumps(rows, indent=2)
+        raise _error(400, "bad_format", "format must be csv or json")
+
+    @app.patch("/api/v1/tracker/{job_id}")
+    async def patch_tracker(job_id: str, patch: dict) -> dict:
+        _mock_guard()
+        allowed = {"status", "notes", "priority", "follow_up_date",
+                   "salary_normalised", "contacts"}
+        unknown = set(patch) - allowed
+        if unknown:
+            raise _error(400, "bad_patch", f"unknown fields: {sorted(unknown)}")
+        conn = st.connect()
+        try:
+            row = conn.execute(
+                "SELECT * FROM tracker WHERE job_id = ?", (job_id,)
+            ).fetchone()
+            if row is None:
+                raise _error(404, "not_found", f"no tracker row {job_id!r}")
+            data = dict(row)
+            if "status" in patch:
+                if patch["status"] not in STATUSES:
+                    raise _error(400, "bad_status", f"unknown status {patch['status']!r}")
+                data["status"] = transition_status(data["status"], patch["status"])
+            if "notes" in patch:
+                data["notes"] = patch["notes"]
+            if "follow_up_date" in patch:
+                data["follow_up_date"] = patch["follow_up_date"]
+            if "salary_normalised" in patch:
+                data["salary_normalised"] = patch["salary_normalised"]
+            assessment = json.loads(data.get("assessment_json") or "{}")
+            if "priority" in patch:
+                assessment["priority"] = patch["priority"]
+            data["assessment_json"] = json.dumps(assessment)
+            if "contacts" in patch:
+                data["contacts_json"] = json.dumps(patch["contacts"])
+            data["last_update"] = _today().isoformat()
+            conn.execute(
+                "UPDATE tracker SET status=?, notes=?, follow_up_date=?,"
+                " salary_normalised=?, assessment_json=?, contacts_json=?,"
+                " last_update=? WHERE job_id=?",
+                (data["status"], data["notes"], data["follow_up_date"],
+                 data["salary_normalised"], data["assessment_json"],
+                 data["contacts_json"], data["last_update"], job_id),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM tracker WHERE job_id = ?", (job_id,)
+            ).fetchone()
+            return st._tracker_row_to_dict(row)
+        finally:
+            conn.close()
+
+    # -- approvals ---------------------------------------------------------------
+    def _card_dict(card) -> dict:
+        return card.to_dict()
+
+    @app.get("/api/v1/approvals")
+    def get_approvals() -> list[dict]:
+        if st.mock:
+            return _mock_fixture("approvals.json")
+        return [_card_dict(c) for c in st.queue.pending()]
+
+    @app.get("/api/v1/approvals/{card_id}")
+    def get_approval(card_id: str) -> dict:
+        try:
+            return _card_dict(st.queue.get(card_id))
+        except ApprovalError as exc:
+            raise _error(404, "not_found", str(exc)) from exc
+
+    @app.post("/api/v1/approvals/{card_id}/viewed")
+    def mark_viewed(card_id: str) -> dict:
+        _mock_guard()
+        try:
+            card = st.queue.get(card_id)
+        except ApprovalError as exc:
+            raise _error(404, "not_found", str(exc)) from exc
+        card.mark_diff_viewed()
+        return _card_dict(card)
+
+    @app.post("/api/v1/approvals/{card_id}/approve")
+    async def approve_card(card_id: str) -> dict:
+        _mock_guard()
+        try:
+            card = st.queue.get(card_id)
+            decision = card.approve()
+        except ApprovalError as exc:
+            raise _error(409, "cannot_approve", str(exc)) from exc
+        await st.broadcast("application.awaiting_approval", {
+            "card_id": card_id, "decision": "approved",
+        })
+        result = _card_dict(card)
+        # Honest limit: approve != submit. No live browser driver is
+        # configured here, so nothing is submitted by this call; the
+        # desktop submission step (or handoff) sends it.
+        result["submitted"] = False
+        result["submission_note"] = (
+            "Approved only. No live browser driver is configured in this "
+            "environment, so nothing was submitted by this call."
+        )
+        return result
+
+    @app.post("/api/v1/approvals/{card_id}/reject")
+    async def reject_card(card_id: str, body: dict) -> dict:
+        _mock_guard()
+        try:
+            card = st.queue.get(card_id)
+            card.reject(body.get("reason", ""))
+        except ApprovalError as exc:
+            raise _error(409, "cannot_reject", str(exc)) from exc
+        await st.broadcast("application.awaiting_approval", {
+            "card_id": card_id, "decision": "rejected",
+        })
+        return _card_dict(card)
+
+    @app.post("/api/v1/approvals/{card_id}/edit")
+    def edit_card(card_id: str, body: dict) -> dict:
+        _mock_guard()
+        from tailoring.compile_verify import assert_text_layer, available_tools, compile_latex
+
+        latex = body.get("latex", "")
+        if not latex.strip():
+            raise _error(400, "bad_edit", "latex must be a non-empty string")
+        try:
+            card = st.queue.get(card_id)
+            card.edit()
+        except ApprovalError as exc:
+            raise _error(409, "cannot_edit", str(exc)) from exc
+        tools = available_tools()
+        if not tools.get("latex"):
+            raise _error(409, "latex_unavailable",
+                         "No LaTeX compiler is installed, so the edited "
+                         "document cannot be re-verified.")
+        result = compile_latex(latex, basename="resume")
+        if not result.pdf_path:
+            raise _error(409, "compile_failed", result.stderr or "LaTeX compile failed")
+        text = ""
+        from tailoring.compile_verify import extract_text_from_pdf
+        text = extract_text_from_pdf(result.pdf_path)
+        assertions = assert_text_layer(text, card_id)
+        if not all(a.passed for a in assertions):
+            failed = [a.name for a in assertions if not a.passed]
+            raise _error(409, "verification_failed",
+                         f"ATS text-layer assertions failed: {', '.join(failed)}")
+        card.update_materials(resume_latex=latex)
+        return _card_dict(card)
+
+    @app.post("/api/v1/approvals/batch-approve")
+    async def batch_approve(body: dict) -> dict:
+        _mock_guard()
+        ids = body.get("ids", [])
+        if not isinstance(ids, list) or not ids:
+            raise _error(400, "bad_batch", "ids must be a non-empty list")
+        try:
+            decisions = st.queue.approve_batch(ids)
+        except BatchApprovalError as exc:
+            raise _error(409, "diff_not_reviewed", str(exc)) from exc
+        await st.broadcast("application.awaiting_approval", {
+            "card_ids": ids, "decision": "approved",
+        })
+        return {"approved": [d.card_id for d in decisions], "blocked": {}}
+
+    # -- sources / settings / MCP ---------------------------------------------------
+    @app.get("/api/v1/sources")
+    def get_sources() -> list[dict]:
+        return st.registry.health_report()
+
+    @app.patch("/api/v1/sources/{name}")
+    def patch_source(name: str, body: dict) -> dict:
+        _mock_guard()
+        entry = st.registry.get(name)
+        if entry is None:
+            raise _error(404, "not_found", f"no adapter {name!r}")
+        entry.enabled = bool(body.get("enabled", True))
+        return {"source": name, "enabled": entry.enabled,
+                "status": entry.status}
+
+    @app.get("/api/v1/settings")
+    def get_settings() -> dict:
+        loaded = st.load_preferences()
+        settings = loaded["preferences"] or {}
+        settings["configured"] = loaded["configured"]
+        settings["llm_key_present"] = bool(
+            os.environ.get("HIREMEORELSE_LLM_API_KEY")
+        )
+        return settings
+
+    @app.patch("/api/v1/settings")
+    def patch_settings(body: dict) -> dict:
+        _mock_guard()
+        if body.get("autonomy_level") in ("L2", "L3") and not st.flags.tier_a_proven:
+            raise _error(409, "autonomy_not_proven",
+                         "L2/L3 unlock only after Phase 3 Tier A proof is recorded.")
+        current = st.load_preferences()["preferences"] or {}
+        merged = {**current, **body}
+        try:
+            saved = st.save_preferences(merged)
+        except ConfigError as exc:
+            raise _error(400, "bad_settings", str(exc)) from exc
+        saved["configured"] = True
+        return saved
+
+    @app.post("/api/v1/settings/master-resume")
+    async def upload_master_resume(file: UploadFile = File(...)) -> dict:
+        _mock_guard()
+        name = (file.filename or "").lower()
+        if not (name.endswith(".tex") or name.endswith(".txt") or name.endswith(".md")):
+            raise _error(415, "unsupported_media",
+                         "Master-resume upload accepts LaTeX (.tex) or plain "
+                         "text (.txt/.md) only. PDF/DOCX import is open work.")
+        raw = (await file.read()).decode("utf-8", errors="strict")
+        from tailoring.master import master_from_latex_source
+
+        try:
+            master = master_from_latex_source(raw) if name.endswith(".tex") else None
+        except Exception as exc:  # noqa: BLE001 - surface as a 400, not a 500
+            raise _error(400, "bad_master_resume", str(exc)) from exc
+        conn = st.connect()
+        try:
+            if master is not None:
+                conn.execute(
+                    "INSERT INTO profiles (full_name, email, phone, linkedin_url,"
+                    " master_resume_text, voice_sample) VALUES (?,?,?,?,?,?)",
+                    (master.profile.full_name, master.profile.email,
+                     master.profile.phone, master.profile.linkedin_url,
+                     raw, master.profile.voice_sample),
+                )
+                conn.commit()
+                return {"stored": True, "full_name": master.profile.full_name,
+                        "email": master.profile.email}
+            conn.execute(
+                "INSERT INTO profiles (full_name, email, master_resume_text)"
+                " VALUES (?,?,?)",
+                ("", "", raw),
+            )
+            conn.commit()
+            return {"stored": True, "note": "Plain text stored as master resume text; "
+                    "structured parsing needs LaTeX or a built master resume."}
+        finally:
+            conn.close()
+
+    @app.get("/api/v1/mcp/tools")
+    def mcp_tools() -> list[dict]:
+        from mcp_server.tools import list_tools
+        return list_tools()
+
+    # -- events -----------------------------------------------------------------------
+    @app.websocket("/ws/events")
+    async def events_socket(websocket: WebSocket) -> None:
+        await websocket.accept()
+        st._sockets.add(websocket)
+        try:
+            while True:
+                await websocket.receive_text()
+        except WebSocketDisconnect:
+            st._sockets.discard(websocket)
+
+    return app
+
+
+def main(argv: list[str] | None = None) -> None:
+    """CLI entrypoint: ``python -m hiremeorelse.sidecar``."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description="HireMeOrElse sidecar server")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--db", default=None, help="SQLite DB path")
+    parser.add_argument("--mock", action="store_true", help="Serve demo fixtures")
+    args = parser.parse_args(argv)
+    if args.host != "127.0.0.1":
+        raise SystemExit("Sidecar binds 127.0.0.1 only.")
+    import uvicorn
+
+    state = SidecarState(db_path=args.db, mock=args.mock)
+    uvicorn.run(create_app(state), host=args.host, port=args.port, log_level="info")
+
+
+if __name__ == "__main__":
+    main()

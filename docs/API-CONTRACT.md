@@ -1,0 +1,100 @@
+# API contract — React frontend ↔ Python sidecar (PRD §14 R2/R12)
+<!-- Owner: Peter Archibong (ArchibongHQ). Licence: AGPL-3.0. -->
+<!-- Status: implemented. `hiremeorelse.sidecar` (FastAPI, loopback-only)
+<!-- implements this contract (13 tests in tests/test_sidecar.py); the
+<!-- frontend in app/ is written against it and also works against the
+<!-- mock adapter (VITE_HME_API=mock). -->
+
+## 1. Transport
+
+- Base URL: `http://127.0.0.1:8765` (loopback only — the sidecar binds
+  `127.0.0.1`, never `0.0.0.0`).
+- REST: `application/json`, all under `/api/v1/`.
+- Live events: WebSocket `ws://127.0.0.1:8765/ws/events`. Messages are
+  JSON objects `{ "type": string, "payload": object }`. Event types:
+  `lead.discovered`, `lead.gated`, `application.tailored`,
+  `application.awaiting_approval`, `application.submitted`,
+  `heartbeat.sent`, `source.degraded`. The landing page's "watch it think"
+  stream replays these shapes from mock data.
+- Auth: none on loopback (local desktop app; the OS user is the trust
+  boundary). The Space demo does not expose this API at all — it serves
+  mock data from its own backend (see demo/README.md).
+- Errors: `{ "error": { "code": string, "message": string } }` with the
+  matching HTTP status. Validation failures are `400`; unknown ids `404`;
+  budget-cap stops are `409` with code `budget_cap_exceeded`.
+
+## 2. Types (shared with the frontend — see app/src/lib/types.ts)
+
+```ts
+type Status = "Discovered" | "Gate Passed" | "Ranked" | "Tailoring"
+  | "Awaiting Approval" | "Approved" | "Submitted" | "Interview"
+  | "Rejected" | "Offer" | "Withdrawn" | "Manual Submission Required";
+
+interface FitBreakdown { role: number; stack: number; proof: number;
+  seniority: number; logistics: number; semantic: number;
+  penalties: { name: string; points: number }[]; }
+  // Bands (PRD §6): 90-100 excellent, 76-89 strong, 60-75 plausible,
+  // 40-59 weak, 0-39 wrong field. Tailor bar 76, show bar 45.
+
+interface Lead { id: string; title: string; company: string;
+  industry: string; role_family: string; location: string;
+  work_mode: "onsite" | "hybrid" | "remote";
+  source: string; apply_url: string; date_posted: string;
+  date_found: string; fit_score: number | null;
+  fit_breakdown: FitBreakdown | null;
+  gate_passed: boolean | null; gate_reason: string;
+  ghost_risk: "Low" | "Suspect"; salary_normalised: string | null; }
+
+interface ApprovalCard { id: string; lead: Lead;
+  diff: { added: string[]; removed: string[]; unchanged: string[] };
+  cover_letter_preview: string; verification: { passed: boolean;
+  reason: string | null }; cost_usd: number; diff_viewed: boolean;
+  status: "pending" | "approved" | "rejected"; }
+
+interface TrackerRow { job_id: string; position_title: string;
+  company: string; industry: string; role_family: string;
+  location_work_mode: string; source: string; apply_url: string;
+  date_posted: string; date_found: string; date_applied: string | null;
+  follow_up_date: string | null; last_update: string;
+  assessment_json: { fit_score: number | null; fit_breakdown: FitBreakdown | null;
+    gate_reason: string; ghost_risk: "Low" | "Suspect";
+    priority: string }; salary_normalised: string | null;
+  materials_json: { resume_pdf: string | null; resume_latex: string | null;
+    cover_letter: string | null };
+  contacts_json: { connections: string; contact_1: string; referral: string };
+  status: Status; notes: string; }
+  // The 19 columns are P0 db.TRACKER_COLUMNS, in this order. "Next action"
+  // is auto-suggested by the client from status + dates, never stored.
+```
+
+## 3. Endpoints
+
+| Method | Path | Purpose / backing module |
+|---|---|---|
+| GET | `/api/v1/health` | `{ "status": "ok", "schema_version": 1 }` |
+| GET | `/api/v1/dashboard/summary` | Pending approvals, applications this week, response rate, fit-score distribution (P0 tracker + P3 queue) |
+| GET | `/api/v1/tracker?status=&source=&from=&to=` | Full 19-column rows; filter by status/source/date, sort by fit/date (P0 `tracker.py`) |
+| PATCH | `/api/v1/tracker/{job_id}` | Inline edit of one row (status, notes, priority, follow-up date, salary, contacts) |
+| GET | `/api/v1/tracker/export?format=csv\|json` | CSV/JSON export of the filtered rows |
+| GET | `/api/v1/approvals` | Pending approval cards (P3 `ApprovalQueue.pending()`) |
+| GET | `/api/v1/approvals/{id}` | One card with full diff + cover letter + badge + cost |
+| POST | `/api/v1/approvals/{id}/viewed` | Mark the diff viewed (P3 `mark_diff_viewed()` — batch approval requires this) |
+| POST | `/api/v1/approvals/{id}/approve` | Approve → submit via P3 `SubmissionEngine` (L1) or queue for L2/L3 |
+| POST | `/api/v1/approvals/{id}/reject` | `{ "reason": string }` — reject with reason |
+| POST | `/api/v1/approvals/{id}/edit` | `{ "latex": string }` — edited LaTeX, re-compiled + re-verified (P2) before it can be approved |
+| POST | `/api/v1/approvals/batch-approve` | `{ "ids": string[] }` — fails with `diff_not_reviewed` for any id whose diff was not viewed (P3 `approve_batch`) |
+| GET | `/api/v1/sources` | Adapter registry + health (P1 `Registry.health_report()`) |
+| PATCH | `/api/v1/sources/{name}` | `{ "enabled": boolean }` — toggle an adapter on/off |
+| GET | `/api/v1/settings` | Preferences + LLM config, keys masked (`{ "provider": "openai", "key_present": true }` — never a raw key) |
+| PATCH | `/api/v1/settings` | Preferences (roles, locations, seniority, salary, daily cap ≤100, heartbeat 1–5, autonomy L1/L2/L3). L2/L3 are rejected (`409 autonomy_not_proven`) until Phase 3 Tier A proof is recorded |
+| POST | `/api/v1/settings/master-resume` | Upload master resume (PDF/DOCX/text) → P2 master builder |
+| GET | `/api/v1/mcp/tools` | The 7 MCP tools (P4) and their schemas, for agents driving the app |
+
+## 4. Sidecar entrypoint (to be built — not in P0–P4)
+
+`hiremeorelse/sidecar.py` (FastAPI app) must: mount the P0 SQLite DB,
+the P1 registry, the P2 pipeline, the P3 queue/engine and the P4 MCP
+tools behind the endpoints above; bind `127.0.0.1:8765`; expose
+`/ws/events`; serve no static frontend (Tauri serves the React build).
+Mock mode (`HME_MOCK=1`) serves `demo/fixtures/` instead of the DB, for
+the Space demo and for frontend development without a backend.

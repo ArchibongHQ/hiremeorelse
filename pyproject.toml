@@ -13,6 +13,9 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = []
+sidecar = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9"]
 
 [tool.setuptools.packages.find]
-include = ["hiremeorelse"]
+include = ["hiremeorelse", "hiremeorelse.*", "discovery", "discovery.*",
+           "tailoring", "tailoring.*", "approval", "approval.*",
+           "mcp_server", "mcp_server.*", "heartbeat", "heartbeat.*"]
