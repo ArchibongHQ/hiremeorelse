@@ -1,0 +1,7 @@
+# HireMeOrElse heartbeat — digest email, 1-5x/day (PRD §11, D11).
+# Install: crontab <this file>. Each line sends one digest.
+0 7 * * * python3 /path/to/checkout/heartbeat/heartbeat_cli.py send
+0 10 * * * python3 /path/to/checkout/heartbeat/heartbeat_cli.py send
+0 13 * * * python3 /path/to/checkout/heartbeat/heartbeat_cli.py send
+0 16 * * * python3 /path/to/checkout/heartbeat/heartbeat_cli.py send
+0 19 * * * python3 /path/to/checkout/heartbeat/heartbeat_cli.py send
