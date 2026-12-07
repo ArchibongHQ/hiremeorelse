@@ -103,8 +103,11 @@ export default function SettingsPage({ api }: { api: ApiClient }) {
         <label style={{ display: "block", marginBottom: 12 }}>Daily cap (1–100; a ceiling, never a quota){" "}
           <input type="number" min={1} max={100} value={settings.daily_cap} onChange={(e) => save({ daily_cap: Number(e.target.value) })} />
         </label>
-        <label style={{ display: "block" }}>Heartbeat digests per day (1–5){" "}
-          <input type="number" min={1} max={5} value={settings.heartbeat_per_day} onChange={(e) => save({ heartbeat_per_day: Number(e.target.value) })} />
+        <p style={{ color: "#4b5565" }}>
+          Heartbeat digests per day: {settings.heartbeat_times.length} (from the times below — the count follows the times, 1–5).
+        </p>
+        <label style={{ display: "block" }}>Heartbeat times (comma-separated HH:MM, 1–5 — the digests go out at these local times){" "}
+          <input value={settings.heartbeat_times.join(", ")} onChange={(e) => save({ heartbeat_times: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} />
         </label>
       </section>
 

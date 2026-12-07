@@ -66,6 +66,18 @@ def _iso_days_ago(days: int) -> str:
     return (_today() - timedelta(days=days)).isoformat()
 
 
+# Corruption signatures: only these quarantine the database file. A
+# locked, busy, read-only, or unreachable database is NOT corruption
+# — renaming it would destroy a healthy database another process is
+# using. Anything else re-raises and surfaces as 503, as before.
+_CORRUPT_DB_MARKERS = ("not a database", "malformed", "is encrypted")
+
+
+def _is_db_corruption(exc: sqlite3.DatabaseError) -> bool:
+    message = str(exc).lower()
+    return any(marker in message for marker in _CORRUPT_DB_MARKERS)
+
+
 class SidecarState:
     """Mutable sidecar state: DB, queue, registry, settings, sockets."""
 
@@ -83,21 +95,64 @@ class SidecarState:
             or (self.data_dir / "hiremeorelse.db")
         )
         self.preferences_path = self.data_dir / "preferences.json"
-        self.queue = ApprovalQueue()
+        # Path of the quarantined database file, when the database this
+        # process opened turned out corrupt (see connect()). None when
+        # no quarantine happened; the flag lasts the process lifetime
+        # so /health keeps reporting the data loss.
+        self.db_quarantined: str | None = None
+        # Persistent queue (approval wiring, 7 Dec 2026): cards live in
+        # the approval_cards table, so a restart no longer empties the
+        # queue. The store uses this state's quarantine-aware connect.
+        self.queue = ApprovalQueue(store=dbmod.ApprovalCardStore(self.connect))
         self.registry = Registry()
         for name in TIER_A_SOURCES:
             self.registry.register_tier_a(name)
         self._sockets: set = set()
         # P3 reliability flags: Tier A proof not recorded by default.
-        from approval.submission import ReliabilityFlags
+        from approval.submission import ReliabilityFlags, SubmitOnceLock
         self.flags = ReliabilityFlags()
+        # Submit-once lock (approval wiring, 7 Dec 2026): file-backed
+        # at <data_dir>/submitted.json, so a restart cannot submit the
+        # same lead twice. The approve endpoint still does not submit
+        # (no live browser driver is configured) — this lock is what
+        # the desktop submission step builds its engine with.
+        self.submit_lock = SubmitOnceLock(data_dir=self.data_dir)
 
     # -- DB ---------------------------------------------------------------
     def connect(self) -> sqlite3.Connection:
-        conn = dbmod.connect(str(self.db_path))
-        dbmod.init_db(conn)
-        conn.row_factory = sqlite3.Row
-        return conn
+        """Open the database, quarantining a corrupt file first.
+
+        A corrupt database used to 503 every endpoint with no way back
+        short of hand-deleting the file. Now, when the open fails with
+        a corruption signature (not-a-database / malformed / encrypted),
+        the file is renamed aside (never deleted — see
+        ``dbmod.quarantine_corrupt_db``) and a fresh database is
+        created at the original path, so the app starts and keeps
+        working; /health reports ``degraded`` with the quarantine
+        path. Any other database error (locked, read-only, I/O) is
+        NOT quarantined and re-raises as before.
+        """
+        conn: sqlite3.Connection | None = None
+        try:
+            conn = dbmod.connect(str(self.db_path))
+            dbmod.init_db(conn)
+            conn.row_factory = sqlite3.Row
+            conn.execute("SELECT 1").fetchone()
+            return conn
+        except sqlite3.DatabaseError as exc:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:  # noqa: BLE001 - best-effort close
+                    pass
+            if (self.db_path.is_file() and _is_db_corruption(exc)):
+                quarantined = dbmod.quarantine_corrupt_db(self.db_path)
+                self.db_quarantined = str(quarantined)
+                conn = dbmod.connect(str(self.db_path))
+                dbmod.init_db(conn)
+                conn.row_factory = sqlite3.Row
+                return conn
+            raise
 
     def tracker_rows(self) -> list[dict]:
         conn = self.connect()
@@ -206,8 +261,11 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
     @app.get("/api/v1/health")
     def health() -> dict:
         # Review fix (7 Dec 2026): /health used to say ok while the DB
-        # was corrupt, because it never touched it. It now probes the DB;
-        # a corrupt/unreadable DB is 503, not a lying 200.
+        # was corrupt, because it never touched it. It now probes the DB.
+        # Approval wiring (7 Dec 2026): a corrupt DB is quarantined on
+        # open and a fresh one created, so health reports "degraded"
+        # with the quarantine path instead of a lying 200 or a dead
+        # 503 — the app works, and the data loss is visible.
         if st.mock:
             return {"status": "ok", "schema_version": 1}
         try:
@@ -219,6 +277,9 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
         except sqlite3.DatabaseError as exc:
             raise _error(503, "database_unavailable",
                          f"tracker database is unreadable: {exc}") from exc
+        if st.db_quarantined:
+            return {"status": "degraded", "schema_version": 1,
+                    "database_quarantined": st.db_quarantined}
         return {"status": "ok", "schema_version": 1}
 
     @app.get("/api/v1/dashboard/summary")
@@ -354,38 +415,168 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             conn.close()
 
     # -- approvals ---------------------------------------------------------------
-    def _card_dict(card) -> dict:
-        return card.to_dict()
+    def _diff_line(item) -> str:
+        """One P2 diff change as a readable line for the UI.
+
+        P2 diff items are ``{kind, before, after, detail}`` dicts; the
+        contract shape wants plain strings. ``detail`` is the human
+        line when present, else before/after.
+        """
+        if isinstance(item, str):
+            return item
+        if not isinstance(item, dict):
+            return str(item)
+        detail = (item.get("detail") or "").strip()
+        if detail:
+            return detail
+        before = (item.get("before") or "").strip()
+        after = (item.get("after") or "").strip()
+        if before and after:
+            return f"{before} -> {after}"
+        return after or before
+
+    def _fit_breakdown_dict(card) -> dict | None:
+        """The contract FitBreakdown, or None when the card has no fit."""
+        if card.fit is None:
+            return None
+        dims = card.fit.dimensions or {}
+        return {
+            "role": dims.get("role", 0.0),
+            "stack": dims.get("stack", 0.0),
+            "proof": dims.get("proof", 0.0),
+            "seniority": dims.get("seniority", 0.0),
+            "logistics": dims.get("logistics", 0.0),
+            "semantic": dims.get("semantic", 0.0),
+            # Contract extension: the hard caps that fired have no
+            # points value, so they ride along as names (never as a
+            # fabricated 0-point penalty).
+            "caps_applied": list(card.fit.caps_applied),
+            "penalties": [],
+        }
+
+    def _card_dict(card, tracker_row: dict | None = None) -> dict:
+        """Serialize a card in the API-contract shape (§2 ApprovalCard).
+
+        The sidecar used to return the P3 presentation shape
+        (``card_id`` / ``job_summary`` / ``fit`` / ``verification``
+        with ``text``), which the React UI cannot render — it reads
+        ``card.lead.title`` and ``card.diff.unchanged``, both absent,
+        so the Approvals page crashed on the real adapter while the
+        mock adapter worked. This returns the contract shape the
+        frontend is written against, plus the P3 extras the UI ignores
+        (full ``fit``, moved/modified diff, verification ``text`` /
+        ``compiled``, ``rejection_reason``, ``decided_at``) so
+        existing clients keep working.
+
+        Lead details the card does not carry (industry, role family,
+        date found, salary, ghost risk) come from the tracker row
+        when one exists; otherwise they are honestly empty — "Low" is
+        the ghost-risk default the P1 gate itself uses (gate.py), so
+        it is the fallback when the tracker never recorded a risk.
+        The P2 diff tracks changes only, so ``unchanged`` is always
+        [] from the sidecar (the mock adapter shows sample lines).
+        """
+        row = tracker_row or {}
+        assessment = row.get("assessment_json") or {}
+        if not isinstance(assessment, dict):
+            assessment = {}
+        diff = card.diff or {}
+        verification = card.verification
+        return {
+            "id": card.card_id,
+            "lead": {
+                "id": card.card_id,
+                "title": card.title,
+                "company": card.company,
+                "industry": row.get("industry") or "",
+                "role_family": row.get("role_family") or "",
+                "location": card.location,
+                "work_mode": card.work_mode or "",
+                "source": card.source,
+                "apply_url": card.source_url,
+                "date_posted": card.date_posted,
+                "date_found": row.get("date_found") or "",
+                "fit_score": card.fit.total if card.fit else None,
+                "fit_breakdown": _fit_breakdown_dict(card),
+                "gate_passed": True if card.fit is not None else None,
+                "gate_reason": assessment.get("gate_reason", ""),
+                "ghost_risk": assessment.get("ghost_job_risk") or "Low",
+                "salary_normalised": row.get("salary_normalised") or None,
+            },
+            "diff": {
+                "added": [_diff_line(x) for x in diff.get("added", [])],
+                "removed": [_diff_line(x) for x in diff.get("removed", [])],
+                "unchanged": [],
+                # P3 extras (the UI ignores them; the contract shape is
+                # the added/removed/unchanged triple above).
+                "moved": [_diff_line(x) for x in diff.get("moved", [])],
+                "modified": [_diff_line(x) for x in diff.get("modified", [])],
+                "counts": diff.get("counts") or {},
+                "summary_before": diff.get("summary_before") or "",
+                "summary_after": diff.get("summary_after") or "",
+                "keyword_coverage_pct": diff.get("keyword_coverage_pct") or 0.0,
+            },
+            "cover_letter_preview": card.cover_letter_preview,
+            "verification": {
+                "passed": bool(verification and verification.passed),
+                "reason": None if (verification and verification.passed)
+                          else (verification.text if verification else
+                                "no verification badge — run the P2 "
+                                "verification first"),
+                "text": verification.text if verification else "",
+                "compiled": bool(verification and verification.compiled),
+                "compile_tool": verification.compile_tool if verification else "none",
+                "failed_assertions": list(verification.failed_assertions)
+                                     if verification else [],
+            },
+            "cost_usd": card.cost_usd,
+            "diff_viewed": card.diff_viewed,
+            "status": card.status,
+            # P3 extras.
+            "fit": card.fit.to_dict() if card.fit else None,
+            "rejection_reason": card.rejection_reason,
+            "decided_at": card.decided_at,
+        }
+
+    def _tracker_rows_by_id() -> dict[str, dict]:
+        try:
+            rows = st.tracker_rows()
+        except sqlite3.DatabaseError:
+            return {}
+        return {r.get("job_id"): r for r in rows if r.get("job_id")}
 
     @app.get("/api/v1/approvals")
     def get_approvals() -> list[dict]:
         if st.mock:
             return _mock_fixture("approvals.json")
-        return [_card_dict(c) for c in st.queue.pending()]
+        by_id = _tracker_rows_by_id()
+        return [_card_dict(c, by_id.get(c.card_id)) for c in st.queue.pending()]
 
     @app.get("/api/v1/approvals/{card_id}")
     def get_approval(card_id: str) -> dict:
         try:
-            return _card_dict(st.queue.get(card_id))
+            card = st.queue.get(card_id)
         except ApprovalError as exc:
             raise _error(404, "not_found", str(exc)) from exc
+        return _card_dict(card, _tracker_rows_by_id().get(card_id))
 
     @app.post("/api/v1/approvals/{card_id}/viewed")
     def mark_viewed(card_id: str) -> dict:
         _mock_guard()
         try:
-            card = st.queue.get(card_id)
+            # Queue method: the decision is written through to the
+            # SQLite store, so a restart cannot un-view the diff.
+            card = st.queue.mark_diff_viewed(card_id)
         except ApprovalError as exc:
             raise _error(404, "not_found", str(exc)) from exc
-        card.mark_diff_viewed()
         return _card_dict(card)
 
     @app.post("/api/v1/approvals/{card_id}/approve")
     async def approve_card(card_id: str) -> dict:
         _mock_guard()
         try:
+            st.queue.approve(card_id)
             card = st.queue.get(card_id)
-            decision = card.approve()
         except ApprovalError as exc:
             raise _error(409, "cannot_approve", str(exc)) from exc
         await st.broadcast("application.awaiting_approval", {
@@ -406,8 +597,8 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
     async def reject_card(card_id: str, body: dict) -> dict:
         _mock_guard()
         try:
+            st.queue.reject(card_id, body.get("reason", ""))
             card = st.queue.get(card_id)
-            card.reject(body.get("reason", ""))
         except ApprovalError as exc:
             raise _error(409, "cannot_reject", str(exc)) from exc
         await st.broadcast("application.awaiting_approval", {
@@ -475,9 +666,12 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             compiled=True,
             compile_tool=result.tool,
         )
-        card.update_materials(resume_latex=latex, verification=badge)
-        card.diff_viewed = False
-        return _card_dict(card)
+        # Queue method: persists the new materials, and passing the
+        # (unchanged) diff resets diff_viewed — the new resume must be
+        # re-reviewed before a batch approval can include this card.
+        st.queue.update_card(card_id, resume_latex=latex,
+                             verification=badge, diff=card.diff)
+        return _card_dict(st.queue.get(card_id))
 
     @app.post("/api/v1/approvals/batch-approve")
     async def batch_approve(body: dict) -> dict:
@@ -493,6 +687,94 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
             "card_ids": ids, "decision": "approved",
         })
         return {"approved": [d.card_id for d in decisions], "blocked": {}}
+
+    @app.post("/api/v1/approvals/enqueue")
+    async def enqueue_approval(body: dict) -> dict:
+        """Pipeline -> queue: turn a ready_for_approval P2 package
+        into an approval card (approval wiring, 7 Dec 2026).
+
+        Body: ``{"lead": {...}, "package": {...},
+        "cost_records": [...]}`` — see
+        ``approval.enqueue.card_from_payload``. A package that is not
+        ``ready_for_approval`` is refused (409 ``not_ready``); a card
+        id already in the queue is a duplicate (409). On success the
+        tracker row (when it exists) walks forward to "Awaiting
+        Approval" through the pipeline stages the run completed; a row
+        in a terminal state leaves the tracker untouched and the
+        response says so — the card, not the tracker, is the queue.
+        """
+        _mock_guard()
+        from approval.enqueue import EnqueueRefused, card_from_payload
+        from approval.tracker_updates import (
+            TrackerError, mark_awaiting_approval,
+        )
+
+        try:
+            card = card_from_payload(body)
+        except EnqueueRefused as exc:
+            raise _error(400, "bad_enqueue", str(exc)) from exc
+        try:
+            st.queue.get(card.card_id)
+        except ApprovalError:
+            pass
+        else:
+            raise _error(409, "duplicate_card",
+                         f"card {card.card_id} is already in the queue")
+        try:
+            st.queue.add(card)
+        except ApprovalError as exc:
+            raise _error(409, "cannot_enqueue", str(exc)) from exc
+        tracker_updated = False
+        tracker_note = "no tracker row for this card"
+        conn = st.connect()
+        try:
+            row = conn.execute(
+                "SELECT * FROM tracker WHERE job_id = ?", (card.card_id,)
+            ).fetchone()
+            if row is not None:
+                data = dict(row)
+                try:
+                    # Walk forward through the pipeline stages the run
+                    # completed — never backwards. A row already at (or
+                    # past) Awaiting Approval stays put; a row in a
+                    # terminal state cannot move and is left alone.
+                    order = ("Discovered", "Gate Passed", "Ranked",
+                             "Tailoring", "Awaiting Approval")
+                    current = data["status"]
+                    if current in order:
+                        for stage in order[order.index(current) + 1:]:
+                            data = transition_status(data, stage)
+                    # The fit breakdown rides on the tracker row so the
+                    # MCP get_pending_approvals tool sees it too.
+                    if card.fit is not None:
+                        data = mark_awaiting_approval(
+                            data, fit_breakdown=card.fit.to_dict())
+                    if data["status"] != "Awaiting Approval":
+                        raise TrackerError(
+                            f"tracker row is {data['status']!r}, not "
+                            "'Awaiting Approval'"
+                        )
+                    conn.execute(
+                        "UPDATE tracker SET status=?, assessment_json=?,"
+                        " last_update=? WHERE job_id=?",
+                        (data["status"], data["assessment_json"],
+                         data["last_update"], card.card_id),
+                    )
+                    conn.commit()
+                    tracker_updated = True
+                    tracker_note = "tracker row is Awaiting Approval"
+                except TrackerError as exc:
+                    conn.rollback()
+                    tracker_note = f"tracker left unchanged: {exc}"
+        finally:
+            conn.close()
+        await st.broadcast("application.awaiting_approval", {
+            "card_id": card.card_id, "decision": "pending",
+        })
+        result = _card_dict(card)
+        result["tracker_updated"] = tracker_updated
+        result["tracker_note"] = tracker_note
+        return result
 
     # -- sources / settings / MCP ---------------------------------------------------
     @app.get("/api/v1/sources")
@@ -535,6 +817,21 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
         settings["llm_key_present"] = bool(
             os.environ.get("HIREMEORELSE_LLM_API_KEY")
         )
+        # Heartbeat times: heartbeat.json is the scheduler's source of
+        # truth when it exists (the Settings writer keeps it in sync);
+        # otherwise the preferences value, which shares the default.
+        # The count is derived from the times list — the two can never
+        # drift apart in what this endpoint reports.
+        hb_path = st.data_dir / "heartbeat.json"
+        if hb_path.exists():
+            try:
+                raw = json.loads(hb_path.read_text())
+                times = raw.get("times_per_day") if isinstance(raw, dict) else None
+                if isinstance(times, list) and times:
+                    settings["heartbeat_times"] = list(times)
+                    settings["heartbeat_per_day"] = len(times)
+            except (OSError, ValueError):
+                pass  # corrupt heartbeat.json: keep the preferences value
         return settings
 
     @app.patch("/api/v1/settings")
@@ -545,10 +842,26 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
                          "L2/L3 unlock only after Phase 3 Tier A proof is recorded.")
         current = st.load_preferences()["preferences"] or {}
         merged = {**current, **body}
+        # The times list IS the schedule (D11): the count follows it,
+        # so the two cannot drift apart.
+        if isinstance(body.get("heartbeat_times"), list):
+            merged["heartbeat_per_day"] = len(body["heartbeat_times"])
         try:
             saved = st.save_preferences(merged)
         except ConfigError as exc:
             raise _error(400, "bad_settings", str(exc)) from exc
+        # Write the times through to heartbeat.json, the file the
+        # scheduler actually reads — preferences.json alone never
+        # changed the send times.
+        if "heartbeat_times" in body:
+            from heartbeat.heartbeat import HeartbeatConfig, HeartbeatError
+
+            try:
+                hb = HeartbeatConfig.from_env_and_file(st.data_dir)
+                hb.times_per_day = list(saved["heartbeat_times"])
+                hb.save()
+            except HeartbeatError as exc:
+                raise _error(400, "bad_settings", str(exc)) from exc
         saved["configured"] = True
         return saved
 

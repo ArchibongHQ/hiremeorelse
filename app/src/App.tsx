@@ -18,10 +18,10 @@ const NAV: { id: Page; label: string }[] = [
 
 export default function App() {
   const [page, setPage] = useState<Page>("dashboard");
-  // One client for the session. Mock by default (VITE_HME_API=mock);
-  // the desktop build sets VITE_HME_API=sidecar.
+  // One client for the session. Sidecar by default; mock only with
+  // explicit VITE_HME_API=mock (dev/demo — see lib/api.ts).
   const api: ApiClient = useMemo(() => createApi(), []);
-  const isMock = import.meta.env.VITE_HME_API !== "sidecar";
+  const isMock = import.meta.env.VITE_HME_API === "mock";
 
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>

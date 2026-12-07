@@ -580,16 +580,40 @@ class RateLimiter:
 # ---------------------------------------------------------------------------
 # Submit-once lock
 # ---------------------------------------------------------------------------
+# The lock file lives in the user's data dir (``~/.hiremeorelse`` by
+# default), next to the SQLite database — never in the repo, never in
+# /tmp. A RAM-only lock forgets every submission on restart and can
+# apply twice to the same lead.
+DEFAULT_DATA_DIR = Path("~/.hiremeorelse").expanduser()
+SUBMIT_ONCE_FILENAME = "submitted.json"
+
+
+def default_lock_path(data_dir: str | Path | None = None) -> Path:
+    """The submit-once lock file for a data dir (default ``~/.hiremeorelse``)."""
+    base = Path(data_dir).expanduser() if data_dir else DEFAULT_DATA_DIR
+    return base / SUBMIT_ONCE_FILENAME
+
+
 class SubmitOnceLock:
     """Never apply twice to the same lead ID.
 
     In-memory set, optionally backed by a JSON file so the lock
     survives a restart. The file (if given) holds a plain JSON list of
     submitted lead IDs — no secrets, no personal data beyond the ID.
+    Pass ``data_dir`` (or ``path``) to get the file-backed lock; with
+    neither, the lock is RAM-only, as before — callers that submit for
+    real (the sidecar, the engine with a data dir) always pass one.
     """
 
-    def __init__(self, path: str | Path | None = None) -> None:
-        self.path = Path(path) if path else None
+    def __init__(
+        self,
+        path: str | Path | None = None,
+        *,
+        data_dir: str | Path | None = None,
+    ) -> None:
+        if path is None and data_dir is not None:
+            path = default_lock_path(data_dir)
+        self.path = Path(path).expanduser() if path else None
         self._submitted: set[str] = set()
         if self.path is not None and self.path.exists():
             import json
@@ -731,10 +755,16 @@ class SubmissionEngine:
         now: Callable[[], str] | None = None,
         deadline_seconds: float = SUBMISSION_DEADLINE_SECONDS,
         daily_cap: int = DAILY_CAP,
+        data_dir: str | Path | None = None,
     ) -> None:
         self.flags = flags or ReliabilityFlags()
         self.rate_limiter = rate_limiter or RateLimiter()
-        self.lock = lock or SubmitOnceLock()
+        # Submit-once lock (approval wiring, 7 Dec 2026): with a data
+        # dir the lock is file-backed at <data_dir>/submitted.json, so
+        # it survives a restart; without one it stays RAM-only, as
+        # before (tests build bare engines). Production construction
+        # always passes a data dir — the sidecar owns the lock there.
+        self.lock = lock or SubmitOnceLock(data_dir=data_dir)
         self.log = log or SubmissionLog()
         self._clock = clock or time.monotonic
         self._now = now or (lambda: datetime.now(timezone.utc).isoformat())

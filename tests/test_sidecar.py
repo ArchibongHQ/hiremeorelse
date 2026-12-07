@@ -166,6 +166,112 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["approved"], ["a", "b"])
 
+    def _enqueue_body(self, card_id: str = "lead-200",
+                      status: str = "ready_for_approval") -> dict:
+        return {
+            "lead": {
+                "card_id": card_id, "company": "Acme",
+                "title": "Backend Engineer", "location": "Remote (Nigeria)",
+                "work_mode": "remote", "source": "greenhouse",
+                "source_url": "https://boards.greenhouse.io/acme/jobs/1",
+                "date_posted": "2026-12-07",
+                "fit": {"total": 82.0, "band": "strong",
+                        "dimensions": {"role": 12.0, "stack": 16.0,
+                                       "proof": 14.0, "seniority": 20.0,
+                                       "logistics": 9.0, "semantic": 11.0}},
+            },
+            "package": {
+                "status": status,
+                "resume_latex": "\\documentclass{article} tailored",
+                "cover_letter_latex": "Dear team,",
+                "diff": {"added": [], "removed": [], "moved": [],
+                         "modified": []},
+                "verification_passed": True, "verification_detail": [],
+                "compiled": False, "compile_tool": "none", "reasons": [],
+            },
+            "cost_records": [{"cost_usd": 0.046}],
+        }
+
+    def test_enqueue_ready_package_creates_card_and_moves_tracker(self) -> None:
+        # Pipeline -> sidecar -> queue: the card appears in the UI list
+        # and the tracker row walks to Awaiting Approval.
+        self._seed_tracker_row("lead-200")
+        r = self.client.post("/api/v1/approvals/enqueue",
+                             json=self._enqueue_body())
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["id"], "lead-200")
+        self.assertEqual(r.json()["cost_usd"], 0.046)
+        self.assertTrue(r.json()["tracker_updated"])
+        cards = self.client.get("/api/v1/approvals").json()
+        self.assertEqual(len(cards), 1)
+        row = next(x for x in self.client.get("/api/v1/tracker").json()
+                   if x["job_id"] == "lead-200")
+        self.assertEqual(row["status"], "Awaiting Approval")
+
+    def test_enqueue_card_survives_sidecar_restart(self) -> None:
+        # The queue is persistent: a fresh SidecarState over the same
+        # data dir still lists the enqueued card.
+        from hiremeorelse.sidecar import SidecarState, create_app
+        from fastapi.testclient import TestClient as _TC
+
+        self._seed_tracker_row("lead-201")
+        r = self.client.post("/api/v1/approvals/enqueue",
+                             json=self._enqueue_body("lead-201"))
+        self.assertEqual(r.status_code, 200, r.text)
+        state2 = SidecarState(db_path=self.state.db_path,
+                              data_dir=self.state.data_dir)
+        client2 = _TC(create_app(state2))
+        cards = client2.get("/api/v1/approvals").json()
+        self.assertEqual([c["id"] for c in cards], ["lead-201"])
+
+    def test_enqueue_not_ready_package_is_400(self) -> None:
+        r = self.client.post(
+            "/api/v1/approvals/enqueue",
+            json=self._enqueue_body("lead-202", status="manual_review"))
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"]["code"], "bad_enqueue")
+        self.assertEqual(self.client.get("/api/v1/approvals").json(), [])
+
+    def test_enqueue_duplicate_is_409(self) -> None:
+        r1 = self.client.post("/api/v1/approvals/enqueue",
+                              json=self._enqueue_body("lead-203"))
+        self.assertEqual(r1.status_code, 200, r1.text)
+        r2 = self.client.post("/api/v1/approvals/enqueue",
+                              json=self._enqueue_body("lead-203"))
+        self.assertEqual(r2.status_code, 409)
+        self.assertEqual(r2.json()["error"]["code"], "duplicate_card")
+
+    def test_enqueue_without_tracker_row_still_enqueues(self) -> None:
+        r = self.client.post("/api/v1/approvals/enqueue",
+                             json=self._enqueue_body("lead-204"))
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertFalse(r.json()["tracker_updated"])
+        self.assertEqual(len(self.client.get("/api/v1/approvals").json()), 1)
+
+    def test_approvals_return_contract_shape_the_ui_renders(self) -> None:
+        # Approval wiring (7 Dec 2026): the sidecar used to return the
+        # P3 presentation shape (card_id/job_summary), which the React
+        # Approvals page cannot render (it reads card.lead.title and
+        # card.diff.unchanged). It now returns the contract shape.
+        self.state.queue.add(make_card("lead-205"))
+        cards = self.client.get("/api/v1/approvals").json()
+        self.assertEqual(len(cards), 1)
+        card = cards[0]
+        self.assertEqual(card["id"], "lead-205")
+        self.assertEqual(card["lead"]["company"], "Acme Corp")
+        self.assertEqual(card["lead"]["title"], "Software Engineer")
+        self.assertEqual(card["lead"]["fit_score"], 82.0)
+        self.assertEqual(card["lead"]["fit_breakdown"]["role"], 12.0)
+        self.assertEqual(card["diff"]["added"], [])
+        self.assertEqual(card["diff"]["unchanged"], [])
+        self.assertTrue(card["verification"]["passed"])
+        self.assertIsNone(card["verification"]["reason"])
+        self.assertEqual(card["cost_usd"], 0.046)
+        self.assertFalse(card["diff_viewed"])
+        self.assertEqual(card["status"], "pending")
+        one = self.client.get("/api/v1/approvals/lead-205").json()
+        self.assertEqual(one["id"], "lead-205")
+
     def test_reject(self) -> None:
         self.state.queue.add(make_card("lead-009"))
         r = self.client.post("/api/v1/approvals/lead-009/reject",
@@ -268,6 +374,35 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(l2.status_code, 409)
         self.assertEqual(l2.json()["error"]["code"], "autonomy_not_proven")
 
+    def test_settings_heartbeat_times_written_to_heartbeat_json(self) -> None:
+        # Approval wiring (7 Dec 2026): PATCH /settings with
+        # heartbeat_times writes heartbeat.json (the file the scheduler
+        # reads), keeps per_day in sync, and GET reports the times.
+        import json as _json
+
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid",
+            "heartbeat_times": ["08:00", "20:00"],
+        })
+        self.assertEqual(ok.status_code, 200, ok.text)
+        self.assertEqual(ok.json()["heartbeat_times"], ["08:00", "20:00"])
+        self.assertEqual(ok.json()["heartbeat_per_day"], 2)
+        stored = _json.loads(
+            (self.state.data_dir / "heartbeat.json").read_text())
+        self.assertEqual(stored["times_per_day"], ["08:00", "20:00"])
+        got = self.client.get("/api/v1/settings").json()
+        self.assertEqual(got["heartbeat_times"], ["08:00", "20:00"])
+        self.assertEqual(got["heartbeat_per_day"], 2)
+        # A bad time is a 400, and the stored times are untouched.
+        bad = self.client.patch("/api/v1/settings", json={
+            "heartbeat_times": ["25:00"],
+        })
+        self.assertEqual(bad.status_code, 400)
+        stored = _json.loads(
+            (self.state.data_dir / "heartbeat.json").read_text())
+        self.assertEqual(stored["times_per_day"], ["08:00", "20:00"])
+
     def test_corrupt_preferences_reported_not_500(self) -> None:
         # Review fix (7 Dec 2026): a corrupt preferences file 500'd every
         # settings endpoint and a valid update was unrecoverable without
@@ -288,26 +423,63 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(ok.status_code, 200)
         self.assertTrue(ok.json()["configured"])
 
-    def test_corrupt_database_is_503(self) -> None:
-        # Review fix (7 Dec 2026): a corrupt DB 500'd while /health lied
-        # ok. Now both the tracker read and /health report 503.
+    def test_corrupt_database_is_quarantined_not_503(self) -> None:
+        # Approval wiring (7 Dec 2026): a corrupt DB used to 503 every
+        # endpoint with no way back short of hand-deleting the file.
+        # Now the corrupt file is renamed aside (never deleted), a
+        # fresh database takes its place, /health reports "degraded"
+        # with the quarantine path, and reads work again.
         from fastapi.testclient import TestClient as _TC
 
         import tempfile as _tf
 
         tmp = _tf.TemporaryDirectory()
         db_path = Path(tmp.name) / "corrupt.db"
-        db_path.write_bytes(b"this is not a sqlite database at all")
+        garbage = b"this is not a sqlite database at all"
+        db_path.write_bytes(garbage)
         state = SidecarState(db_path=db_path, data_dir=Path(tmp.name) / "data")
         client = _TC(create_app(state))
         try:
-            self.assertEqual(client.get("/api/v1/health").status_code, 503)
+            health = client.get("/api/v1/health")
+            self.assertEqual(health.status_code, 200)
+            self.assertEqual(health.json()["status"], "degraded")
+            quarantined = Path(health.json()["database_quarantined"])
+            self.assertTrue(quarantined.exists())
+            self.assertEqual(quarantined.read_bytes(), garbage)
+            self.assertEqual(quarantined.name[: len("corrupt.db.corrupt-")],
+                             "corrupt.db.corrupt-")
             r = client.get("/api/v1/tracker")
-            self.assertEqual(r.status_code, 503)
-            self.assertEqual(r.json()["error"]["code"], "database_unavailable")
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.json(), [])
+            # The original path is a fresh, working database now.
+            self.assertTrue(db_path.exists())
+            self.assertEqual(client.get("/api/v1/health").json()["status"],
+                             "degraded")
         finally:
             client.close()
             tmp.cleanup()
+
+    def test_locked_database_is_not_quarantined(self) -> None:
+        # A locked database is NOT corruption: the file must never be
+        # renamed, and startup must not fail — the queue just starts
+        # empty and records the load failure.
+        import sqlite3 as _sqlite3
+
+        conn = self.state.connect()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            state2 = SidecarState(db_path=self.state.db_path,
+                                  data_dir=self.state.data_dir)
+        finally:
+            conn.rollback()
+            conn.close()
+        self.assertIsNone(state2.db_quarantined)
+        self.assertTrue(state2.queue.load_errors)
+        self.assertEqual(
+            [p for p in Path(self._tmp.name).glob("*.corrupt-*")], [])
+        # Once the lock clears, the same state reads the database.
+        rows = state2.tracker_rows()
+        self.assertEqual(rows, [])
 
     def test_master_resume_reupload_replaces_first(self) -> None:
         # Review fix (7 Dec 2026): the old code always INSERTed a new

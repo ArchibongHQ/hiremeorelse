@@ -423,6 +423,77 @@ class ApprovalCard:
             "decided_at": self.decided_at,
         }
 
+    def to_storage_dict(self) -> dict:
+        """Full card state for the SQLite store (queue persistence).
+
+        Unlike :meth:`to_dict` (the API presentation shape), this
+        keeps everything needed to rebuild the card after a restart —
+        including the LaTeX sources, without which Edit-after-restart
+        would have nothing to edit, and ``diff_viewed_at``.
+        """
+        return {
+            "card_id": self.card_id,
+            "company": self.company,
+            "title": self.title,
+            "location": self.location,
+            "work_mode": self.work_mode,
+            "source": self.source,
+            "source_url": self.source_url,
+            "date_posted": self.date_posted,
+            "fit": self.fit.to_dict() if self.fit else None,
+            "diff": self.diff,
+            "cover_letter_preview": self.cover_letter_preview,
+            "resume_latex": self.resume_latex,
+            "cover_letter_latex": self.cover_letter_latex,
+            "verification": self.verification.to_dict() if self.verification else None,
+            "cost_usd": self.cost_usd,
+            "status": self.status,
+            "diff_viewed": self.diff_viewed,
+            "diff_viewed_at": self.diff_viewed_at,
+            "rejection_reason": self.rejection_reason,
+            "decided_at": self.decided_at,
+        }
+
+    @classmethod
+    def from_storage_dict(cls, data: dict) -> "ApprovalCard":
+        """Rebuild a card from :meth:`to_storage_dict` output.
+
+        Raises :class:`ApprovalError` when the stored dict is missing
+        its id or carries an unknown status — the caller (the queue)
+        records that and skips the row rather than inventing a card.
+        """
+        card_id = data.get("card_id")
+        if not card_id:
+            raise ApprovalError("stored card has no card_id")
+        fit_data = data.get("fit")
+        fit = FitBreakdown(**fit_data) if isinstance(fit_data, dict) else None
+        ver_data = data.get("verification")
+        verification = (
+            VerificationBadge(**ver_data) if isinstance(ver_data, dict) else None
+        )
+        return cls(
+            card_id=str(card_id),
+            company=str(data.get("company") or ""),
+            title=str(data.get("title") or ""),
+            location=str(data.get("location") or ""),
+            work_mode=str(data.get("work_mode") or ""),
+            source=str(data.get("source") or ""),
+            source_url=str(data.get("source_url") or ""),
+            date_posted=str(data.get("date_posted") or ""),
+            fit=fit,
+            diff=diff_from_p2(data.get("diff")),
+            cover_letter_preview=str(data.get("cover_letter_preview") or ""),
+            resume_latex=str(data.get("resume_latex") or ""),
+            cover_letter_latex=str(data.get("cover_letter_latex") or ""),
+            verification=verification,
+            cost_usd=float(data.get("cost_usd") or 0.0),
+            status=str(data.get("status") or "pending"),
+            diff_viewed=bool(data.get("diff_viewed", False)),
+            diff_viewed_at=str(data.get("diff_viewed_at") or ""),
+            rejection_reason=str(data.get("rejection_reason") or ""),
+            decided_at=str(data.get("decided_at") or ""),
+        )
+
     # -- actions --------------------------------------------------------
     def mark_diff_viewed(self) -> None:
         """Record that the user reviewed the side-by-side diff."""
@@ -532,15 +603,65 @@ class ApprovalQueue:
 
     No card blocks another. ``pending()`` is the work list; approved /
     rejected cards stay recorded until explicitly removed.
+
+    Persistence (7 Dec 2026): pass a ``store`` (duck-typed:
+    ``load_all() -> list[dict]``, ``save(storage_dict)``,
+    ``delete(card_id)`` — see ``hiremeorelse.db.ApprovalCardStore``)
+    and every mutation is written through to SQLite, so the queue
+    survives a sidecar restart. With no store the queue is RAM-only,
+    as before. Stored rows that cannot be rebuilt are skipped and
+    recorded in :attr:`load_errors`, never invented.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, store=None) -> None:
         self._cards: dict[str, ApprovalCard] = {}
+        self.store = store
+        self.load_errors: list[str] = []
+        if store is not None:
+            # The queue must never kill startup: a store that cannot be
+            # read right now (locked database, transient I/O) leaves
+            # the queue empty and records the failure. A corrupt store
+            # file is quarantined by the store's own connect path
+            # before this runs, so "cannot load" here is never
+            # corruption being silently swallowed.
+            try:
+                stored = store.load_all()
+            except Exception as exc:  # noqa: BLE001 - recorded, not raised
+                self.load_errors.append(
+                    f"queue store failed to load: {exc}")
+                stored = []
+            for data in stored:
+                try:
+                    card = ApprovalCard.from_storage_dict(data)
+                except (ApprovalError, KeyError, TypeError, ValueError) as exc:
+                    self.load_errors.append(
+                        f"skipped stored card {data.get('card_id', '?')!r}: {exc}"
+                    )
+                    continue
+                self._cards[card.card_id] = card
+            self.load_errors.extend(getattr(store, "load_errors", []) or [])
+
+    def _save(self, card: ApprovalCard) -> None:
+        if self.store is not None:
+            self.store.save(card.to_storage_dict())
+
+    def _delete(self, card_id: str) -> None:
+        if self.store is not None:
+            self.store.delete(card_id)
 
     def add(self, card: ApprovalCard) -> None:
         if card.card_id in self._cards:
             raise ApprovalError(f"card {card.card_id} is already in the queue")
         self._cards[card.card_id] = card
+        self._save(card)
+
+    def remove(self, card_id: str) -> None:
+        """Drop a card from the queue (and the store, when present)."""
+        try:
+            del self._cards[card_id]
+        except KeyError:
+            raise ApprovalError(f"no card {card_id!r} in the queue") from None
+        self._delete(card_id)
 
     def get(self, card_id: str) -> ApprovalCard:
         try:
@@ -556,6 +677,43 @@ class ApprovalQueue:
 
     def __len__(self) -> int:
         return len(self._cards)
+
+    # -- persisted actions ------------------------------------------------
+    # These wrap the card's own methods and write the result through
+    # to the store, so a decision made through the queue can never be
+    # lost to a restart. Callers that mutate a card directly must call
+    # ``save(card)`` themselves (the sidecar uses these methods).
+
+    def save(self, card: ApprovalCard) -> None:
+        """Persist one card's current state (after a direct mutation)."""
+        if card.card_id not in self._cards:
+            raise ApprovalError(f"no card {card.card_id!r} in the queue")
+        self._save(card)
+
+    def mark_diff_viewed(self, card_id: str) -> ApprovalCard:
+        card = self.get(card_id)
+        card.mark_diff_viewed()
+        self._save(card)
+        return card
+
+    def approve(self, card_id: str) -> ApprovalDecision:
+        card = self.get(card_id)
+        decision = card.approve()
+        self._save(card)
+        return decision
+
+    def reject(self, card_id: str, reason: str = "") -> ApprovalDecision:
+        card = self.get(card_id)
+        decision = card.reject(reason)
+        self._save(card)
+        return decision
+
+    def update_card(self, card_id: str, **kwargs) -> ApprovalCard:
+        """Apply :meth:`ApprovalCard.update_materials` and persist."""
+        card = self.get(card_id)
+        card.update_materials(**kwargs)
+        self._save(card)
+        return card
 
     def approve_batch(self, card_ids: list[str]) -> list[ApprovalDecision]:
         """Batch-approve several cards at once.
@@ -585,4 +743,7 @@ class ApprovalQueue:
             raise DiffNotReviewedError(
                 "batch approval refused; no card was approved", problems
             )
-        return [card.approve() for card in cards]
+        decisions = [card.approve() for card in cards]
+        for card in cards:
+            self._save(card)
+        return decisions

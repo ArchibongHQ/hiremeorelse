@@ -222,6 +222,62 @@ class TestHeartbeatConfig(unittest.TestCase):
         config = HeartbeatConfig()
         self.assertEqual(len(config.times_per_day), 5)
 
+    def test_save_writes_times_and_round_trips(self):
+        # Approval wiring (7 Dec 2026): the Settings writer for
+        # heartbeat times. Save -> reload reads the same times.
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            config = HeartbeatConfig(
+                times_per_day=["08:00", "20:00"], data_dir=tmp)
+            path = config.save()
+            self.assertTrue(path.exists())
+            reloaded = HeartbeatConfig.from_env_and_file(data_dir=tmp)
+            self.assertEqual(reloaded.times_per_day, ["08:00", "20:00"])
+
+    def test_save_never_writes_the_smtp_password(self):
+        # The password lives in the env var only, even when set.
+        import json
+        import os
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {"HIREMEORELSE_SMTP_PASSWORD": "s3cret"}):
+                config = HeartbeatConfig(
+                    times_per_day=["08:00"], data_dir=tmp)
+                path = config.save()
+            stored = json.loads(path.read_text())
+            self.assertNotIn("s3cret", path.read_text())
+            self.assertNotIn("smtp_password", stored)
+            self.assertNotIn("password", stored)
+
+    def test_save_preserves_other_fields(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            first = HeartbeatConfig(
+                to_address="peter@example.com", smtp_host="smtp.example.com",
+                times_per_day=["07:00"], data_dir=tmp)
+            first.save()
+            second = HeartbeatConfig.from_env_and_file(data_dir=tmp)
+            second.times_per_day = ["09:00", "18:00"]
+            second.save()
+            stored = json.loads((Path(tmp) / "heartbeat.json").read_text())
+            self.assertEqual(stored["to_address"], "peter@example.com")
+            self.assertEqual(stored["smtp_host"], "smtp.example.com")
+            self.assertEqual(stored["times_per_day"], ["09:00", "18:00"])
+
+    def test_save_refuses_bad_times(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            config = HeartbeatConfig(times_per_day=["25:00"], data_dir=tmp)
+            with self.assertRaises(HeartbeatError):
+                config.save()
+
 
 if __name__ == "__main__":
     unittest.main()

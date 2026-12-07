@@ -23,6 +23,12 @@ WEEKLY_MEASURE_HIGH = 50
 HEARTBEAT_MIN_PER_DAY = 1
 HEARTBEAT_MAX_PER_DAY = 5
 
+# Default heartbeat times (D11). Duplicated from
+# heartbeat.DEFAULT_HEARTBEAT_TIMES, which is canonical — config must
+# not import the heartbeat package (it pulls in the MCP store), so the
+# five values live here too and must match.
+DEFAULT_HEARTBEAT_TIMES = ("07:00", "10:00", "13:00", "16:00", "19:00")
+
 # Freshness rings (D4, as refined: <24h first, then 1-7d, then 8-30d manual).
 AUTO_QUEUE_MAX_AGE_DAYS = 7
 MANUAL_BROWSE_MAX_AGE_DAYS = 30
@@ -49,6 +55,15 @@ class Preferences:
     weekly_measure_high: int = WEEKLY_MEASURE_HIGH
     # D11: heartbeat digests per day, configurable 1-5.
     heartbeat_per_day: int = 5
+    # D11: the local times the digests go out (1-5 HH:MM values). The
+    # times list IS the schedule — the scheduler sends at these times.
+    # Written through to heartbeat.json by the sidecar so the
+    # scheduler actually uses them (before this, nothing wrote the
+    # times anywhere: heartbeat.json was read-only). The sidecar keeps
+    # heartbeat_per_day in sync with len(heartbeat_times) on save, so
+    # the count and the schedule cannot drift apart.
+    heartbeat_times: list[str] = field(
+        default_factory=lambda: list(DEFAULT_HEARTBEAT_TIMES))
     # D9: LLM budget cap in USD; reaching it is a hard stop (see llm.py).
     llm_budget_usd_per_day: float = 5.0
     # D9: provider + model are supplied, never hardcoded.
@@ -85,6 +100,25 @@ class Preferences:
                 f"heartbeat_per_day must be between {HEARTBEAT_MIN_PER_DAY} "
                 f"and {HEARTBEAT_MAX_PER_DAY}"
             )
+        if not isinstance(self.heartbeat_times, list) or not all(
+            isinstance(t, str) for t in self.heartbeat_times
+        ):
+            raise ConfigError("heartbeat_times must be a list of HH:MM strings")
+        if not (HEARTBEAT_MIN_PER_DAY <= len(self.heartbeat_times) <= HEARTBEAT_MAX_PER_DAY):
+            raise ConfigError(
+                f"heartbeat_times must hold {HEARTBEAT_MIN_PER_DAY}-"
+                f"{HEARTBEAT_MAX_PER_DAY} times, got {len(self.heartbeat_times)}"
+            )
+        for time_text in self.heartbeat_times:
+            try:
+                hour, minute = time_text.split(":")
+                hour_i, minute_i = int(hour), int(minute)
+            except ValueError:
+                raise ConfigError(
+                    f"bad heartbeat time {time_text!r}; use HH:MM") from None
+            if not (0 <= hour_i <= 23 and 0 <= minute_i <= 59):
+                raise ConfigError(
+                    f"bad heartbeat time {time_text!r}; use HH:MM")
         if self.llm_budget_usd_per_day < 0:
             raise ConfigError("llm_budget_usd_per_day must be >= 0")
         if self.autonomy_level not in ("L1", "L2", "L3"):
@@ -112,6 +146,7 @@ class Preferences:
             "weekly_measure_low": self.weekly_measure_low,
             "weekly_measure_high": self.weekly_measure_high,
             "heartbeat_per_day": self.heartbeat_per_day,
+            "heartbeat_times": list(self.heartbeat_times),
             "llm_budget_usd_per_day": self.llm_budget_usd_per_day,
             "llm_provider": self.llm_provider,
             "llm_model": self.llm_model,

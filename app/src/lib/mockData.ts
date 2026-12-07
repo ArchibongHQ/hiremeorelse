@@ -70,7 +70,8 @@ export const MOCK_SOURCES: SourceHealth[] = [
 export const MOCK_SETTINGS: Settings = {
   roles: ["Software Engineer", "Backend Engineer"], locations: ["Remote", "Lagos, Nigeria"],
   seniority: "mid", salary_min: 50000, salary_currency: "USD", daily_cap: 100,
-  heartbeat_per_day: 5, llm_budget_usd_per_day: 5.0,
+  heartbeat_per_day: 5, heartbeat_times: ["07:00", "10:00", "13:00", "16:00", "19:00"],
+  llm_budget_usd_per_day: 5.0,
   llm_provider: "anthropic", llm_model: "", llm_key_present: false,
   cli_backend: null, autonomy_level: "L1",
 };
