@@ -49,6 +49,12 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install Linux system libraries (Tauri prerequisites)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
       - name: Install frontend dependencies
         working-directory: app
         run: npm ci
@@ -58,9 +64,11 @@ jobs:
         run: npm run build
 
       - name: Build sidecar binary
-        run: python -m pip install pyinstaller && pyinstaller --onefile --name hiremeorelse-sidecar hiremeorelse/sidecar.py
+        shell: bash
+        run: python -m pip install ".[sidecar]" pyinstaller && pyinstaller --onefile --name hiremeorelse-sidecar hiremeorelse/sidecar.py
 
       - name: Copy sidecar into Tauri resources
+        shell: bash
         run: mkdir -p src-tauri/resources && cp dist/hiremeorelse-sidecar src-tauri/resources/ || cp dist/hiremeorelse-sidecar.exe src-tauri/resources/
 
       - name: Install Tauri CLI
