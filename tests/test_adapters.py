@@ -79,8 +79,12 @@ class TestAshby(unittest.TestCase):
 
     def test_fetch_dotted_slug(self):
         # Ashby board slugs can contain dots (kraken.com, mistral.ai):
-        # the slug is a path segment, not a hostname, so it is passed
-        # through verbatim — nothing in the adapter rejects ".".
+        # the slug is a path segment, not a hostname, so
+        # validate_board_field allows dots for Ashby (allow_dot=True) —
+        # a dot in a path segment cannot break out of the host. (An
+        # earlier adapter-fix note wrongly claimed no validator exists;
+        # the validator is discovery/http_client.py::validate_board_field,
+        # and this test failed on it until the allow_dot fix landed.)
         payload = json.dumps({"jobs": [{
             "id": "1", "title": "Engineer", "companyName": "Kraken",
             "location": "Remote", "workplaceType": "Remote",
