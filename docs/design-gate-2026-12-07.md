@@ -4,6 +4,16 @@
 
 ## Verdict: GATE: OPEN (exit 1)
 
+> **Update — 7 Dec 2026 ~20:30 WAT: GATE: DONE (exit 0).** PR #25 fixed
+> the 27 FAILs (0 FAILs remain) and the CANNOT-CHECK groups were closed
+> with written waivers, decided by Peter's delegation ("decide what's
+> best … get it done and close out"). See
+> `docs/design-gate-waivers.md` (rationale per group) and
+> `docs/design-gate-waivers.json` (machine-readable, passed to the gate
+> as `--waivers`). The gate was re-run over the same target with the
+> waivers file: verdict `DONE`, exit 0. The OPEN verdict below is the
+> record of the 7 Dec ~10:15 WAT run, kept as history.
+
 Run 7 Dec 2026 ~10:15 WAT by the comms + deployment slice, with the
 Design Taste gate scripts as measurement only (checkers report, they
 never fix — nothing was edited in place):
