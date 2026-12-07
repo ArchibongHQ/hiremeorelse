@@ -146,6 +146,42 @@ class HeartbeatConfig:
             if not (0 <= hour_i <= 23 and 0 <= minute_i <= 59):
                 raise HeartbeatError(f"bad heartbeat time {time_text!r}; use HH:MM")
 
+    def save(self) -> Path:
+        """Write the non-secret settings to ``heartbeat.json``.
+
+        This is the Settings writer the heartbeat path was missing:
+        the sidecar PATCH /settings calls it when ``heartbeat_times``
+        changes, so the scheduler actually sends at the configured
+        times. The write is atomic (a torn file used to reset the
+        schedule silently) and preserves any fields already in the
+        file. The SMTP password is NEVER written here — it lives in
+        the environment only.
+        """
+        from hiremeorelse.atomic import atomic_write_json
+
+        self.validate_times()
+        data_dir = Path(self.data_dir).expanduser()
+        data_dir.mkdir(parents=True, exist_ok=True)
+        config_file = data_dir / "heartbeat.json"
+        existing: dict = {}
+        try:
+            loaded = json.loads(config_file.read_text())
+            if isinstance(loaded, dict):
+                existing = loaded
+        except (OSError, json.JSONDecodeError):
+            existing = {}
+        merged = {
+            **existing,
+            "to_address": self.to_address,
+            "from_address": self.from_address,
+            "smtp_host": self.smtp_host,
+            "smtp_port": self.smtp_port,
+            "smtp_user": self.smtp_user,
+            "times_per_day": list(self.times_per_day),
+        }
+        atomic_write_json(config_file, merged)
+        return config_file
+
 
 # --- digest ---------------------------------------------------------------
 

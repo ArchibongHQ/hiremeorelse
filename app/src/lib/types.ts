@@ -88,7 +88,8 @@ export interface DashboardSummary {
 export interface Settings {
   roles: string[]; locations: string[]; seniority: "entry" | "junior" | "mid" | "senior";
   salary_min: number | null; salary_currency: string; daily_cap: number;
-  heartbeat_per_day: number; llm_budget_usd_per_day: number;
+  heartbeat_per_day: number; heartbeat_times: string[];
+  llm_budget_usd_per_day: number;
   llm_provider: string; llm_model: string; llm_key_present: boolean;
   cli_backend: string | null; autonomy_level: "L1" | "L2" | "L3";
 }

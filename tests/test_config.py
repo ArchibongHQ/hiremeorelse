@@ -24,6 +24,27 @@ class TestPreferences(unittest.TestCase):
         self.assertEqual(prefs.heartbeat_per_day, 5)
         self.assertEqual(prefs.autonomy_level, "L1")
 
+    def test_heartbeat_times_default_is_five(self):
+        prefs = Preferences(**valid_kwargs())
+        self.assertEqual(
+            prefs.heartbeat_times, ["07:00", "10:00", "13:00", "16:00", "19:00"])
+
+    def test_heartbeat_times_custom_ok(self):
+        prefs = Preferences(**valid_kwargs(heartbeat_times=["08:00", "20:00"]))
+        self.assertEqual(prefs.heartbeat_times, ["08:00", "20:00"])
+        self.assertIn("heartbeat_times", prefs.to_dict())
+
+    def test_heartbeat_times_bad_format_rejected(self):
+        for bad in (["7am"], ["25:00"], ["07:60"], ["07:00", "not-a-time"]):
+            with self.assertRaises(ConfigError, msg=str(bad)):
+                Preferences(**valid_kwargs(heartbeat_times=bad))
+
+    def test_heartbeat_times_count_rejected(self):
+        with self.assertRaises(ConfigError):
+            Preferences(**valid_kwargs(heartbeat_times=[]))
+        with self.assertRaises(ConfigError):
+            Preferences(**valid_kwargs(heartbeat_times=["07:00"] * 6))
+
     def test_daily_cap_100_allowed(self):
         self.assertEqual(Preferences(**valid_kwargs(daily_cap=100)).daily_cap, 100)
 

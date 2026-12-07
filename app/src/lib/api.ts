@@ -126,13 +126,21 @@ export class MockApi implements ApiClient {
     if (patch.heartbeat_per_day !== undefined && (patch.heartbeat_per_day < 1 || patch.heartbeat_per_day > 5)) {
       throw new Error("heartbeat_per_day must be between 1 and 5");
     }
+    if (patch.heartbeat_times !== undefined) {
+      const ok = patch.heartbeat_times.length >= 1 && patch.heartbeat_times.length <= 5
+        && patch.heartbeat_times.every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t));
+      if (!ok) throw new Error("heartbeat_times must hold 1–5 HH:MM times");
+      patch = { ...patch, heartbeat_per_day: patch.heartbeat_times.length };
+    }
     Object.assign(this.settings, patch);
     return structuredClone(this.settings);
   }
 }
 
 export function createApi(): ApiClient {
-  // Default is mock: the scaffold runs with no backend. Set
-  // VITE_HME_API=sidecar for the real desktop app.
-  return import.meta.env.VITE_HME_API === "sidecar" ? new SidecarApi() : new MockApi();
+  // Default is the real sidecar: the desktop app spawns it on startup
+  // and the build never sets VITE_HME_API, so an unset variable must
+  // mean "real backend", not "demo data". Mock is an explicit dev/demo
+  // opt-in only: VITE_HME_API=mock.
+  return import.meta.env.VITE_HME_API === "mock" ? new MockApi() : new SidecarApi();
 }

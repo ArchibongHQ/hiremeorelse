@@ -759,6 +759,21 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
         settings["llm_key_present"] = bool(
             os.environ.get("HIREMEORELSE_LLM_API_KEY")
         )
+        # Heartbeat times: heartbeat.json is the scheduler's source of
+        # truth when it exists (the Settings writer keeps it in sync);
+        # otherwise the preferences value, which shares the default.
+        # The count is derived from the times list — the two can never
+        # drift apart in what this endpoint reports.
+        hb_path = st.data_dir / "heartbeat.json"
+        if hb_path.exists():
+            try:
+                raw = json.loads(hb_path.read_text())
+                times = raw.get("times_per_day") if isinstance(raw, dict) else None
+                if isinstance(times, list) and times:
+                    settings["heartbeat_times"] = list(times)
+                    settings["heartbeat_per_day"] = len(times)
+            except (OSError, ValueError):
+                pass  # corrupt heartbeat.json: keep the preferences value
         return settings
 
     @app.patch("/api/v1/settings")
@@ -769,10 +784,26 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
                          "L2/L3 unlock only after Phase 3 Tier A proof is recorded.")
         current = st.load_preferences()["preferences"] or {}
         merged = {**current, **body}
+        # The times list IS the schedule (D11): the count follows it,
+        # so the two cannot drift apart.
+        if isinstance(body.get("heartbeat_times"), list):
+            merged["heartbeat_per_day"] = len(body["heartbeat_times"])
         try:
             saved = st.save_preferences(merged)
         except ConfigError as exc:
             raise _error(400, "bad_settings", str(exc)) from exc
+        # Write the times through to heartbeat.json, the file the
+        # scheduler actually reads — preferences.json alone never
+        # changed the send times.
+        if "heartbeat_times" in body:
+            from heartbeat.heartbeat import HeartbeatConfig, HeartbeatError
+
+            try:
+                hb = HeartbeatConfig.from_env_and_file(st.data_dir)
+                hb.times_per_day = list(saved["heartbeat_times"])
+                hb.save()
+            except HeartbeatError as exc:
+                raise _error(400, "bad_settings", str(exc)) from exc
         saved["configured"] = True
         return saved
 

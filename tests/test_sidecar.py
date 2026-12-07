@@ -374,6 +374,35 @@ class TestSidecar(unittest.TestCase):
         self.assertEqual(l2.status_code, 409)
         self.assertEqual(l2.json()["error"]["code"], "autonomy_not_proven")
 
+    def test_settings_heartbeat_times_written_to_heartbeat_json(self) -> None:
+        # Approval wiring (7 Dec 2026): PATCH /settings with
+        # heartbeat_times writes heartbeat.json (the file the scheduler
+        # reads), keeps per_day in sync, and GET reports the times.
+        import json as _json
+
+        ok = self.client.patch("/api/v1/settings", json={
+            "roles": ["Software Engineer"], "locations": ["Remote"],
+            "seniority": "mid",
+            "heartbeat_times": ["08:00", "20:00"],
+        })
+        self.assertEqual(ok.status_code, 200, ok.text)
+        self.assertEqual(ok.json()["heartbeat_times"], ["08:00", "20:00"])
+        self.assertEqual(ok.json()["heartbeat_per_day"], 2)
+        stored = _json.loads(
+            (self.state.data_dir / "heartbeat.json").read_text())
+        self.assertEqual(stored["times_per_day"], ["08:00", "20:00"])
+        got = self.client.get("/api/v1/settings").json()
+        self.assertEqual(got["heartbeat_times"], ["08:00", "20:00"])
+        self.assertEqual(got["heartbeat_per_day"], 2)
+        # A bad time is a 400, and the stored times are untouched.
+        bad = self.client.patch("/api/v1/settings", json={
+            "heartbeat_times": ["25:00"],
+        })
+        self.assertEqual(bad.status_code, 400)
+        stored = _json.loads(
+            (self.state.data_dir / "heartbeat.json").read_text())
+        self.assertEqual(stored["times_per_day"], ["08:00", "20:00"])
+
     def test_corrupt_preferences_reported_not_500(self) -> None:
         # Review fix (7 Dec 2026): a corrupt preferences file 500'd every
         # settings endpoint and a valid update was unrecoverable without
