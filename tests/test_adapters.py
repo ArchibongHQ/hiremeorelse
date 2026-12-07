@@ -160,6 +160,56 @@ class TestRecruitee(unittest.TestCase):
         self.assertEqual(jobs[0].salary_raw, "60000 - 80000 - EUR")
         self.assertEqual(jobs[0].posted_at.day, 7)
 
+    def _offer(self, **overrides):
+        offer = {
+            "id": 1, "title": "Engineer", "location": "Berlin, Germany",
+            "careers_url": "https://x.recruitee.com/o/engineer",
+            "created_at": "2026-12-07T07:00:00Z",
+            "description": "Build things.",
+        }
+        offer.update(overrides)
+        return {"offers": [offer]}
+
+    def test_parse_bool_remote(self):
+        # Live feed: `remote` is a bool on every offer (219 True / 590
+        # False on the tgs board, 7 Dec 2026). It must not reach
+        # normalise_work_mode as text (bool has no .strip()).
+        jobs = recruitee.parse(self._offer(remote=True),
+                               {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "remote")
+
+    def test_parse_bool_remote_false_falls_back(self):
+        jobs = recruitee.parse(self._offer(remote=False),
+                               {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "unknown")  # Berlin, no signal
+
+    def test_parse_bool_hybrid_and_on_site(self):
+        jobs = recruitee.parse(self._offer(remote=False, hybrid=True),
+                               {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "hybrid")
+        jobs = recruitee.parse(
+            self._offer(remote=False, hybrid=False, on_site=True),
+            {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "onsite")
+
+    def test_parse_remote_beats_location_text(self):
+        jobs = recruitee.parse(
+            self._offer(remote=True, location="On-site in Berlin"),
+            {"slug": "tgs", "company": "TransPerfect"})
+        self.assertEqual(jobs[0].work_mode, "remote")
+
+
+class TestNormaliseWorkMode(unittest.TestCase):
+    def test_bool_input(self):
+        from discovery.models import normalise_work_mode
+        self.assertEqual(normalise_work_mode(True), "remote")
+        self.assertEqual(normalise_work_mode(False), "unknown")
+
+    def test_non_string_input_is_unknown(self):
+        from discovery.models import normalise_work_mode
+        self.assertEqual(normalise_work_mode({"city": "Berlin"}), "unknown")
+        self.assertEqual(normalise_work_mode(None), "unknown")
+
 
 class TestPersonio(unittest.TestCase):
     def test_parse_xml(self):
