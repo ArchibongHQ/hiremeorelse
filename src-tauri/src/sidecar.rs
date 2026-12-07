@@ -57,6 +57,20 @@ pub(crate) fn sidecar_token() -> Option<String> {
     None
 }
 
+/// Telegram bot token, best-effort, from the OS keychain.
+///
+/// The Rust backend injects the token into the sidecar child process
+/// environment at spawn, so the sidecar can send Telegram messages
+/// without the token ever touching a file, SQLite, or the frontend.
+/// The child inherits the environment (never the command line — a
+/// token on the command line would show up in `ps`), the same
+/// precedent as the localhost token above. Missing/unavailable means
+/// "not linked": the sidecar simply has no token until the user links
+/// a bot in Settings.
+pub(crate) fn telegram_token_from_keychain() -> Option<String> {
+    crate::keychain::key_for_sidecar("telegram").ok()
+}
+
 pub struct SidecarHandle {
     child: tokio::process::Child,
 }
@@ -106,6 +120,12 @@ pub async fn start_sidecar(app: &tauri::AppHandle) -> Result<(), String> {
     // sidecar through its environment. The Python side reads the
     // token from the env var only — never from a file.
     inject_keychain_secret(&mut cmd, "whatsapp", "HIREMEORELSE_WHATSAPP_TOKEN");
+    // Telegram: hand the keychain-stored bot token to the sidecar
+    // through the environment (inherited, never on the command line).
+    // The sidecar keeps it in process memory only.
+    if let Some(token) = telegram_token_from_keychain() {
+        cmd.env("HIREMEORELSE_TELEGRAM_BOT_TOKEN", token);
+    }
 
     let child = cmd
         .spawn()

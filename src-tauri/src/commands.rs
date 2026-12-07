@@ -27,6 +27,41 @@ pub async fn sidecar_health() -> Result<serde_json::Value, String> {
         .map_err(|e| format!("bad health response: {e}"))
 }
 
+/// Telegram link handshake (opt-in channel, independent of email).
+///
+/// The frontend calls this AFTER storing the bot token with
+/// `keychain_set("telegram", token)`. Rust reads the token back from
+/// the OS keychain (the frontend never sees it again) and hands it to
+/// the sidecar over the loopback channel only, together with the chat
+/// ID — the sidecar verifies the token with getMe, proves delivery
+/// with a test message, and holds the token in process memory only.
+/// The token never appears in a log, a file, or a frontend response.
+#[tauri::command]
+pub async fn telegram_handshake(chat_id: String) -> Result<serde_json::Value, String> {
+    let token = crate::keychain::key_for_sidecar("telegram")?;
+    let client = reqwest::Client::new();
+    let resp = client
+        .post(format!("{SIDECAR_BASE_URL}/api/v1/telegram/link"))
+        .json(&serde_json::json!({"token": token, "chat_id": chat_id}))
+        .send()
+        .await
+        .map_err(|e| format!("sidecar unreachable: {e}"))?;
+    let status = resp.status();
+    let body: serde_json::Value = resp
+        .json()
+        .await
+        .map_err(|e| format!("bad link response: {e}"))?;
+    if !status.is_success() {
+        let message = body
+            .get("detail")
+            .and_then(|d| d.get("message"))
+            .and_then(|m| m.as_str())
+            .unwrap_or("Telegram link failed");
+        return Err(message.to_string());
+    }
+    Ok(body)
+}
+
 /// Open an apply URL in the user's default browser. Used for Tier C
 /// (Workable) handoff and for any manual-submission-required application:
 /// the tailored PDF is pre-downloaded first (P3 handoff), then this opens
