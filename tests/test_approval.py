@@ -79,6 +79,34 @@ class TestApprovalCardActions(unittest.TestCase):
         self.assertIn("Verification failed", str(ctx.exception))
         self.assertEqual(card.status, "pending")
 
+    def test_approve_refused_when_no_verification_badge(self):
+        # Review fix (7 Dec 2026): a card with NO badge at all used to be
+        # approvable. No badge means P2 verification never ran.
+        card = make_card()
+        card.verification = None
+        with self.assertRaises(ValueError) as ctx:
+            card.approve()
+        self.assertIn("no verification badge", str(ctx.exception))
+        self.assertEqual(card.status, "pending")
+
+    def test_simulated_verification_badge_says_so(self):
+        # Review fix (7 Dec 2026): a passed badge claimed "PDF verified"
+        # even when no PDF was compiled (simulated extraction).
+        from tailoring.pipeline import TailoringPackage
+
+        badge = verification_badge_from_p2(TailoringPackage(
+            status="ready_for_approval", verification_passed=True,
+            compiled=False, compile_tool="none",
+        ))
+        self.assertTrue(badge.passed)
+        self.assertNotIn("PDF verified", badge.text)
+        self.assertIn("simulated extraction", badge.text)
+        compiled_badge = verification_badge_from_p2(TailoringPackage(
+            status="ready_for_approval", verification_passed=True,
+            compiled=True, compile_tool="pdflatex",
+        ))
+        self.assertEqual(compiled_badge.text, "PDF verified for ATS text extraction")
+
     def test_job_summary_shape(self):
         card = make_card()
         summary = card.job_summary()

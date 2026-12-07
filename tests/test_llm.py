@@ -16,6 +16,7 @@ from hiremeorelse.llm import (
     HttpOpenAICompatibleClient,
     LLMError,
     LLMResponse,
+    build_llm_client,
 )
 
 
@@ -160,6 +161,72 @@ class TestCliBackend(unittest.TestCase):
         CliLlmClient("codex", opt_in=True, runner=runner).complete("my prompt")
         self.assertEqual(seen["prompt"], "my prompt")
         self.assertIn("codex", seen["argv"][0])
+
+
+class TestBuildLlmClient(unittest.TestCase):
+    """Review fix (7 Dec 2026): the daily budget cap existed only in
+    tests — nothing in production read Preferences.llm_budget_usd_per_day
+    and a directly built client defaulted to an infinite budget."""
+
+    def _prefs(self, provider="openai", model="gpt-4o-mini", budget=5.0):
+        from hiremeorelse.config import Preferences
+
+        return Preferences(
+            roles=["Software Engineer"], locations=["Remote"],
+            llm_provider=provider, llm_model=model,
+            llm_budget_usd_per_day=budget,
+        )
+
+    def test_factory_wires_the_preference_budget(self):
+        client = build_llm_client(
+            self._prefs(), api_key="k-test", transport=fake_transport_ok,
+            rate_per_1k_usd=1.0)
+        self.assertEqual(client.ledger.daily_budget_usd, 5.0)
+        self.assertNotEqual(client.ledger.daily_budget_usd, float("inf"))
+
+    def test_factory_budget_hard_stop_makes_no_call(self):
+        seen = []
+        client = build_llm_client(
+            self._prefs(budget=0.01), api_key="k-test",
+            transport=lambda *a: seen.append(a) or fake_transport_ok(*a),
+            rate_per_1k_usd=1.0)
+        client.ledger.spent_today_usd = 0.01
+        with self.assertRaises(BudgetCapExceeded):
+            client.complete("hello")
+        self.assertEqual(seen, [])
+
+    def test_factory_cli_needs_opt_in_and_counts_calls(self):
+        with self.assertRaises(CliBackendNotOptedIn):
+            build_llm_client(self._prefs(provider="claude", model="claude"))
+        client = build_llm_client(
+            self._prefs(provider="claude", model="claude"), opt_in_cli=True)
+        self.assertIsInstance(client, CliLlmClient)
+        self.assertEqual(client.calls_today, 0)
+
+    def test_cli_call_cap_enforced(self):
+        client = CliLlmClient(
+            "codex", opt_in=True, runner=lambda argv, p: "ok",
+            max_calls_per_day=1)
+        client.complete("one")
+        self.assertEqual(client.calls_today, 1)
+        with self.assertRaises(BudgetCapExceeded):
+            client.complete("two")
+
+    def test_factory_refuses_unconfigured_provider(self):
+        with self.assertRaises(LLMError):
+            build_llm_client(self._prefs(provider="", model=""))
+
+    def test_factory_requires_a_rate_for_metered_providers(self):
+        # Without a rate the estimated cost of every call is $0 and the
+        # budget can never trip — the factory refuses to build a client
+        # whose cap is unenforceable. Local backends are free, so ollama
+        # alone may omit it.
+        with self.assertRaises(LLMError):
+            build_llm_client(self._prefs(), api_key="k-test")
+        ollama = build_llm_client(
+            self._prefs(provider="ollama", model="llama3"),
+            transport=fake_transport_ok)
+        self.assertEqual(ollama.ledger.daily_budget_usd, 5.0)
 
 
 if __name__ == "__main__":

@@ -246,8 +246,14 @@ def verification_badge_from_p2(package) -> VerificationBadge:
     compiled = bool(_get(package, "compiled"))
     tool = str(_get(package, "compile_tool") or "none")
     if passed:
+        # Review fix (7 Dec 2026): a passed badge used to claim "PDF
+        # verified" even when no PDF was compiled (simulated extraction
+        # on a host without a LaTeX tool). The text now says which it was.
+        text = (VERIFIED_BADGE_TEXT if compiled else
+                "Text layer verified on simulated extraction "
+                "(no PDF compiled on this host)")
         return VerificationBadge(
-            passed=True, text=VERIFIED_BADGE_TEXT,
+            passed=True, text=text,
             compiled=compiled, compile_tool=tool,
         )
     failed: list[str] = []
@@ -431,7 +437,15 @@ class ApprovalCard:
             raise ApprovalError(
                 f"card {self.card_id} is already {self.status}; cannot approve"
             )
-        if self.verification is not None and not self.verification.passed:
+        # Review fix (7 Dec 2026): a card with NO badge at all used to be
+        # approvable — the check only refused a failing badge. No badge
+        # means P2 verification never ran, so approve refuses until it has.
+        if self.verification is None:
+            raise ApprovalError(
+                f"card {self.card_id} cannot be approved: no verification "
+                "badge — run the P2 verification first"
+            )
+        if not self.verification.passed:
             raise ApprovalError(
                 f"card {self.card_id} cannot be approved: {self.verification.text}"
             )
