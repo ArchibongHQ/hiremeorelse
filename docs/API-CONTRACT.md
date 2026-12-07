@@ -80,8 +80,8 @@ interface TrackerRow { job_id: string; position_title: string;
   materials_json: { resume_pdf: string | null; resume_latex: string | null;
     cover_letter: string | null };
   contacts_json: { connections: string; contact_1: string; referral: string };
-  status: Status; notes: string; }
-  // The 19 columns are P0 db.TRACKER_COLUMNS, in this order. "Next action"
+  status: Status; resume_via_form: boolean; notes: string; }
+  // The 20 columns are P0 db.TRACKER_COLUMNS, in this order. "Next action"
   // is auto-suggested by the client from status + dates, never stored.
 ```
 
@@ -89,10 +89,10 @@ interface TrackerRow { job_id: string; position_title: string;
 
 | Method | Path | Purpose / backing module |
 |---|---|---|
-| GET | `/api/v1/health` | `{ "status": "ok", "schema_version": 1 }` |
+| GET | `/api/v1/health` | `{ "status": "ok", "schema_version": 2 }` |
 | GET | `/api/v1/dashboard/summary` | Pending approvals, applications this week, response rate, fit-score distribution (P0 tracker + P3 queue) |
-| GET | `/api/v1/tracker?status=&source=&from=&to=` | Full 19-column rows; filter by status/source/date, sort by fit/date (P0 `tracker.py`) |
-| PATCH | `/api/v1/tracker/{job_id}` | Inline edit of one row (status, notes, priority, follow-up date, salary, contacts) |
+| GET | `/api/v1/tracker?status=&source=&from=&to=` | Full 20-column rows; filter by status/source/date, sort by fit/date (P0 `tracker.py`) |
+| PATCH | `/api/v1/tracker/{job_id}` | Inline edit of one row (status, notes, priority, follow-up date, salary, contacts, résumé-form flag) |
 | GET | `/api/v1/tracker/export?format=csv\|json` | CSV/JSON export of the filtered rows |
 | GET | `/api/v1/approvals` | Pending approval cards (P3 `ApprovalQueue.pending()`) |
 | GET | `/api/v1/approvals/{id}` | One card with full diff + cover letter + badge + cost |

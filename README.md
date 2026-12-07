@@ -90,7 +90,7 @@ claims verified there are made here.
 | Tailored CV per job | Yes (LaTeX, Jake's) | Yes (PDF, no LaTeX) | Yes | Yes |
 | Drafter–reviewer + ATS text check | Yes | No | — | Yes |
 | Heartbeat digests (5x/day) | Yes | No | No | No |
-| Editable tracker as first-class tab | Yes (19 columns) | Tracker exists | Yes | CSV tracker |
+| Editable tracker as first-class tab | Yes (20 columns) | Tracker exists | Yes | CSV tracker |
 | LLM-agnostic engine | Yes | Yes | — | Claude Code required |
 | Daily ceiling | 100/day (ceiling, not quota) | — | 500/mo (~16/day) | One job at a time |
 | Auto-apply tiers L1/L2/L3 | Yes (L1 default) | Lab only, unsupported | Yes | Manual submit |

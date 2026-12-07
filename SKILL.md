@@ -90,13 +90,14 @@ Setup → Discover → Gate → Rank → Tailor → Approve → Submit → Track
 
 ## 8. Track
 
-- 19-column tracker (`hiremeorelse.db.TRACKER_COLUMNS`): Job ID, Position,
+- 20-column tracker (`hiremeorelse.db.TRACKER_COLUMNS`): Job ID, Position,
   Company, Industry, Role family, Location + Work mode, Source, Apply URL,
   Date Posted, Date Found, Date Applied, Follow-up (+7d auto), Last update,
   Assessment (fit score + breakdown, gate reason, ghost-job risk,
   priority/flag), Salary normalised, Materials (tailored resume PDF + LaTeX,
   cover letter), Contacts (connections, contact, referral), Status
-  (controlled vocabulary), Notes. Next action is auto-suggested, not stored.
+  (controlled vocabulary), Résumé Form? (whether the application went in
+  through an online form rather than a résumé upload), Notes. Next action is auto-suggested, not stored.
 - Follow-up drafting: 10-day quiet, max 2 drafts, drafts only, never sends.
 
 ## 9. Heartbeat

@@ -48,6 +48,9 @@ export const MOCK_TRACKER: TrackerRow[] = MOCK_LEADS.map((lead, i) => ({
   materials_json: { resume_pdf: null, resume_latex: null, cover_letter: null },
   contacts_json: { connections: "", contact_1: "", referral: "No" },
   status: (i === 0 ? "Submitted" : lead.gate_passed ? "Awaiting Approval" : "Discovered") as TrackerRow["status"],
+  // The Submitted row went in through the employer's online form; the
+  // rest went in with a résumé upload (see "Résumé Form?" column).
+  resume_via_form: i === 0,
   notes: "",
 }));
 

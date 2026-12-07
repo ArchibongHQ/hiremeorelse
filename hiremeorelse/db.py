@@ -10,15 +10,19 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
-# The 19 tracker columns (Plan §8 superset). Order is the spreadsheet
+# The 20 tracker columns (Plan §8 superset). Order is the spreadsheet
 # column order. See models.TrackerRow for how §8 items map onto them:
 # assessment_json holds fit score + breakdown, gate/rejection reason,
 # ghost-job risk and priority/flag; materials_json holds the tailored
 # resume (PDF + LaTeX links) and cover-letter link; contacts_json holds
-# connections, contact 1 and referral. Next action is auto-suggested
-# (tracker.py), not a stored column.
+# connections, contact 1 and referral. resume_via_form records whether
+# the application went in through an online form rather than a résumé
+# upload (the Notion template's "Résumé Form?" column, added 7 Dec 2026)
+# — distinct from materials_json, which says what was attached, not how
+# it was submitted. Next action is auto-suggested (tracker.py), not a
+# stored column.
 TRACKER_COLUMNS = [
     "job_id",
     "position_title",
@@ -38,6 +42,7 @@ TRACKER_COLUMNS = [
     "materials_json",
     "contacts_json",
     "status",
+    "resume_via_form",
     "notes",
 ]
 
@@ -103,6 +108,7 @@ CREATE TABLE IF NOT EXISTS tracker (
     materials_json TEXT NOT NULL DEFAULT '{}',
     contacts_json TEXT NOT NULL DEFAULT '{}',
     status TEXT NOT NULL DEFAULT 'Discovered',
+    resume_via_form INTEGER NOT NULL DEFAULT 0,
     notes TEXT NOT NULL DEFAULT ''
 );
 
@@ -181,6 +187,17 @@ def connect(path: str) -> sqlite3.Connection:
 def init_db(conn: sqlite3.Connection) -> None:
     """Create all tables. Safe to call on an existing database."""
     conn.executescript(SCHEMA_SQL)
+    # Migration (7 Dec 2026, schema v2): databases created by v1 have no
+    # resume_via_form column. CREATE TABLE IF NOT EXISTS leaves them
+    # untouched, so add the column in place instead — existing rows keep
+    # their data and default to 0 (not submitted via a form). No user
+    # data is rewritten or dropped.
+    cols = [row[1] for row in conn.execute("PRAGMA table_info(tracker)")]
+    if "resume_via_form" not in cols:
+        conn.execute(
+            "ALTER TABLE tracker ADD COLUMN"
+            " resume_via_form INTEGER NOT NULL DEFAULT 0"
+        )
     conn.execute(
         "INSERT OR REPLACE INTO meta(key, value) VALUES ('schema_version', ?)",
         (str(SCHEMA_VERSION),),
