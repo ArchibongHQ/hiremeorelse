@@ -11,9 +11,10 @@ goes out without your approval.
 
 - **Licence:** AGPL-3.0 (see `LICENSE`)
 - **Maintainer:** Peter Archibong (ArchibongHQ)
-- **Status:** Phase 0 Foundation — repo skeleton, preferences, SQLite schema,
-  LLM adapter, tracker helpers, tests. Desktop (Tauri v2 + React + Python
-  sidecar) is the product; the Muse Space demo uses mock data only.
+- **Status:** Phases 0–5 merged on `main` (PRs #1–#19, all merged) —
+  foundation, discovery, tailoring, approval, MCP + heartbeat, polish.
+  Desktop (Tauri v2 + React + Python sidecar) is the product; the Muse
+  Space demo uses mock data only, with submission disabled.
 
 ## The loop
 
@@ -23,7 +24,7 @@ Track → Heartbeat (5 digests/day by default, configurable 1–5).
 Applications queue independently — new ones pile up while earlier ones await
 review. "Pending" is a first-class state, not an error.
 
-## Quick start (Phase 0)
+## Quick start
 
 Requires Python 3.12+, stdlib only — no third-party packages.
 
@@ -83,7 +84,7 @@ claims verified there are made here.
 | | HireMeOrElse | JustHireMe | AutoApplyr | ai-job-search |
 |---|---|---|---|---|
 | Licence | AGPL-3.0 | AGPL-3.0 | Proprietary SaaS | MIT |
-| Local-first desktop | Yes (planned) | Yes (Tauri) | No (SaaS) | No (Claude Code framework) |
+| Local-first desktop | Yes (Tauri v2 shell + React frontend + Python sidecar) | Yes (Tauri) | No (SaaS) | No (Claude Code framework) |
 | Approval gate before sending | Yes, L1 default | Yes | Yes (L1 default) | Yes ("proceed?") |
 | Deterministic quality gate | Yes | Yes (code-verified) | Yes | Yes |
 | Tailored CV per job | Yes (LaTeX, Jake's) | Yes (PDF, no LaTeX) | Yes | Yes |
@@ -109,8 +110,19 @@ promises. Those are the difference between a tool and a ban.
 ## Layout
 
 ```
-hiremeorelse/   Python sidecar core (config, models, db, llm, tracker)
-tests/          unittest suite (stdlib only)
+hiremeorelse/   Python sidecar core (config, models, db, llm, tracker, sidecar)
+discovery/      job discovery: feeds, gate, ranking, registry, scheduler
+tailoring/      CV/cover-letter tailoring: templates, LaTeX/Typst compile + verify
+approval/       approval queue + submission engine (L1 default; L2/L3 locked
+                until Phase 3 proves Tier A — see docs/phase-3-approval.md)
+mcp_server/     MCP server: 7 tools over stdio + Streamable HTTP
+heartbeat/      digest scheduler (5 digests/day by default, configurable 1–5)
+app/            React 19 + TypeScript + Vite + Tailwind frontend
+src-tauri/      Tauri v2 shell (Rust) + keychain + sidecar launcher
+landing/        landing page (hero, L1/L2/L3 cards, FAQ, pricing)
+demo/           Muse Space demo (mock data only, submission disabled)
+docs/           PRD-derived docs: API contract, phase notes, release notes
+tests/          unittest suite (stdlib only, plus FastAPI/LanceDB extras)
 SKILL.md        the HireMeOrElse skill: setup → discover → gate → rank →
                 tailor → approve → submit → track → heartbeat
 ```
