@@ -647,5 +647,5 @@ def import_master_resume(data: bytes, filename: str) -> MasterResume:
                 f"LaTeX source must be UTF-8 text: {exc}") from exc
         return master_from_latex_source(text)
     raise MasterResumeError(
-        "unsupported master-resume file type: use .pdf, .docx, .txt, "
-        ".md or .tex")
+        "unsupported master-resume file type: use "
+        + ", ".join(SUPPORTED_MASTER_RESUME_EXTENSIONS))
