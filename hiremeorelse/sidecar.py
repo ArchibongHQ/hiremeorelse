@@ -25,6 +25,16 @@ Honest limits, by design:
 Run: ``python3 -m hiremeorelse.sidecar --host 127.0.0.1 --port 8765``
 Requires the ``sidecar`` extra: ``pip install ".[sidecar]"``
 (fastapi + uvicorn). Tests skip cleanly when FastAPI is absent.
+
+Opt-in localhost token (``hiremeorelse.local_auth``): set
+``HIREMEORELSE_SIDECAR_TOKEN`` (or the shared
+``HIREMEORELSE_LOCAL_TOKEN``), or pass ``--token``, and every REST
+call must carry ``Authorization: Bearer <token>`` — including
+``/api/v1/health``, which the Tauri shell polls for readiness. The
+WebSocket accepts the same header, or ``?token=<token>`` (browsers
+cannot set a header on a WebSocket handshake). Without a token the
+sidecar stays open, as before; a wrong or missing token is 401
+(REST) or a 4401 close (WebSocket), before any handler runs.
 """
 
 from __future__ import annotations
@@ -38,13 +48,28 @@ from datetime import date, timedelta
 from pathlib import Path
 
 try:  # FastAPI is an optional dependency (sidecar extra).
-    from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+    from fastapi import (
+        FastAPI,
+        File,
+        HTTPException,
+        Request,
+        UploadFile,
+        WebSocket,
+        WebSocketDisconnect,
+    )
     from fastapi.responses import JSONResponse
 except ImportError:  # pragma: no cover - import-time guard for stdlib-only installs
     FastAPI = None  # type: ignore[assignment]
 
 import hiremeorelse.db as dbmod
 from hiremeorelse.config import ConfigError, Preferences
+from hiremeorelse.local_auth import (
+    ENV_LOCAL_TOKEN,
+    ENV_SIDECAR_TOKEN,
+    is_authorized,
+    resolve_token,
+    tokens_match,
+)
 
 TIER_A_SOURCES = [
     "greenhouse", "lever", "ashby", "workday", "smartrecruiters",
@@ -158,14 +183,32 @@ def _error(status: int, code: str, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "message": message})
 
 
-def create_app(state: SidecarState | None = None) -> "FastAPI":
+def create_app(state: SidecarState | None = None,
+               token: str | None = None) -> "FastAPI":
     if FastAPI is None:  # pragma: no cover
         raise ImportError("FastAPI is required: pip install '.[sidecar]'")
     from approval.approval import ApprovalError, BatchApprovalError
     from approval.tracker_updates import STATUSES, TrackerError, transition_status
 
+    # Opt-in localhost token: explicit argument wins, then
+    # HIREMEORELSE_SIDECAR_TOKEN, then the shared
+    # HIREMEORELSE_LOCAL_TOKEN. None means open, as before.
+    token = resolve_token(token, env_names=(ENV_SIDECAR_TOKEN, ENV_LOCAL_TOKEN))
+
     app = FastAPI(title="HireMeOrElse sidecar", version="0.1.0")
     st = state or SidecarState()
+
+    @app.middleware("http")
+    async def _require_token(request: Request, call_next):  # type: ignore[no-untyped-def]
+        # Runs before every REST handler, health included. The 401 body
+        # uses the same {"error": {...}} shape as every other error.
+        if not is_authorized(request.headers.get("authorization"), token):
+            return JSONResponse(
+                status_code=401,
+                content={"error": {"code": "unauthorized",
+                                   "message": "Bearer token required"}},
+            )
+        return await call_next(request)
 
     @app.exception_handler(HTTPException)
     async def _http_error(_, exc: HTTPException):  # type: ignore[no-untyped-def]
@@ -633,6 +676,20 @@ def create_app(state: SidecarState | None = None) -> "FastAPI":
     # -- events -----------------------------------------------------------------------
     @app.websocket("/ws/events")
     async def events_socket(websocket: WebSocket) -> None:
+        # Middleware does not run for WebSockets, so auth is checked
+        # here, before accept(). Browsers cannot set an Authorization
+        # header on a WebSocket handshake, so the token is accepted
+        # either as the header or as a ?token= query parameter
+        # (loopback only). Anything else is refused with close code
+        # 4401 (application-level "unauthorized").
+        authorised = is_authorized(
+            websocket.headers.get("authorization"), token)
+        if not authorised and token:
+            authorised = tokens_match(
+                websocket.query_params.get("token"), token)
+        if not authorised:
+            await websocket.close(code=4401)
+            return
         await websocket.accept()
         st._sockets.add(websocket)
         try:
@@ -653,13 +710,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--db", default=None, help="SQLite DB path")
     parser.add_argument("--mock", action="store_true", help="Serve demo fixtures")
+    parser.add_argument("--token", default=None,
+                        help="Opt-in Bearer token (or set "
+                             "HIREMEORELSE_SIDECAR_TOKEN / "
+                             "HIREMEORELSE_LOCAL_TOKEN)")
     args = parser.parse_args(argv)
     if args.host != "127.0.0.1":
         raise SystemExit("Sidecar binds 127.0.0.1 only.")
     import uvicorn
 
     state = SidecarState(db_path=args.db, mock=args.mock)
-    uvicorn.run(create_app(state), host=args.host, port=args.port, log_level="info")
+    uvicorn.run(create_app(state, token=args.token),
+                host=args.host, port=args.port, log_level="info")
 
 
 if __name__ == "__main__":

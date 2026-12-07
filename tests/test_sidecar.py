@@ -8,10 +8,12 @@ No live network, no live LLM, no live browser anywhere in this suite.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -25,6 +27,7 @@ except ImportError:
 if HAS_FASTAPI:
     from helpers_p3 import make_card
     from hiremeorelse.sidecar import SidecarState, create_app
+    from starlette.websockets import WebSocketDisconnect
 
 
 @unittest.skipUnless(HAS_FASTAPI, "FastAPI not installed (sidecar extra)")
@@ -391,6 +394,113 @@ class TestSidecarMock(unittest.TestCase):
         r = client.patch("/api/v1/tracker/x", json={"notes": "y"})
         self.assertEqual(r.status_code, 409)
         self.assertEqual(r.json()["error"]["code"], "mock_mode")
+
+
+@unittest.skipUnless(HAS_FASTAPI, "FastAPI not installed (sidecar extra)")
+class TestSidecarAuth(unittest.TestCase):
+    """Opt-in localhost token: refused without it when set, open when not."""
+
+    TOKEN = "fake-sidecar-token-for-test-only"
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name)
+        self.state = SidecarState(
+            db_path=tmp / "test.db", data_dir=tmp / "data")
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _client(self, token=None):
+        return TestClient(create_app(self.state, token=token))
+
+    def test_open_without_token(self) -> None:
+        # No token configured (the default): every call works, no header.
+        client = self._client()
+        self.assertEqual(client.get("/api/v1/health").status_code, 200)
+        self.assertEqual(client.get("/api/v1/dashboard/summary").status_code, 200)
+        with client.websocket_connect("/ws/events"):
+            pass
+
+    def test_token_set_unauthenticated_get_refused(self) -> None:
+        client = self._client(token=self.TOKEN)
+        for path in ("/api/v1/health", "/api/v1/dashboard/summary",
+                     "/api/v1/tracker", "/api/v1/settings"):
+            r = client.get(path)
+            self.assertEqual(r.status_code, 401, path)
+            self.assertEqual(r.json()["error"]["code"], "unauthorized")
+
+    def test_token_set_unauthenticated_post_refused(self) -> None:
+        client = self._client(token=self.TOKEN)
+        r = client.post("/api/v1/approvals/lead-000/viewed")
+        self.assertEqual(r.status_code, 401)
+        self.assertEqual(r.json()["error"]["code"], "unauthorized")
+
+    def test_token_set_wrong_token_refused(self) -> None:
+        client = self._client(token=self.TOKEN)
+        r = client.get("/api/v1/health",
+                       headers={"Authorization": "Bearer wrong-token"})
+        self.assertEqual(r.status_code, 401)
+        r = client.get("/api/v1/health",
+                       headers={"Authorization": "Basic " + self.TOKEN})
+        self.assertEqual(r.status_code, 401)
+
+    def test_token_set_correct_token_allowed(self) -> None:
+        client = self._client(token=self.TOKEN)
+        headers = {"Authorization": f"Bearer {self.TOKEN}"}
+        self.assertEqual(
+            client.get("/api/v1/health", headers=headers).status_code, 200)
+        # A POST that reaches its handler (unknown id -> 404, not 401).
+        r = client.post("/api/v1/approvals/lead-000/viewed", headers=headers)
+        self.assertEqual(r.status_code, 404)
+
+    def test_token_read_from_env(self) -> None:
+        # Sidecar-specific env wins over the shared one; either enables auth.
+        with mock.patch.dict(os.environ,
+                             {"HIREMEORELSE_SIDECAR_TOKEN": self.TOKEN,
+                              "HIREMEORELSE_LOCAL_TOKEN": "shared-token"},
+                             clear=False):
+            client = TestClient(create_app(self.state))
+            self.assertEqual(client.get("/api/v1/health").status_code, 401)
+            self.assertEqual(
+                client.get("/api/v1/health",
+                           headers={"Authorization": f"Bearer {self.TOKEN}"}
+                           ).status_code, 200)
+        with mock.patch.dict(os.environ,
+                             {"HIREMEORELSE_LOCAL_TOKEN": "shared-token"},
+                             clear=False):
+            os.environ.pop("HIREMEORELSE_SIDECAR_TOKEN", None)
+            client = TestClient(create_app(self.state))
+            self.assertEqual(client.get("/api/v1/health").status_code, 401)
+            self.assertEqual(
+                client.get("/api/v1/health",
+                           headers={"Authorization": "Bearer shared-token"}
+                           ).status_code, 200)
+
+    def test_websocket_refused_without_token(self) -> None:
+        client = self._client(token=self.TOKEN)
+        with self.assertRaises(WebSocketDisconnect):
+            with client.websocket_connect("/ws/events"):
+                pass
+
+    def test_websocket_accepted_with_bearer_header(self) -> None:
+        client = self._client(token=self.TOKEN)
+        with client.websocket_connect(
+                "/ws/events",
+                headers={"Authorization": f"Bearer {self.TOKEN}"}):
+            pass
+
+    def test_websocket_accepted_with_query_token(self) -> None:
+        # Browsers cannot set a header on a WebSocket handshake.
+        client = self._client(token=self.TOKEN)
+        with client.websocket_connect(f"/ws/events?token={self.TOKEN}"):
+            pass
+
+    def test_websocket_refused_with_wrong_query_token(self) -> None:
+        client = self._client(token=self.TOKEN)
+        with self.assertRaises(WebSocketDisconnect):
+            with client.websocket_connect("/ws/events?token=wrong-token"):
+                pass
 
 
 if __name__ == "__main__":
