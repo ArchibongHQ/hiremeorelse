@@ -11,6 +11,9 @@ imported, never duplicated (see ``tailoring.master``).
 """
 
 from .master import MasterResume, MasterResumeError, parse_master_resume
+from .resume_import import import_master_resume, master_from_text
 
 __version__ = "0.1.0"
-__all__ = ["__version__", "MasterResume", "MasterResumeError", "parse_master_resume"]
+__all__ = ["__version__", "MasterResume", "MasterResumeError",
+           "parse_master_resume", "import_master_resume",
+           "master_from_text"]
