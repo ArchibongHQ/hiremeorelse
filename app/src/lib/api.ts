@@ -1,0 +1,130 @@
+// API client: one interface, two adapters.
+// - MockApi: in-memory mock data (default in the scaffold and in the Space
+//   demo — no backend required, submission disabled).
+// - SidecarApi: the real Python sidecar over http://127.0.0.1:8765
+//   (docs/API-CONTRACT.md). Selected with VITE_HME_API=mock|sidecar.
+// The UI never knows which adapter it talks to.
+
+import type { ApprovalCardData, DashboardSummary, Settings, SourceHealth, TrackerRow } from "./types";
+import { MOCK_APPROVALS, MOCK_SETTINGS, MOCK_SOURCES, MOCK_SUMMARY, MOCK_TRACKER } from "./mockData";
+
+export interface ApiClient {
+  getSummary(): Promise<DashboardSummary>;
+  getTracker(): Promise<TrackerRow[]>;
+  updateTracker(jobId: string, patch: Partial<TrackerRow>): Promise<TrackerRow>;
+  exportTracker(format: "csv" | "json"): Promise<string>;
+  getApprovals(): Promise<ApprovalCardData[]>;
+  markDiffViewed(id: string): Promise<void>;
+  approve(id: string): Promise<void>;
+  reject(id: string, reason: string): Promise<void>;
+  batchApprove(ids: string[]): Promise<{ approved: string[]; blocked: Record<string, string> }>;
+  getSources(): Promise<SourceHealth[]>;
+  setSourceEnabled(name: string, enabled: boolean): Promise<void>;
+  getSettings(): Promise<Settings>;
+  updateSettings(patch: Partial<Settings>): Promise<Settings>;
+}
+
+const SIDECAR = "http://127.0.0.1:8765/api/v1";
+
+async function sidecar<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${SIDECAR}${path}`, { headers: { "Content-Type": "application/json" }, ...init });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error?.message ?? `Sidecar request failed: ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export class SidecarApi implements ApiClient {
+  getSummary = () => sidecar<DashboardSummary>("/dashboard/summary");
+  getTracker = () => sidecar<TrackerRow[]>("/tracker");
+  updateTracker = (jobId: string, patch: Partial<TrackerRow>) =>
+    sidecar<TrackerRow>(`/tracker/${jobId}`, { method: "PATCH", body: JSON.stringify(patch) });
+  exportTracker = async (format: "csv" | "json") => {
+    const res = await fetch(`${SIDECAR}/tracker/export?format=${format}`);
+    if (!res.ok) throw new Error("Export failed");
+    return res.text();
+  };
+  getApprovals = () => sidecar<ApprovalCardData[]>("/approvals");
+  markDiffViewed = (id: string) => sidecar<void>(`/approvals/${id}/viewed`, { method: "POST" });
+  approve = (id: string) => sidecar<void>(`/approvals/${id}/approve`, { method: "POST" });
+  reject = (id: string, reason: string) => sidecar<void>(`/approvals/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) });
+  batchApprove = (ids: string[]) => sidecar<{ approved: string[]; blocked: Record<string, string> }>("/approvals/batch-approve", { method: "POST", body: JSON.stringify({ ids }) });
+  getSources = () => sidecar<SourceHealth[]>("/sources");
+  setSourceEnabled = (name: string, enabled: boolean) => sidecar<void>(`/sources/${encodeURIComponent(name)}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
+  getSettings = () => sidecar<Settings>("/settings");
+  updateSettings = (patch: Partial<Settings>) => sidecar<Settings>("/settings", { method: "PATCH", body: JSON.stringify(patch) });
+}
+
+/** Mock adapter: local state seeded from mockData; approve/reject mutate it. */
+export class MockApi implements ApiClient {
+  private tracker = structuredClone(MOCK_TRACKER);
+  private approvals = structuredClone(MOCK_APPROVALS);
+  private sources = structuredClone(MOCK_SOURCES);
+  private settings = structuredClone(MOCK_SETTINGS);
+
+  async getSummary(): Promise<DashboardSummary> {
+    return { ...MOCK_SUMMARY, pending_approvals: this.approvals.filter((a) => a.status === "pending").length };
+  }
+  async getTracker(): Promise<TrackerRow[]> { return structuredClone(this.tracker); }
+  async updateTracker(jobId: string, patch: Partial<TrackerRow>): Promise<TrackerRow> {
+    const row = this.tracker.find((r) => r.job_id === jobId);
+    if (!row) throw new Error(`Unknown job id: ${jobId}`);
+    Object.assign(row, patch, { last_update: new Date().toISOString().slice(0, 10) });
+    return structuredClone(row);
+  }
+  async exportTracker(format: "csv" | "json"): Promise<string> {
+    if (format === "json") return JSON.stringify(this.tracker, null, 2);
+    const cols = ["job_id", "position_title", "company", "status", "source", "apply_url", "date_posted", "date_applied"];
+    const esc = (v: unknown) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+    return [cols.join(","), ...this.tracker.map((r) => cols.map((c) => esc((r as unknown as Record<string, unknown>)[c])).join(","))].join("\n");
+  }
+  async getApprovals(): Promise<ApprovalCardData[]> { return structuredClone(this.approvals); }
+  async markDiffViewed(id: string): Promise<void> {
+    const card = this.approvals.find((a) => a.id === id);
+    if (card) card.diff_viewed = true;
+  }
+  async approve(id: string): Promise<void> {
+    const card = this.approvals.find((a) => a.id === id);
+    if (!card) throw new Error(`Unknown approval: ${id}`);
+    // Mock mode: submission is disabled. Approval records the decision
+    // only; nothing is sent anywhere (see demo/README.md).
+    card.status = "approved";
+  }
+  async reject(id: string, _reason: string): Promise<void> {
+    const card = this.approvals.find((a) => a.id === id);
+    if (card) card.status = "rejected";
+  }
+  async batchApprove(ids: string[]): Promise<{ approved: string[]; blocked: Record<string, string> }> {
+    const approved: string[] = []; const blocked: Record<string, string> = {};
+    for (const id of ids) {
+      const card = this.approvals.find((a) => a.id === id);
+      if (!card) { blocked[id] = "unknown approval"; continue; }
+      if (!card.diff_viewed) { blocked[id] = "diff not reviewed yet"; continue; }
+      card.status = "approved"; approved.push(id);
+    }
+    return { approved, blocked };
+  }
+  async getSources(): Promise<SourceHealth[]> { return structuredClone(this.sources); }
+  async setSourceEnabled(name: string, enabled: boolean): Promise<void> {
+    const s = this.sources.find((x) => x.name === name);
+    if (s) s.enabled = enabled;
+  }
+  async getSettings(): Promise<Settings> { return structuredClone(this.settings); }
+  async updateSettings(patch: Partial<Settings>): Promise<Settings> {
+    if (patch.daily_cap !== undefined && (patch.daily_cap < 1 || patch.daily_cap > 100)) {
+      throw new Error("daily_cap must be between 1 and 100");
+    }
+    if (patch.heartbeat_per_day !== undefined && (patch.heartbeat_per_day < 1 || patch.heartbeat_per_day > 5)) {
+      throw new Error("heartbeat_per_day must be between 1 and 5");
+    }
+    Object.assign(this.settings, patch);
+    return structuredClone(this.settings);
+  }
+}
+
+export function createApi(): ApiClient {
+  // Default is mock: the scaffold runs with no backend. Set
+  // VITE_HME_API=sidecar for the real desktop app.
+  return import.meta.env.VITE_HME_API === "sidecar" ? new SidecarApi() : new MockApi();
+}
