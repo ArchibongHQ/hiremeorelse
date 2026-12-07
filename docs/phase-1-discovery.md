@@ -146,8 +146,14 @@ and `discovery/jsearch.py` (`search_nigeria()`).
 `seed_list.example.json` shows the format:
 `[{"source": "greenhouse", "board": {"slug": "stripe", "company": "Stripe"}, "top50": true}, …]`.
 Load it with `registry.load_seed_list()` / `register_seed_list()`.
-The real seed list is the critical dependency — Tier A yields nothing
-without it — and lives outside this staging directory.
+The real seed list is `data/seed_employers.json` — 506 boards, 50 top-50,
+validated live 7 Dec 2026 (see `docs/seed-list-validation.md` for the
+per-board report and `data/seed_candidates.json` for every candidate
+probed; `scripts/validate_seed_list.py` re-runs the probe).
+Estimated coverage ~328k open roles. Two ATS are absent on purpose:
+Recruitee and Breezy feeds are live but the repo adapters crash on real
+payloads (see the validation report's Blockers section) — no board of
+theirs can ship until the adapters are fixed.
 
 ## Tests
 
@@ -167,12 +173,19 @@ loop, and each Tier A adapter's parser.
 
 ## Open items (not Phase 1)
 
-- Employer seed list at real scale (~500 boards) — content, not code.
-- Workable parser shape: the 7 Dec probe confirmed the account payload
-  but did not fully inspect the jobs-array shape; re-verify against a
-  live board before shipping as a core feed (noted in `workable.py`).
-- Breezy: probe hit the demo board; validate against a real customer
-  board before shipping as a core feed (noted in `breezy.py`).
+- Employer seed list at real scale — DONE 7 Dec 2026:
+  `data/seed_employers.json` (506 boards, 50 top-50, ~328k roles;
+  `docs/seed-list-validation.md`).
+- Workable parser shape: re-verified live 7 Dec 2026 against 49 real
+  boards fetched through the adapter (45 with jobs, 4 empty) — the
+  jobs-array shape parses; the caution in `workable.py` can be retired
+  when the adapter is next touched.
+- Breezy: validated against 43 real customer boards 7 Dec 2026 — the
+  feeds are live (up to 2,760 jobs) but the adapter crashes on every
+  real payload (`location`/`company` are dicts, title is `name`, not
+  `position`); a parser fix is required before shipping as a core feed
+  (see `docs/seed-list-validation.md`, Blockers). The demo board from
+  the 7 Dec probe is gone (404).
 - Real embedding backend (local ONNX `all-MiniLM-L6-v2`) + LanceDB
   wiring — the ranking module accepts any `embed` callable; the hash
   fallback is the honest default until then.
@@ -180,4 +193,5 @@ loop, and each Tier A adapter's parser.
   `url_checker=gate.check_apply_url_full`); the default run checks
   only for an empty URL.
 - Nigeria boards: live re-verification of the probe before any change
-  to their link-out-only status.
+  to their link-out-only status — DONE 7 Dec 2026 ~10:15 WAT, all
+  claims still hold (see `docs/NIGERIA-PROBE.md`, Re-verification).
