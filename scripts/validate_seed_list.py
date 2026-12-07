@@ -161,7 +161,13 @@ def _probe_smartrecruiters(board: dict) -> dict:
 
 
 def _probe_with_eu_fallback(source: str, board: dict) -> dict:
-    """Greenhouse / Lever: retry on the EU host when the US host 404s."""
+    """Greenhouse / Lever: retry on the EU host when the US host 404s.
+
+    Note: from this environment the EU host closes connections outright
+    (empty reply), so an EU retry that fails is reported as an
+    unvalidated US 404 with the EU limitation noted — the EU error must
+    not mask the definitive US 404.
+    """
     module = greenhouse if source == "greenhouse" else lever
     kwargs = {} if source == "greenhouse" else {"limit": 1}
     try:
@@ -170,13 +176,39 @@ def _probe_with_eu_fallback(source: str, board: dict) -> dict:
         if "404" not in str(exc):
             raise
         eu_board = dict(board, region="eu")
-        jobs = module.fetch(eu_board, **kwargs)
+        try:
+            jobs = module.fetch(eu_board, **kwargs)
+        except Exception as eu_exc:  # noqa: BLE001 — EU host may be unreachable
+            return {"status": "unvalidated", "jobs": 0, "board": board,
+                    "note": "404 on US host; EU host unreachable from this "
+                            f"environment ({type(eu_exc).__name__}) — "
+                            "an EU-hosted board could not be checked"}
         board = eu_board
     if not jobs:
         return {"status": "valid-empty", "jobs": 0, "board": board,
                 "note": "board resolves, no open roles"}
     return {"status": "validated", "jobs": len(jobs), "board": board,
             "note": ""}
+
+
+def _probe_breezy(board: dict) -> dict:
+    """Breezy: the repo adapter crashes on real payloads (``location`` is
+    a dict, ``company`` is a dict, the title is ``name`` — the parser
+    assumes strings and ``position``), so probe the feed raw and report
+    the adapter as blocked.
+    """
+    url = f"https://{board['slug']}.breezy.hr/json"
+    count, error = _raw_json_count(url)
+    if error:
+        return {"status": "unvalidated", "jobs": 0, "note": error}
+    if count == 0:
+        return {"status": "valid-empty", "jobs": 0,
+                "note": "feed live, 0 jobs; adapter-blocked on any real "
+                        "payload (dict location/company, title in `name`)"}
+    return {"status": "adapter-blocked", "jobs": count,
+            "note": "feed live with %d jobs; repo adapter crashes on real "
+                    "payloads (location/company are dicts, title is `name`, "
+                    "not `position`)" % count}
 
 
 def _probe(board: dict, source: str) -> dict:
@@ -219,9 +251,7 @@ def _probe(board: dict, source: str) -> dict:
             result = {"status": "validated" if jobs else "valid-empty",
                       "jobs": len(jobs), "note": ""}
         elif source == "breezy":
-            jobs = breezy.fetch(board)
-            result = {"status": "validated" if jobs else "valid-empty",
-                      "jobs": len(jobs), "note": ""}
+            result = _probe_breezy(board)
         else:
             result = {"status": "error", "jobs": 0,
                       "note": f"unknown source {source!r}"}
@@ -240,6 +270,11 @@ def _probe(board: dict, source: str) -> dict:
                               "repo HTTP client 10 MB cap" % (count if count is not None else "?")}
         elif "404" in message or "not found" in message.lower():
             result = {"status": "unvalidated", "jobs": 0, "note": message[:160]}
+        elif "422" in message:
+            # Workday: the tenant/site triple is rejected — the triple is
+            # wrong or the site moved. Deterministic, not transient.
+            result = {"status": "unvalidated", "jobs": 0,
+                      "note": message[:160] + " (triple rejected — wrong site?)"}
         elif "429" in message:
             result = {"status": "error", "jobs": 0,
                       "note": "rate-limited after retries: " + message[:120]}
@@ -282,12 +317,26 @@ def write_report_md(path: Path, results: list[dict], seed: list[dict],
     from collections import Counter
     by_source_status = Counter((r["source"], r["status"]) for r in results)
     by_status = Counter(r["status"] for r in results)
+    seed_keys = {(e["source"], e["board"].get("slug") or e["board"].get("tenant"))
+                 for e in seed}
+    roles = 0
+    for row in results:
+        key = (row["source"], row["board"].get("slug") or row["board"].get("tenant"))
+        if key not in seed_keys:
+            continue
+        count = row.get("csv_open_jobs")
+        if count is None:
+            count = row.get("total") or row["jobs"]
+        roles += int(count or 0)
     lines = [
         "# Seed-list validation report",
         "",
         f"Generated: {generated_at} (Africa/Lagos).",
         f"Candidates probed: {len(results)}. Seed list: {len(seed)} boards "
         f"({sum(1 for e in seed if e['top50'])} top-50).",
+        f"Estimated open roles covered: ~{roles:,} (dataset snapshot counts "
+        "where available, else live probe counts/totals — an estimate, not "
+        "a live census).",
         "",
         "## Summary by status",
         "",
@@ -329,8 +378,8 @@ def write_report_md(path: Path, results: list[dict], seed: list[dict],
         "(see `data/seed_candidates.json`, `provenance` per entry).",
         "- Each board was probed live through the repo's Tier A adapter "
         "(Greenhouse / Lever with an EU-host retry on 404; Workday one page "
-        "plus a limit-1 total; SmartRecruiters one page; Recruitee and "
-        "Ashby `kraken.com` by raw probe because the repo adapter cannot "
+        "plus a limit-1 total; SmartRecruiters one page; Recruitee, Breezy "
+        "and Ashby dotted slugs by raw probe because the repo adapter cannot "
         "fetch them — see Blockers).",
         "- A board that did not resolve is reported as unvalidated, never "
         "re-guessed under another slug.",
