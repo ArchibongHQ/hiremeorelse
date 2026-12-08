@@ -1246,6 +1246,141 @@ def create_app(state: SidecarState | None = None,
             raise _error(404, "not_found", f"no pending notification {event_id!r}")
         return {"acked": event_id}
 
+    # -- inbox sync (forwarded-email status proposals, PRD §10) --------
+    # The app never reads the inbox: the user forwards only the job
+    # emails they choose and ingests the saved text. Ingest only
+    # stores proposals — nothing changes until the user approves the
+    # batch (approve endpoint below). See heartbeat.inbox_sync.
+    def _inbox_store():  # type: ignore[no-untyped-def]
+        from heartbeat.inbox_sync import InboxProposalStore
+
+        return InboxProposalStore(st.data_dir / "inbox_proposals.json")
+
+    @app.post("/api/v1/inbox/ingest")
+    def ingest_inbox(body: dict) -> dict:
+        _mock_guard()
+        from heartbeat.inbox_sync import parse_forwarded_email, propose_updates
+
+        raw = body.get("raw", "")
+        if not isinstance(raw, str) or not raw.strip():
+            raise _error(400, "bad_ingest",
+                         "raw must be the non-empty text of a saved email")
+        email = parse_forwarded_email(raw)
+        proposals, skipped = propose_updates(email, st.tracker_rows())
+        _inbox_store().add_many(proposals)
+        return {"proposals": [p.to_dict() for p in proposals],
+                "skipped": skipped}
+
+    @app.get("/api/v1/inbox/proposals")
+    def list_inbox_proposals() -> list[dict]:
+        return _inbox_store().pending()
+
+    @app.post("/api/v1/inbox/proposals/{proposal_id}/approve")
+    def approve_inbox_proposal(proposal_id: str) -> dict:
+        _mock_guard()
+        from heartbeat.inbox_sync import InboxSyncError, apply_proposal
+
+        store = _inbox_store()
+        proposal = store.get(proposal_id)
+        if proposal is None:
+            raise _error(404, "not_found", f"no proposal {proposal_id!r}")
+        if proposal.get("status") != "pending":
+            raise _error(409, "proposal_decided",
+                         f"proposal {proposal_id} is already "
+                         f"{proposal.get('status')}")
+        if proposal.get("blocked"):
+            raise _error(409, "proposal_blocked", proposal["blocked"])
+        conn = st.connect()
+        try:
+            try:
+                result = apply_proposal(conn, proposal)
+            except InboxSyncError as exc:
+                raise _error(409, "cannot_apply", str(exc)) from exc
+        finally:
+            conn.close()
+        store.decide(proposal_id, "approved")
+        return result
+
+    @app.post("/api/v1/inbox/proposals/{proposal_id}/reject")
+    def reject_inbox_proposal(proposal_id: str) -> dict:
+        _mock_guard()
+        from heartbeat.inbox_sync import InboxSyncError
+
+        store = _inbox_store()
+        if store.get(proposal_id) is None:
+            raise _error(404, "not_found", f"no proposal {proposal_id!r}")
+        try:
+            store.decide(proposal_id, "rejected")
+        except InboxSyncError as exc:
+            raise _error(409, "proposal_decided", str(exc)) from exc
+        return {"rejected": proposal_id}
+
+    @app.get("/api/v1/inbox/silence")
+    def inbox_silence() -> list[dict]:
+        from heartbeat.inbox_sync import silence_spotted
+
+        return silence_spotted(st.tracker_rows())
+
+    # -- notion sync (one-way tracker -> Notion, PRD §10/R8) ------------
+    # Metadata only, local store authoritative, dry-run first. The
+    # token lives in the environment only — PATCH refuses any token
+    # key. See hiremeorelse.notion_sync.
+    def _notion_config():  # type: ignore[no-untyped-def]
+        from hiremeorelse.notion_sync import NotionConfig
+
+        return NotionConfig.from_env_and_file(st.data_dir)
+
+    @app.get("/api/v1/notion")
+    def get_notion() -> dict:
+        return _notion_config().to_dict()
+
+    @app.patch("/api/v1/notion")
+    def patch_notion(body: dict) -> dict:
+        _mock_guard()
+        if any(k in body for k in ("token", "notion_token", "api_key")):
+            raise _error(400, "bad_settings",
+                         "the Notion token lives in the environment only "
+                         "(OS keychain in the desktop app); never send it here")
+        cfg = _notion_config()
+        if "enabled" in body:
+            cfg.enabled = bool(body["enabled"])
+        if "database_id" in body:
+            cfg.database_id = str(body["database_id"])
+        cfg.save()
+        return cfg.to_dict()
+
+    @app.post("/api/v1/notion/dry-run")
+    def notion_dry_run() -> dict:
+        _mock_guard()
+        from hiremeorelse.notion_sync import (
+            NotionError,
+            NotionNotConfigured,
+            publish,
+        )
+
+        try:
+            return publish(_notion_config(), st.tracker_rows(), dry_run=True)
+        except NotionNotConfigured as exc:
+            raise _error(409, "notion_not_configured", str(exc)) from exc
+        except NotionError as exc:
+            raise _error(409, "notion_schema", str(exc)) from exc
+
+    @app.post("/api/v1/notion/publish")
+    def notion_publish() -> dict:
+        _mock_guard()
+        from hiremeorelse.notion_sync import (
+            NotionError,
+            NotionNotConfigured,
+            publish,
+        )
+
+        try:
+            return publish(_notion_config(), st.tracker_rows(), dry_run=False)
+        except NotionNotConfigured as exc:
+            raise _error(409, "notion_not_configured", str(exc)) from exc
+        except NotionError as exc:
+            raise _error(409, "notion_schema", str(exc)) from exc
+
     @app.post("/api/v1/settings/master-resume")
     async def upload_master_resume(file: UploadFile = File(...)) -> dict:
         _mock_guard()

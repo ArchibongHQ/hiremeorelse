@@ -31,6 +31,22 @@ a quiet-hours window. The email heartbeat stays opt-in and unchanged;
 notifications are the recommended reminder channel because they need no
 credentials and cannot land in spam.
 
+## Tracker syncs
+
+Two optional one-way syncs keep the tracker current without giving
+anything inbox access:
+
+- **Inbox sync** — forward only the job emails you choose, ingest the
+  saved file, and the tracker proposes status updates with the sender,
+  subject and snippet as citation. Nothing changes until you approve
+  the batch; an email never moves an application backwards. See
+  `docs/INBOX-SYNC.md`.
+- **Notion sync** — publish tracker metadata (company, role, status,
+  fit score, priority, URL, date applied, next action) to a Notion
+  database, one way only, with a dry-run first. Resume and
+  cover-letter contents never leave the machine. See
+  `docs/NOTION-SYNC.md`.
+
 ## Quick start
 
 Requires Python 3.12+, stdlib only — no third-party packages.
