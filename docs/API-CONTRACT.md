@@ -118,6 +118,15 @@ interface TrackerRow { job_id: string; position_title: string;
 | POST | `/api/v1/telegram/unlink` | Clear the in-memory token + disable the channel (the keychain entry is deleted by the Rust backend) |
 | POST | `/api/v1/telegram/test` | Send one test message to the linked chat |
 | POST | `/api/v1/telegram/send-digest` | Build the digest from the tracker and send it to Telegram (fail-closed: a send failure is `502` and never touches the queue) |
+| POST | `/api/v1/inbox/ingest` | Ingest a saved forwarded email (`{ "raw": string }`) — proposes tracker updates with citation; stores proposals only, changes nothing (`heartbeat.inbox_sync`) |
+| GET | `/api/v1/inbox/proposals` | Pending inbox proposals, including the needs-review queue |
+| POST | `/api/v1/inbox/proposals/{id}/approve` | Apply an approved proposal (409 `proposal_blocked` when it can only be dismissed, 409 `cannot_apply` when the move is illegal now) |
+| POST | `/api/v1/inbox/proposals/{id}/reject` | Dismiss a proposal |
+| GET | `/api/v1/inbox/silence` | Applications with no reply for 21+ days ("silence spotted") |
+| GET | `/api/v1/notion` | Notion sync settings — enabled, database ID, `token_present`. Never a token value |
+| PATCH | `/api/v1/notion` | Enabled + database ID only. Any token key is `400 bad_settings` — the token lives in the environment only |
+| POST | `/api/v1/notion/dry-run` | Schema check + sync plan; writes nothing (409 `notion_not_configured` / `notion_schema` when the setup is incomplete) |
+| POST | `/api/v1/notion/publish` | One-way publish of tracker metadata to Notion; per-row failures are recorded in the report, never fatal to the batch |
 
 ## 4. Sidecar entrypoint (to be built — not in P0–P4)
 

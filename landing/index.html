@@ -64,8 +64,9 @@
   .queue-approve { background: #ffb800; color: #111827; margin-right: 8px; }
   .queue-skip { border: 2px solid #111827; color: #111827; }
   .queue-stamp { position: absolute; right: 16px; bottom: -16px; margin: 0; border: 3px solid #16a34a; color: #14532d; background: #ffffff; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; transform: rotate(-4deg); }
-  .steps, .tiers, .pledges { display: grid; gap: 16px; }
+  .steps, .tiers, .pledges, .features { display: grid; gap: 16px; }
   .steps { grid-template-columns: repeat(3, 1fr); }
+  .features { grid-template-columns: repeat(2, 1fr); }
   /* Loop chapter: sticky rail on the left, the seven steps on the right. */
   .loop-section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
   .loop-rail h2 { position: sticky; top: 24px; margin-top: 0; }
@@ -90,9 +91,9 @@
   .library-source h3, .library-variant h3 { margin-top: 0; }
   .library-arrow { text-align: center; font-size: 28px; font-weight: 600; color: #4b5565; padding-top: 16px; }
   .coverage-bar { position: relative; height: 12px; background: #eef0f5; border-radius: 6px; margin: 12px 0 8px; }
-  .coverage-fill { display: block; width: 60%; height: 12px; background: #ffb800; border-radius: 6px; }
-  .coverage-mark { position: absolute; left: 60%; top: -22px; transform: translateX(-50%); font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .conventions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .coverage-fill { display: block; width: 80%; height: 12px; background: #ffb800; border-radius: 6px; }
+  .coverage-mark { position: absolute; left: 80%; top: -22px; transform: translateX(-50%); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .conventions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .pricing-narrow { max-width: 640px; margin: 0 auto; }
   /* Works with: a name grid, one cell per source, not a run-on paragraph. */
   .works-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; align-items: start; }
@@ -113,11 +114,12 @@
   details { border-top: 1px solid #e2e5ea; padding: 16px 0; }
   summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
   footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; }
+  .noscript-note { max-width: 960px; margin: 16px auto; padding: 12px 16px; border: 1px solid #e2e5ea; border-radius: 8px; background: #fffbeb; }
   @media (max-width: 640px) {
     h1 { font-size: 34px; }
     h2 { font-size: 26px; }
     section { padding: 64px 20px; }
-    .steps, .tiers { grid-template-columns: 1fr; }
+    .steps, .tiers, .features { grid-template-columns: 1fr; }
     .hero { padding: 64px 20px 64px; grid-template-columns: 1fr; gap: 32px; }
     .queue-panel { transform: none; }
     .queue-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
@@ -174,9 +176,19 @@
     .pledge-card::before { clip-path: inset(0 0 0 0); transition: none; }
   }
 </style>
+<noscript><style>
+  /* Scripting is off, so html.js is never added and everything is
+     visible by default — the reveal rules only apply under html.js.
+     This block states that explicitly, belt-and-braces. There are no
+     JS-only controls to hide: the event stream degrades to static
+     lines and the video uses native controls. */
+  .reveal, .stamp, .stream-line { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .pledge-card::before { clip-path: inset(0 0 0 0) !important; }
+</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<noscript><p class="noscript-note">JavaScript is off — everything on this page still works. The demo video above plays, and the code and docs are here: <a href="https://github.com/ArchibongHQ/hiremeorelse">the repository</a> and the <a href="https://github.com/ArchibongHQ/hiremeorelse#quick-start">quick start</a>.</p></noscript>
 
 <header class="hero" id="top">
   <div class="hero-planes" role="img" aria-label="Layered amber and blue planes over a pale background">
@@ -215,6 +227,17 @@
     <div class="card reveal"><h3>1. Discover</h3><p>Official ATS feeds first — Greenhouse, Lever, Ashby, Workday, and more — then RSS and community feeds. Fresh roles under 24 hours old come first.</p></div>
     <div class="card reveal"><h3>2. Tailor</h3><p>A tailored CV and cover letter for each role, built from your master resume only. Every PDF is checked so an ATS can read it before you ever see it.</p></div>
     <div class="card reveal"><h3>3. Approve</h3><p>You review the diff against your master resume, the cover letter, and the fit score. Nothing is submitted without your approval.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>What it does — and its limits</h2>
+  <p class="muted">Four things the app is built to do, each with the limit stated next to it. A grid of claims is marketing; claims with limits are proof.</p>
+  <div class="features">
+    <div class="card reveal"><h3>ATS verification</h3><p>Every generated PDF is checked so an ATS can read it before you see it — name first, contact details as literal text, no broken characters.</p><p class="muted">Limit: the check verifies text extraction, not every ATS parser. Ashby automation waits on a live-form matrix and hands off where it is not safe. <a class="text-link" href="https://github.com/ArchibongHQ/hiremeorelse#how-it-compares">How it compares</a></p></div>
+    <div class="card reveal"><h3>Source coverage</h3><p>Nine official ATS feeds, plus RSS, Hacker News Who is Hiring, and JSearch — the only route to LinkedIn, Indeed, and Glassdoor listings.</p><p class="muted">Limit: Nigerian boards come via JSearch and link-out only — no direct crawl. LinkedIn and Indeed are listings only; the app never automates their apply flows. <a class="text-link" href="https://github.com/ArchibongHQ/hiremeorelse/blob/main/docs/NIGERIA-PROBE.md">Nigeria probe</a></p></div>
+    <div class="card reveal"><h3>LLM-agnosticism</h3><p>Any model through one interface — Anthropic, OpenAI, Google, OpenRouter, Ollama, or opt-in CLI backends. Model IDs are never hardcoded.</p><p class="muted">Limit: no live model catalog yet — you enter the model ID yourself, and costs are quoted from the provider's pricing page. <a class="text-link" href="https://github.com/ArchibongHQ/hiremeorelse#llm-backends">LLM backends</a></p></div>
+    <div class="card reveal"><h3>Local-first storage</h3><p>Profile, leads, and tracker live on your machine; API keys in the OS keychain. The frontend never sees a raw key.</p><p class="muted">Limit: the hosted demo is mock data only and cannot submit. Gmail and Notion syncs need your own credentials and only ever see what you forward or publish. <a class="text-link" href="https://github.com/ArchibongHQ/hiremeorelse#secrets">Secrets</a></p></div>
   </div>
 </section>
 
@@ -294,11 +317,12 @@
     </div>
     <div class="library-arrow" aria-hidden="true">→</div>
     <div class="library-variant">
-      <h3>Software Engineer, Backend — Greenhouse</h3>
-      <p>Fit score 88 — strong, worth tailoring. Resume 2 pages or fewer, cover letter 1 page.</p>
-      <p>Keyword coverage: <b>60% minimum required</b></p>
-      <div class="coverage-bar"><span class="coverage-fill"></span><span class="coverage-mark">Minimum 60%</span></div>
-      <p class="muted">A draft below the minimum never reaches the approval queue. Keywords are added only where your resume truthfully supports them — never stuffed in after drafting.</p>
+      <h3>Senior Python Engineer — Acme Corp</h3>
+      <p>Worked example, computed by the app's own tailoring check against its test master resume.</p>
+      <p>The posting asks for 5 keywords: Python, PostgreSQL, FastAPI, Docker, Kubernetes. Your master supports 4 of them.</p>
+      <p>Keyword coverage: <b>4 of 5 posting keywords (80%)</b> — all 4 supported keywords present (100%), above the 60% minimum.</p>
+      <div class="coverage-bar"><span class="coverage-fill"></span><span class="coverage-mark">80%</span></div>
+      <p class="muted">Missing: Kubernetes — not in your master resume, so it stays out instead of being stuffed in. A draft below the 60% minimum never reaches the approval queue.</p>
     </div>
   </div>
 </section>
@@ -307,8 +331,9 @@
   <h2>Resume or CV — the same master, tailored per market</h2>
   <p class="muted">Different markets call the same document by different names. The app builds it the same way either way: from your master resume only.</p>
   <div class="conventions">
-    <div class="card"><h3>United States — resume</h3><p>Called a resume. Tailored to the role, checked so an ATS can read it, and shown to you for approval.</p></div>
-    <div class="card"><h3>United Kingdom and Ireland — CV</h3><p>Called a CV. The same tailored document, built the same way, from the same master resume.</p></div>
+    <div class="card"><h3>United States — resume</h3><p>Called a resume. One page, no photo, MM/DD/YYYY dates. Tailored to the role, checked so an ATS can read it, and shown to you for approval.</p></div>
+    <div class="card"><h3>United Kingdom and Ireland — CV</h3><p>Called a CV. Two pages, no photo, DD/MM/YYYY dates. The same tailored document, built the same way, from the same master resume.</p></div>
+    <div class="card"><h3>Nigeria — CV</h3><p>Called a CV. Two to three pages, British spelling, DD/MM/YYYY dates, NYSC completion noted where it applies.</p></div>
   </div>
   <p class="muted">Every tailored document is checked before you see it: your name first, contact details as literal text, no broken characters. A document that fails never reaches the approval queue.</p>
 </section>
