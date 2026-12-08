@@ -7,6 +7,10 @@
 // build, and the page never claims a clip exists.
 // No-JS safety: the CSS hides reveals only under html.js, which this
 // script adds first. If this script never runs, everything stays visible.
+// A <noscript> block in the page states the same explicitly, and a
+// missing IntersectionObserver shows everything too (see below) —
+// content is visible by default and only enhanced by JS, never hidden
+// until JS runs.
 (function () {
   document.documentElement.classList.add("js");
 
@@ -17,6 +21,20 @@
     });
     var streamReduced = document.getElementById("event-stream");
     if (streamReduced) streamReduced.classList.add("in", "settled");
+    return;
+  }
+
+  // If IntersectionObserver is missing (very old browser), the
+  // reveals would stay hidden under html.js — show everything
+  // instead of failing silently. This is the same default-visible
+  // rule as a failed script download: content first, enhancement
+  // only when the browser can do it.
+  if (!("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal, .stamp").forEach(function (el) {
+      el.classList.add("in");
+    });
+    var streamFallback = document.getElementById("event-stream");
+    if (streamFallback) streamFallback.classList.add("in", "settled");
     return;
   }
 
