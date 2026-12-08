@@ -1,10 +1,12 @@
 // HireMeOrElse landing page — bespoke scroll driver (Smooth-Scroll
 // treatment, landing page only). Transform/opacity only. All motion is
 // disabled when the visitor prefers reduced motion.
-// Devices used: parallax hero planes (3 rates + subject card), reveal-on-
-// scroll (varied: rise, stagger, rule-draw), approval-stamp signature
-// move, streaming event log. No video: no clip assets exist for this
-// build, and the page never claims a clip exists.
+// Devices used: parallax hero planes (2 washes + subject card), reveal-on-
+// scroll (varied: rise, stagger, rule-draw, stream lines), approval-stamp
+// signature move, streaming event log. The demo video is a native
+// <video> with controls (poster + clip shipped in this folder); it is
+// never scrubbed or auto-played, and the page never claims a scrub clip
+// exists.
 // No-JS safety: the CSS hides reveals only under html.js, which this
 // script adds first. If this script never runs, everything stays visible.
 (function () {
@@ -32,6 +34,30 @@
   document.querySelectorAll(".reveal, .stamp").forEach(function (el) {
     observer.observe(el);
   });
+
+  // Load-time fallback (PR #31 lesson): IntersectionObserver only delivers
+  // while the tab is producing frames. In a hidden/occluded tab — the state
+  // a full-page capture runs in — IO never fires no matter how much the page
+  // is scrolled, and every reveal stays at opacity 0 indefinitely (verified
+  // 8 Dec 2026: hidden tab, probe IO never fired, stamp opacity stayed 0
+  // until a screenshot forced a frame). So after ~1s, reveal anything IO
+  // has not reached yet. In a visible tab IO still animates elements as they
+  // are scrolled to; this only catches what IO missed, and it guarantees the
+  // page is never blank. The stream also gets its first live line, so it
+  // reads as a log even if its observer never fired.
+  setTimeout(function () {
+    document.querySelectorAll(".reveal:not(.in), .stamp:not(.in)").forEach(function (el) {
+      el.classList.add("in");
+    });
+    var streamFallback = document.getElementById("event-stream");
+    if (streamFallback) {
+      streamFallback.classList.add("in", "settled");
+      var fallbackLines = streamFallback.querySelectorAll(".stream-line");
+      if (fallbackLines.length && !streamFallback.querySelector(".stream-line.live")) {
+        fallbackLines[0].classList.add("live");
+      }
+    }
+  }, 1000);
 
   // Event stream: lines stagger in on entry, then the "live" marker cycles
   // down the list so the log reads as streaming, not static text. The five

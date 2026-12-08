@@ -13,20 +13,29 @@
 <meta property="og:description" content="HireMeOrElse finds open roles, tailors a CV and cover letter for each one, and submits only after you approve. Free and open source under AGPL-3.0.">
 <meta name="twitter:card" content="summary">
 <style>
-  /* Persuade mode, minimal brief only. Literal hex colours, never var()
-     for text/background. All text 4.5:1 or better against its background.
-     No horizontal overflow at 320px or 390px. Motion only transform/opacity
-     and only when the visitor has not asked for reduced motion. */
+  /* Image-first redesign (12 reference images, Dec 2026): chaptered
+     editorial, pristine light mode with one dark demo chapter, serif
+     display (system Georgia stack — no webfonts, zero external requests).
+     Literal hex colours, never var() for text/background. All text 4.5:1
+     or better against its background, except large display text at 3:1
+     (amber numerals #d97706, green stamp #16a34a). Exactly one accent
+     (amber); green is the semantic stamp colour, links are ink + underline.
+     No horizontal overflow at 320px or 390px. Motion only transform/
+     opacity/clip-path and only when the visitor has not asked for reduced
+     motion. Spacing on the 4px grid; radii 4–20px; one card style; one
+     button style; one link look. */
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body { background-color: #ffffff; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.6; }
-  h1, h2, h3 { line-height: 1.15; font-weight: 600; color: #111827; }
-  h1 { font-size: 44px; letter-spacing: -0.02em; }
-  h2 { font-size: 32px; }
-  h3 { font-size: 20px; }
-  p { color: #111827; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.15; color: #111827; margin: 0 0 32px; }
+  h1 { font-size: 56px; letter-spacing: -0.02em; }
+  h2 { font-size: 40px; }
+  h3 { font-size: 20px; font-weight: 700; line-height: 1.15; color: #111827; margin: 0 0 16px; }
+  p { color: #111827; margin: 0 0 16px; }
+  p:last-child { margin-bottom: 0; }
   .muted { color: #4b5565; }
-  a { color: #1d4ed8; }
+  .lede { margin: 0 0 48px; }
+  a { color: #111827; text-decoration: underline; font-weight: 600; }
   section { padding: 80px 24px; max-width: 960px; margin: 0 auto; }
   .dark { background: #111827; color: #eef0f5; }
   .dark h2, .dark h3, .dark p { color: #eef0f5; background-color: #111827; }
@@ -36,25 +45,31 @@
   .dark .stat b { color: #eef0f5; background-color: #111827; }
   .dark .stat span { color: #c3cad6; background-color: #111827; }
   .dark section { max-width: 960px; }
-  .skip-link { position: absolute; left: 16px; top: -56px; background: #111827; color: #ffffff; padding: 12px 16px; border-radius: 8px; z-index: 10; }
+  .skip-link { position: absolute; left: 16px; top: -56px; background: #111827; color: #ffffff; padding: 12px 16px; border-radius: 8px; z-index: 10; text-decoration: none; font-weight: 600; }
   .skip-link:focus { top: 8px; color: #ffffff; background-color: #111827; }
-  .text-link { display: inline-flex; align-items: center; min-height: 44px; color: #1d4ed8; font-weight: 600; }
-  .final-actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .text-link { display: inline-flex; align-items: center; min-height: 44px; color: #111827; text-decoration: underline; font-weight: 600; }
+  .final-actions { display: flex; flex-direction: column; gap: 12px; align-items: center; }
   .btn { display: inline-block; background: #ffb800; color: #111827; font-weight: 600; font-size: 17px; padding: 16px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
-  .btn-secondary { display: inline-block; background: #ffffff; color: #111827; border: 2px solid #111827; font-weight: 600; font-size: 17px; padding: 12px 24px; border-radius: 10px; text-decoration: none; min-height: 48px; }
   .badge { display: inline-block; background: #111827; color: #ffffff; border-radius: 6px; padding: 4px 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
   .hero { position: relative; overflow: hidden; padding: 96px 24px 80px; max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: center; }
   .hero-plane { position: absolute; inset: 0; pointer-events: none; }
-  .hero-plane-back { background: #f5f7fa; transform: translateY(0px); }
-  .hero-plane-mid { background: radial-gradient(circle at 80% 20%, #fef3c7 0, #fef3c7 180px, transparent 181px); }
-  .hero-plane-fore { background: radial-gradient(circle at 12% 85%, #dbeafe 0, #dbeafe 140px, transparent 141px); }
+  /* Two amber washes only, soft and restrained: one wide low-opacity wash
+     behind the whole hero, one pale wash behind the queue card. No blue. */
+  .hero-plane-back { background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(255, 184, 0, 0.08) 0, rgba(255, 184, 0, 0) 70%); }
+  .hero-plane-mid { background: radial-gradient(circle at 78% 30%, #fef3c7 0, #fef3c7 160px, transparent 161px); }
   .hero-copy { position: relative; }
+  .hero-copy .badge-row { margin: 0 0 48px; }
+  .hero-copy h1 { margin: 0 0 32px; }
+  .hero-copy .lede { margin: 0 0 32px; }
+  .hero-copy .cta-row { margin: 0 0 16px; }
+  .hero-copy .under-cta { margin: 0; }
   /* Subject plane: a real approval-queue card between the mid and foreground
-     planes. It sits in front of the blobs (occlusion) and moves at the
+     planes. It sits in front of the washes (occlusion) and moves at the
      foreground rate; the mini stamp overlaps its edge. */
   .hero-subject { position: relative; }
   .queue-panel { position: relative; background: #ffffff; border: 1px solid #e2e5ea; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); transform: rotate(-2deg); }
   .queue-panel p { margin: 0 0 12px; }
+  .queue-panel p:last-child { margin-bottom: 0; }
   .queue-label { font-size: 14px; font-weight: 600; color: #4b5565; letter-spacing: 0.04em; }
   .queue-role strong { display: block; font-size: 20px; }
   .queue-role span { color: #4b5565; font-size: 15px; }
@@ -63,86 +78,139 @@
   .queue-actions span { display: inline-block; font-weight: 600; font-size: 15px; padding: 8px 16px; border-radius: 8px; }
   .queue-approve { background: #ffb800; color: #111827; margin-right: 8px; }
   .queue-skip { border: 2px solid #111827; color: #111827; }
-  .queue-stamp { position: absolute; right: 16px; bottom: -16px; margin: 0; border: 3px solid #16a34a; color: #14532d; background: #ffffff; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; transform: rotate(-4deg); }
-  .steps, .tiers, .pledges { display: grid; gap: 16px; }
-  .steps { grid-template-columns: repeat(3, 1fr); }
-  /* Loop chapter: sticky rail on the left, the seven steps on the right. */
-  .loop-section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
-  .loop-rail h2 { position: sticky; top: 24px; margin-top: 0; }
+  /* Clean bordered stamp, no distressed texture. 20px bold is large text
+     (3:1), so the semantic green #16a34a passes on white. */
+  .queue-stamp { position: absolute; right: 16px; bottom: -16px; margin: 0; border: 3px solid #16a34a; color: #16a34a; background: #ffffff; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 20px; line-height: 1.15; letter-spacing: 0.08em; transform: rotate(-4deg); text-align: center; }
+  /* Three steps: open editorial blocks, no card chrome. Thin rule below
+     the H2, large amber serif numerals, bold sans headings, two short
+     grey paragraphs per block. */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; border-top: 1px solid #e2e5ea; padding-top: 48px; }
+  .step-num { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 72px; line-height: 1; color: #d97706; margin-bottom: 24px; }
+  .step h3 { font-size: 24px; }
+  .step p { color: #4b5565; }
+  /* Loop chapter: sticky rail on the left, the seven steps on the right,
+     a thin vertical rhythm line between them. */
+  .loop-section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0; }
+  .loop-rail { padding-right: 24px; }
+  .loop-rail h2 { position: sticky; top: 24px; margin: 0 0 16px; }
+  .loop-list { border-left: 1px solid #e2e5ea; padding-left: 24px; }
   .loop { counter-reset: step; margin: 0; padding: 0; }
-  .loop li { list-style: none; display: flex; gap: 16px; align-items: baseline; border-top: 1px solid #e2e5ea; padding-top: 16px; }
-  .loop li::before { counter-increment: step; content: counter(step); font-size: 28px; font-weight: 600; color: #92400e; }
-  .tiers { grid-template-columns: repeat(3, 1fr); }
-  .card { border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; }
-  .steps h3, .tiers h3, .conventions h3, .pricing-narrow h3 { margin-top: 0; }
+  .loop li { list-style: none; display: flex; gap: 16px; align-items: flex-start; border-top: 1px solid #e2e5ea; padding: 16px 0; }
+  .loop li::before { counter-increment: step; content: counter(step); font-family: Georgia, "Times New Roman", serif; font-size: 40px; line-height: 1; color: #d97706; }
+  .loop li strong { display: block; margin-bottom: 4px; }
+  .loop li span { display: block; }
   /* The stamp is the peak: its own act, a full-width centred stage, 2–3x
      size, quiet space before it, the explainer after it. */
   .stamp-stage { text-align: center; padding: 64px 0 48px; grid-column: 1 / -1; }
-  .stamp-explainer { grid-column: 1 / -1; text-align: center; }
-  .stamp { display: inline-block; border: 4px solid #16a34a; color: #14532d; border-radius: 8px; padding: 16px 32px; font-size: 40px; font-weight: 700; letter-spacing: 0.08em; }
+  .stamp-explainer { grid-column: 1 / -1; text-align: center; margin: 0; }
+  .stamp { display: inline-block; border: 4px solid #16a34a; color: #16a34a; background: #ffffff; border-radius: 8px; padding: 16px 32px; font-size: 40px; font-weight: 700; letter-spacing: 0.08em; }
+  /* Tiers: three cards, L1 taller with an amber top edge and the robot/you
+     split inside it; L2/L3 plain and equal height. */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .card { border: 1px solid #e2e5ea; border-radius: 12px; padding: 32px; background: #ffffff; }
+  .tier-l1 { border-top: 4px solid #ffb800; }
+  .tier-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 0 16px; }
+  .tier-split > div + div { border-left: 1px solid #e2e5ea; padding-left: 24px; }
+  .tier-split b { display: block; margin-bottom: 8px; }
+  .tier-split p { margin: 0; }
+  .tier-default { border-top: 1px solid #e2e5ea; margin: 24px 0 0; padding-top: 16px; }
+  /* Dark demo chapter: centred 3x2 stats grid, large light serif numbers,
+     then the Watch-it-think stream panel. */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 24px; text-align: center; }
+  .stat b { display: block; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 52px; line-height: 1.15; font-variant-numeric: tabular-nums; color: #111827; }
+  .stat span { color: #4b5565; font-size: 16px; }
+  .stream-title { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 28px; margin-top: 48px; }
+  .stream { background: #232936; color: #eef0f5; border: 1px solid #2e3542; border-radius: 12px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.8; }
+  .stream span { color: #c3cad6; background-color: #232936; }
+  .stream b { color: #ffb800; background-color: #232936; font-weight: 600; }
+  .demo-video { width: 100%; height: auto; display: block; border: 1px solid #e2e5ea; border-radius: 12px; background: #111827; margin-top: 16px; }
+  .video-caption { text-align: center; margin-top: 24px; }
+  .stream-line { border-left: 3px solid transparent; padding-left: 8px; margin-left: -12px; }
+  .stream-line.live { background: rgba(255, 184, 0, 0.12); border-left-color: #ffb800; }
   /* Proof devices: architecture diagram, resume library, conventions. */
   .diagram { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .diagram-node { border: 1px solid #e2e5ea; border-radius: 8px; padding: 8px 12px; font-size: 15px; font-weight: 600; background: #ffffff; }
-  .diagram-node-you { border: 2px solid #ffb800; background: #fffbeb; }
+  .diagram-node-you { border: 2px solid #ffb800; background: #ffb800; }
   .diagram-arrow { color: #4b5565; font-weight: 600; }
-  .library { display: grid; grid-template-columns: 220px 32px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .component-strip { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; margin: 48px 0 0; padding: 0; }
+  .component-strip li { color: #4b5565; font-size: 15px; }
+  .component-strip li + li { border-left: 1px solid #e2e5ea; padding-left: 16px; }
+  .library { position: relative; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; }
   .library-source, .library-variant { border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; }
   .library-source h3, .library-variant h3 { margin-top: 0; }
-  .library-arrow { text-align: center; font-size: 28px; font-weight: 600; color: #4b5565; padding-top: 16px; }
+  .library-variant { position: relative; z-index: 1; margin-left: -64px; }
+  .library-arrow { position: absolute; left: 268px; top: 50%; transform: translateY(-50%); z-index: 2; font-size: 32px; font-weight: 600; color: #4b5565; }
   .coverage-bar { position: relative; height: 12px; background: #eef0f5; border-radius: 6px; margin: 12px 0 8px; }
   .coverage-fill { display: block; width: 60%; height: 12px; background: #ffb800; border-radius: 6px; }
   .coverage-mark { position: absolute; left: 60%; top: -22px; transform: translateX(-50%); font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .conventions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .pricing-narrow { max-width: 640px; margin: 0 auto; }
-  /* Works with: a name grid, one cell per source, not a run-on paragraph. */
-  .works-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; align-items: start; }
-  .works-grid li { border: 1px solid #e2e5ea; border-radius: 10px; padding: 12px 16px; font-weight: 600; background: #ffffff; }
-  /* Never pledges: ruled cards, two columns. The rule draws on entry. */
-  .pledges { grid-template-columns: repeat(2, 1fr); }
-  .pledge-card { position: relative; border: 1px solid #e2e5ea; border-radius: 12px; padding: 20px; background: #ffffff; margin: 0; }
-  .pledge-card::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 3px; background: #111827; }
-  .stats { display: flex; flex-wrap: wrap; gap: 24px; }
-  .stat b { display: block; font-size: 32px; font-variant-numeric: tabular-nums; color: #111827; }
-  .stat span { color: #4b5565; font-size: 16px; }
-  .stream { background: #111827; color: #eef0f5; border-radius: 12px; padding: 20px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.8; }
-  .stream span { color: #c3cad6; background-color: #111827; }
-  .stream b { color: #ffb800; background-color: #111827; font-weight: 600; }
-  .demo-video { width: 100%; height: auto; display: block; border: 1px solid #e2e5ea; border-radius: 12px; background: #111827; }
-  .stream-line { border-left: 3px solid transparent; padding-left: 8px; margin-left: -12px; }
-  .stream-line.live { background: rgba(255, 184, 0, 0.12); border-left-color: #ffb800; }
+  .conventions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
+  .rule-top { border-top: 3px solid #ffb800; }
+  .conventions-note { text-align: center; max-width: 720px; margin: 48px auto 0; }
+  .pricing-narrow { max-width: 640px; margin: 0 auto; text-align: center; }
+  /* Works with: a name grid, one cell per source, each tagged by what the
+     product can do on it today. Tier A official feeds are discovery only;
+     clean automated submit is Greenhouse + Lever only, and L2/L3 are gated
+     on Phase 3 proof — so no capability tag claims automated submission. */
+  .works-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; align-items: start; }
+  .works-grid li { border: 1px solid #e2e5ea; border-radius: 10px; padding: 20px; background: #ffffff; }
+  .works-grid strong { display: block; font-size: 20px; margin-bottom: 12px; }
+  .tag { display: inline-block; background: #ffb800; color: #111827; border-radius: 16px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
+  .works-note { margin-top: 32px; }
+  /* Never pledges: ruled cards, two columns. The amber rule draws on entry. */
+  .never-heading { font-size: 88px; }
+  .pledges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 16px; }
+  .pledge-card { position: relative; border: 1px solid #e2e5ea; border-radius: 12px; padding: 32px; background: #ffffff; margin: 0; }
+  .pledge-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #ffb800; border-radius: 12px; }
+  .pledge-card strong { display: block; font-size: 20px; margin-bottom: 12px; }
   details { border-top: 1px solid #e2e5ea; padding: 16px 0; }
   summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; }
+  .final { text-align: center; }
+  .final h2 { margin-bottom: 16px; }
+  .final .lede { margin-bottom: 32px; }
+  footer { padding: 40px 24px; max-width: 960px; margin: 0 auto; color: #4b5565; font-size: 15px; border-top: 1px solid #e2e5ea; text-align: center; }
+  footer p { margin: 0; }
   @media (max-width: 640px) {
     h1 { font-size: 34px; }
     h2 { font-size: 26px; }
+    .never-heading { font-size: 56px; }
     section { padding: 64px 20px; }
-    .steps, .tiers { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 32px; }
+    .tiers { grid-template-columns: 1fr; }
     .hero { padding: 64px 20px 64px; grid-template-columns: 1fr; gap: 32px; }
     .queue-panel { transform: none; }
     .queue-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
     .loop-section { grid-template-columns: 1fr; gap: 16px; }
+    .loop-rail { padding-right: 0; }
     .loop-rail h2 { position: static; }
+    .loop-list { border-left: 0; padding-left: 0; }
     .pledges, .conventions { grid-template-columns: 1fr; }
     .works-grid { grid-template-columns: 1fr; }
     .library { grid-template-columns: 1fr; }
-    .library-arrow { transform: rotate(90deg); padding-top: 0; }
-    .stats { flex-direction: column; }
+    .library-variant { margin-left: 0; }
+    .library-arrow { position: static; transform: rotate(90deg); padding: 0; text-align: center; margin: 16px 0; }
+    .stats { grid-template-columns: 1fr; gap: 32px; }
+    .stream-title { font-size: 24px; }
     .diagram { flex-direction: column; align-items: flex-start; }
     .diagram-arrow { transform: rotate(90deg); }
+    .component-strip { flex-direction: column; gap: 8px; }
+    .component-strip li + li { border-left: 0; padding-left: 0; }
+    .tier-split { grid-template-columns: 1fr; gap: 16px; }
+    .tier-split > div + div { border-left: 0; padding-left: 0; border-top: 1px solid #e2e5ea; padding-top: 16px; }
     .stamp-stage { padding: 48px 0 40px; }
-    .stamp { font-size: 18px; padding: 12px 20px; }
+    .stamp { font-size: 20px; padding: 12px 20px; }
     /* Netlify injects a fixed "Powered by Netlify" badge (194x64) that is
        not in this repo; on mobile it covers content, so the footer reserves
        room for it instead of letting it sit over the last lines. */
     footer { padding-bottom: 96px; }
   }
   @media (max-width: 400px) {
-    /* Measured: the bold caps stamp is ~358px wide at 20px on this stack,
-       wider than a 320px viewport's 280px content width. 15px fits. */
-    .stamp { font-size: 15px; padding: 8px 12px; letter-spacing: 0.04em; }
+    /* Serif stack: "APPROVED BY YOU" at 18px Georgia bold is ~215px wide
+       with padding and border, inside a 320px viewport's 280px content
+       width. 15px was the old sans-stack measurement; the serif stack is
+       narrower per character. */
+    .stamp { font-size: 18px; padding: 8px 12px; letter-spacing: 0.04em; }
   }
-  /* Motion: transform/opacity only, gated by prefers-reduced-motion.
+  /* Motion: transform/opacity/clip-path only, gated by prefers-reduced-motion.
      Default state is VISIBLE: the hidden state exists only when JS is
      running (html.js), so a failed or blocked scroll.js never blanks the
      page. Reveals are at most 300ms and vary by section: rise, stagger,
@@ -157,13 +225,20 @@
     html.js .stats .stat:nth-child(3) { transition-delay: 80ms; }
     html.js .stats .stat:nth-child(5) { transition-delay: 40ms; }
     html.js .stats .stat:nth-child(6) { transition-delay: 80ms; }
+    html.js .stream-line:nth-child(2) { transition-delay: 30ms; }
+    html.js .stream-line:nth-child(3) { transition-delay: 50ms; }
+    html.js .stream-line:nth-child(4) { transition-delay: 70ms; }
+    html.js .stream-line:nth-child(5) { transition-delay: 80ms; }
     html.js .pledge-card::before { clip-path: inset(0 100% 0 0); transition: clip-path 300ms cubic-bezier(0.22, 1, 0.36, 1); }
     html.js .pledge-card.in::before { clip-path: inset(0 0 0 0); }
     html.js .pledge-card:nth-child(2)::before { transition-delay: 40ms; }
     html.js .pledge-card:nth-child(3)::before { transition-delay: 80ms; }
     html.js .pledge-card:nth-child(5)::before { transition-delay: 40ms; }
     html.js .pledge-card:nth-child(6)::before { transition-delay: 80ms; }
-    html.js .stamp { opacity: 0; transform: scale(1.4) rotate(-8deg); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    /* Pre-reveal scale is 1.1, not 1.4: at 320px the stamp is ~214px wide
+       inside a 280px stage, and a transformed element's overflow counts
+       toward the stage's scrollWidth — scale(1.4) read 291px and clipped. */
+    html.js .stamp { opacity: 0; transform: scale(1.1) rotate(-8deg); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
     html.js .stamp.in { opacity: 1; transform: scale(1) rotate(-4deg); }
     html.js .stream-line { opacity: 0; transform: translateY(8px); transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease, border-color 250ms ease; }
     html.js .stream.in .stream-line { opacity: 1; transform: translateY(0); }
@@ -179,17 +254,16 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="hero" id="top">
-  <div class="hero-planes" role="img" aria-label="Layered amber and blue planes over a pale background">
+  <div class="hero-planes" role="img" aria-label="Layered amber planes over a white background">
     <div class="hero-plane hero-plane-back" data-parallax="0.10"></div>
     <div class="hero-plane hero-plane-mid" data-parallax="0.22"></div>
-    <div class="hero-plane hero-plane-fore" data-parallax="0.35"></div>
   </div>
   <div class="hero-copy">
-    <p><span class="badge">AGPL-3.0 — open source</span></p>
+    <p class="badge-row"><span class="badge">AGPL-3.0 — open source</span></p>
     <h1>Apply to 100 jobs. Every one tailored. Every one yours to approve.</h1>
-    <p class="muted">HireMeOrElse finds open roles, checks each one is real and fresh, writes a CV and cover letter tailored to that exact job, and waits for your yes before anything is sent. It can prepare up to 100 tailored applications a day. Success is measured at 20 to 50 submitted a week.</p>
-    <p><a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a></p>
-    <p class="muted">Free and open source under AGPL-3.0. Desktop app for Windows, macOS, and Linux. No account needed to read the code.</p>
+    <p class="muted lede">HireMeOrElse finds open roles, checks each one is real and fresh, writes a CV and cover letter tailored to that exact job, and waits for your yes before anything is sent.</p>
+    <p class="cta-row"><a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a></p>
+    <p class="muted under-cta">Free and open source under AGPL-3.0.</p>
   </div>
   <div class="hero-subject" data-parallax="0.35" role="img" aria-label="Approval queue card: Software Engineer, Backend at Greenhouse, fit score 88, waiting for approval">
     <div class="queue-panel" aria-hidden="true">
@@ -197,7 +271,7 @@
       <p class="queue-role"><strong>Software Engineer, Backend</strong><span>Greenhouse</span></p>
       <p class="queue-fit">Fit score <b>88</b> — strong, worth tailoring</p>
       <p class="queue-actions"><span class="queue-approve">Approve &amp; apply</span><span class="queue-skip">Skip</span></p>
-      <p class="queue-stamp">APPROVED BY YOU</p>
+      <p class="queue-stamp">APPROVED<br>BY YOU</p>
     </div>
   </div>
 </header>
@@ -206,15 +280,15 @@
 <section class="reveal">
   <h2>Watch it work</h2>
   <video class="demo-video" controls preload="metadata" poster="demo-poster.jpg" src="demo-video.mp4" aria-label="Demo video: the HireMeOrElse landing page, dashboard, approval queue, and tracker"></video>
-  <p class="muted">32 seconds, no sound. Recorded from the mock-data demo — no real jobs, nothing submitted. Discover, tailor, approve, track.</p>
+  <p class="muted video-caption">32 seconds, no sound. Recorded from the mock-data demo — no real jobs, nothing submitted. Discover, tailor, approve, track.</p>
 </section>
 
 <section>
   <h2>Three steps, in order</h2>
   <div class="steps">
-    <div class="card reveal"><h3>1. Discover</h3><p>Official ATS feeds first — Greenhouse, Lever, Ashby, Workday, and more — then RSS and community feeds. Fresh roles under 24 hours old come first.</p></div>
-    <div class="card reveal"><h3>2. Tailor</h3><p>A tailored CV and cover letter for each role, built from your master resume only. Every PDF is checked so an ATS can read it before you ever see it.</p></div>
-    <div class="card reveal"><h3>3. Approve</h3><p>You review the diff against your master resume, the cover letter, and the fit score. Nothing is submitted without your approval.</p></div>
+    <div class="step reveal"><span class="step-num" aria-hidden="true">1</span><h3>Discover</h3><p>Official ATS feeds first — Greenhouse, Lever, Ashby, Workday, and more — then RSS and community feeds.</p><p>Fresh roles under 24 hours old come first.</p></div>
+    <div class="step reveal"><span class="step-num" aria-hidden="true">2</span><h3>Tailor</h3><p>A tailored CV and cover letter for each role, built from your master resume only.</p><p>Every PDF is checked so an ATS can read it before you ever see it.</p></div>
+    <div class="step reveal"><span class="step-num" aria-hidden="true">3</span><h3>Approve</h3><p>You review the diff against your master resume, the cover letter, and the fit score.</p><p>Nothing is submitted without your approval.</p></div>
   </div>
 </section>
 
@@ -223,25 +297,25 @@
     <h2>What happens to each job</h2>
     <p class="muted">Seven steps, every one visible. Nothing is hidden, nothing is sent without you.</p>
   </div>
-  <div>
+  <div class="loop-list">
   <ol class="loop">
-    <li><div><strong>Discover.</strong> <span class="muted">Adapters query official ATS feeds and RSS. No LinkedIn Easy Apply automation.</span></div></li>
-    <li><div><strong>Quality gate.</strong> <span class="muted">Stale, thin, or red-flag postings are rejected before any language-model cost, with the reason logged.</span></div></li>
-    <li><div><strong>Rank.</strong> <span class="muted">A fit score with a visible breakdown: skills, seniority, location, salary, and semantic match.</span></div></li>
-    <li><div><strong>Tailor.</strong> <span class="muted">Resume bullets reordered, exact keywords added only where your resume truthfully supports them, cover letter written, then checked by a reviewer pass.</span></div></li>
-    <li><div><strong>Approve.</strong> <span class="muted">Side-by-side diff, cover letter preview, verification badge, and cost per application. Approve, edit, or reject.</span></div></li>
-    <li><div><strong>Submit.</strong> <span class="muted">Clean submission on supported ATSs, graceful handoff where automation is not safe. Never more than 5 submissions an hour per source domain.</span></div></li>
-    <li><div><strong>Track.</strong> <span class="muted">A 19-column spreadsheet records every application, with follow-up dates set automatically.</span></div></li>
+    <li><div><strong>Discover.</strong><span class="muted">Adapters query official ATS feeds and RSS. No LinkedIn Easy Apply automation.</span></div></li>
+    <li><div><strong>Quality gate.</strong><span class="muted">Stale, thin, or red-flag postings are rejected before any language-model cost, with the reason logged.</span></div></li>
+    <li><div><strong>Rank.</strong><span class="muted">A fit score with a visible breakdown: skills, seniority, location, salary, and semantic match.</span></div></li>
+    <li><div><strong>Tailor.</strong><span class="muted">Resume bullets reordered, exact keywords added only where your resume truthfully supports them, cover letter written, then checked by a reviewer pass.</span></div></li>
+    <li><div><strong>Approve.</strong><span class="muted">Side-by-side diff, cover letter preview, verification badge, and cost per application. Approve, edit, or reject.</span></div></li>
+    <li><div><strong>Submit.</strong><span class="muted">Clean submission on supported ATSs, graceful handoff where automation is not safe. Never more than 5 submissions an hour per source domain.</span></div></li>
+    <li><div><strong>Track.</strong><span class="muted">A 19-column spreadsheet records every application, with follow-up dates set automatically.</span></div></li>
   </ol>
   </div>
   <div class="stamp-stage"><span class="stamp" id="approval-stamp">APPROVED BY YOU</span></div>
-  <p class="muted stamp-explainer">The approval step is the product. The stamp above is the one moment to remember: a machine that does the drafting, and a person who does the deciding.</p>
+  <p class="muted stamp-explainer">The approval step is the product. A machine that does the drafting, and a person who does the deciding.</p>
 </section>
 
 <section>
   <h2>How much automation do you want?</h2>
   <div class="tiers">
-    <div class="card reveal"><h3>L1 — Approve each</h3><p>The default, on every plan including free. Every application waits for your yes.</p></div>
+    <div class="card tier-l1 reveal"><h3>L1 — Approve each</h3><div class="tier-split"><div><b>The robot</b><p class="muted">Finds, tailors, and prepares every application.</p></div><div><b>You</b><p class="muted">Every application waits for your yes.</p></div></div><p class="muted tier-default">The default, on every plan including free.</p></div>
     <div class="card reveal"><h3>L2 — Auto-apply above a score</h3><p>Opt-in only, on supported ATSs, after Tier A reliability is proven.</p></div>
     <div class="card reveal"><h3>L3 — Full autopilot</h3><p>Opt-in only, up to the daily cap, after Tier A reliability is proven.</p></div>
   </div>
@@ -250,7 +324,7 @@
 <div class="dark">
 <section>
   <h2>Live from the demo</h2>
-  <p class="muted">Demo data only. No real jobs, no real submissions. This is what the app shows while it works.</p>
+  <p class="muted lede">Demo data only. No real jobs, no real submissions. This is what the app shows while it works.</p>
   <div class="stats">
     <div class="stat reveal"><b>100</b><span>tailored applications per day, maximum</span></div>
     <div class="stat reveal"><b>20–50</b><span>submitted per week, the success measure</span></div>
@@ -259,7 +333,7 @@
     <div class="stat reveal"><b>7</b><span>tools on the MCP server</span></div>
     <div class="stat reveal"><b>$0.046</b><span>estimated cost per application, recommended model mix</span></div>
   </div>
-  <h3 style="margin-top: 32px;">Watch it think</h3>
+  <h3 class="stream-title">Watch it think</h3>
   <div class="stream" id="event-stream" aria-label="Demo event stream">
     <div class="stream-line"><b>discovered</b> <span>Greenhouse — Software Engineer, Backend</span></div>
     <div class="stream-line"><b>gate passed</b> <span>fresh posting, 240 words, no red flags</span></div>
@@ -272,28 +346,37 @@
 
 <section class="reveal">
   <h2>How a role moves through the app</h2>
-  <p class="muted">One pipeline, seven stages. The approval stage is yours — the app stops there until you say yes.</p>
+  <p class="muted lede">One pipeline, seven stages. The approval stage is yours — the app stops there until you say yes.</p>
   <div class="diagram" role="list" aria-label="How a role moves through the app">
     <span class="diagram-node" role="listitem">Discover</span><span class="diagram-arrow" aria-hidden="true">→</span>
     <span class="diagram-node" role="listitem">Quality gate</span><span class="diagram-arrow" aria-hidden="true">→</span>
     <span class="diagram-node" role="listitem">Rank</span><span class="diagram-arrow" aria-hidden="true">→</span>
     <span class="diagram-node" role="listitem">Tailor</span><span class="diagram-arrow" aria-hidden="true">→</span>
-    <span class="diagram-node diagram-node-you" role="listitem">Approve — you decide</span><span class="diagram-arrow" aria-hidden="true">→</span>
+    <span class="diagram-node diagram-node-you" role="listitem">Approve —<br>you decide</span><span class="diagram-arrow" aria-hidden="true">→</span>
     <span class="diagram-node" role="listitem">Submit</span><span class="diagram-arrow" aria-hidden="true">→</span>
     <span class="diagram-node" role="listitem">Track</span>
   </div>
+  <ul class="component-strip" aria-label="Components behind each stage">
+    <li>ATS feeds</li>
+    <li>Quality gate</li>
+    <li>Fit score</li>
+    <li>Tailor</li>
+    <li>Reviewer pass</li>
+    <li>Submission</li>
+    <li>Tracker</li>
+  </ul>
 </section>
 
 <section>
   <h2>One master resume, every role tailored</h2>
-  <p class="muted">Your master resume is the one source. Every tailored version is built from it, checked, and shown to you before anything is sent.</p>
+  <p class="muted lede">Your master resume is the one source. Every tailored version is built from it, checked, and shown to you before anything is sent.</p>
   <div class="library">
-    <div class="library-source">
+    <div class="library-source reveal">
       <h3>Master resume</h3>
       <p>One source, never rewritten by the app. Every claim in a tailored CV must trace back to it.</p>
     </div>
     <div class="library-arrow" aria-hidden="true">→</div>
-    <div class="library-variant">
+    <div class="library-variant reveal">
       <h3>Software Engineer, Backend — Greenhouse</h3>
       <p>Fit score 88 — strong, worth tailoring. Resume 2 pages or fewer, cover letter 1 page.</p>
       <p>Keyword coverage: <b>60% minimum required</b></p>
@@ -305,47 +388,46 @@
 
 <section>
   <h2>Resume or CV — the same master, tailored per market</h2>
-  <p class="muted">Different markets call the same document by different names. The app builds it the same way either way: from your master resume only.</p>
+  <p class="muted lede">Different markets call the same document by different names. The app builds it the same way either way: from your master resume only.</p>
   <div class="conventions">
-    <div class="card"><h3>United States — resume</h3><p>Called a resume. Tailored to the role, checked so an ATS can read it, and shown to you for approval.</p></div>
-    <div class="card"><h3>United Kingdom and Ireland — CV</h3><p>Called a CV. The same tailored document, built the same way, from the same master resume.</p></div>
+    <div class="card rule-top"><h3>United States — resume</h3><p>Called a resume. Tailored to the role, checked so an ATS can read it, and shown to you for approval.</p></div>
+    <div class="card rule-top"><h3>United Kingdom and Ireland — CV</h3><p>Called a CV. The same tailored document, built the same way, from the same master resume.</p></div>
   </div>
-  <p class="muted">Every tailored document is checked before you see it: your name first, contact details as literal text, no broken characters. A document that fails never reaches the approval queue.</p>
+  <p class="muted conventions-note">Every tailored document is checked before you see it: your name first, contact details as literal text, no broken characters. A document that fails never reaches the approval queue.</p>
 </section>
 
 <section>
   <h2>Works with</h2>
   <ul class="works-grid">
-    <li>Greenhouse</li>
-    <li>Lever</li>
-    <li>Ashby</li>
-    <li>Workday</li>
-    <li>SmartRecruiters</li>
-    <li>Workable</li>
-    <li>Recruitee</li>
-    <li>Personio</li>
-    <li>Breezy</li>
-    <li>RSS feeds</li>
-    <li>Hacker News Who is Hiring</li>
-    <li>JSearch — the only route to LinkedIn, Indeed, and Glassdoor listings</li>
+    <li><strong>Greenhouse</strong><span class="tag">official feed</span></li>
+    <li><strong>Lever</strong><span class="tag">official feed</span></li>
+    <li><strong>Ashby</strong><span class="tag">official feed</span></li>
+    <li><strong>Workday</strong><span class="tag">official feed</span></li>
+    <li><strong>SmartRecruiters</strong><span class="tag">official feed</span></li>
+    <li><strong>Workable</strong><span class="tag">official feed</span></li>
+    <li><strong>Recruitee</strong><span class="tag">official feed</span></li>
+    <li><strong>Personio</strong><span class="tag">official feed</span></li>
+    <li><strong>Breezy</strong><span class="tag">official feed</span></li>
+    <li><strong>RSS feeds</strong><span class="tag">feed</span></li>
+    <li><strong>Hacker News Who is Hiring</strong><span class="tag">feed</span></li>
+    <li><strong>JSearch</strong><span class="tag">listings</span></li>
   </ul>
-  <p class="muted">Nigerian boards (Jobberman, MyJobMag, Hot Nigerian Jobs) are in scope, pending a live probe. Until then, Nigeria coverage comes via JSearch and Google for Jobs, which index them.</p>
+  <p class="muted works-note">Nigerian boards (Jobberman, MyJobMag, Hot Nigerian Jobs) are in scope, pending a live probe. Until then, Nigeria coverage comes via JSearch and Google for Jobs, which index them.</p>
 </section>
 
 <section>
-  <h2>Never</h2>
+  <h2 class="never-heading">Never</h2>
   <div class="pledges">
-    <p class="pledge-card reveal"><strong>Never submits without your approval.</strong> L1 approve-each is the default.</p>
-    <p class="pledge-card reveal"><strong>Never automates LinkedIn Easy Apply or Indeed apply.</strong> Those are covered by link-out or autofill, with you submitting.</p>
-    <p class="pledge-card reveal"><strong>Never solves a CAPTCHA or evades fingerprinting.</strong> When an ATS blocks automation, the app hands off to your browser with the PDF already downloaded.</p>
-    <p class="pledge-card reveal"><strong>Never invents a detail in your CV.</strong> No claim appears unless it is traceable to your master resume.</p>
-    <p class="pledge-card reveal"><strong>Never promises to pass AI detectors.</strong> Detection evidence is mixed and unreliable; the app makes no such claim.</p>
-    <p class="pledge-card reveal"><strong>Never hides its pricing.</strong> See below.</p>
+    <p class="pledge-card reveal"><strong>Never submits without your approval.</strong><span class="muted">L1 approve-each is the default.</span></p>
+    <p class="pledge-card reveal"><strong>Never automates LinkedIn Easy Apply or Indeed apply.</strong><span class="muted">Those are covered by link-out or autofill, with you submitting.</span></p>
+    <p class="pledge-card reveal"><strong>Never solves a CAPTCHA or evades fingerprinting.</strong><span class="muted">When an ATS blocks automation, the app hands off to your browser with the PDF already downloaded.</span></p>
+    <p class="pledge-card reveal"><strong>Never invents a detail in your CV.</strong><span class="muted">No claim appears unless it is traceable to your master resume.</span></p>
+    <p class="pledge-card reveal"><strong>Never promises to pass AI detectors.</strong><span class="muted">Detection evidence is mixed and unreliable; the app makes no such claim.</span></p>
+    <p class="pledge-card reveal"><strong>Never hides its pricing.</strong><span class="muted">See below.</span></p>
   </div>
 </section>
 
 <section id="offer">
-  <h2>Pricing</h2>
   <div class="pricing-narrow">
   <div class="card">
     <h3>Free — AGPL-3.0</h3>
@@ -365,19 +447,18 @@
   <details><summary>How do I know the CV will parse?</summary><p>Every generated PDF is compiled from the Jake's Resume template and checked with text extraction: your name first, contact details as literal text, no broken characters. A PDF that fails never reaches the approval queue.</p></details>
 </section>
 
-<section class="reveal" id="offer">
+<section class="reveal final">
   <h2>Read the code, then run it</h2>
-  <p class="muted">HireMeOrElse is AGPL-3.0. The repository carries a verified feature comparison and an honest note about what it learned from JustHireMe, AutoApplyr, and ai-job-search. It is a clean-room re-implementation: no competitor code is copied.</p>
+  <p class="muted lede">HireMeOrElse is AGPL-3.0. A clean-room re-implementation: no competitor code is copied.</p>
   <p class="final-actions">
     <a class="btn" href="https://github.com/ArchibongHQ/hiremeorelse">Get HireMeOrElse</a>
     <a class="text-link" href="https://github.com/ArchibongHQ/hiremeorelse">Star it on GitHub</a>
   </p>
-  <p class="muted">Maintainer: Peter Archibong (ArchibongHQ).</p>
 </section>
 </main>
 
 <footer>
-  <p>HireMeOrElse — local-first job application workbench. Apply to 100 jobs. Every one tailored. Every one yours to approve.</p>
+  <p>HireMeOrElse — local-first job application workbench.</p>
 </footer>
 
 <script src="scroll.js"></script>
