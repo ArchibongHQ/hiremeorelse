@@ -17,6 +17,32 @@ on:
     tags: ["v*"]
 
 jobs:
+  # Python tests run as their own fast job on every PR — the build
+  # matrix below never ran them, so a failing Python test (the
+  # tracker JSON export double-encoding, caught by
+  # test_patch_tracker_resume_via_form) reached main uncaught.
+  # pytest runs the unittest-style suite (tests/ has no pytest-only
+  # dependency); the sidecar extra is installed so the FastAPI-gated
+  # tests run instead of skipping.
+  python-tests:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install sidecar extra + pytest
+        # httpx is the TestClient transport: without it the FastAPI
+        # tests fail at collection (starlette raises RuntimeError,
+        # not ImportError, so the HAS_FASTAPI skip cannot catch it).
+        run: python -m pip install ".[sidecar]" pytest httpx
+
+      - name: Run Python tests
+        run: python -m pytest tests/ -q
+
   build:
     strategy:
       fail-fast: false
