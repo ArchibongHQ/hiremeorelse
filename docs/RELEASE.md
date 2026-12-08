@@ -7,7 +7,7 @@
   Vite + Tailwind frontend + Python sidecar (FastAPI + WebSockets,
   localhost only). Sidebar: Dashboard / Approvals / Tracker / Sources /
   Settings. Approval queue with side-by-side diff, cover letter preview,
-  fit breakdown, verification badge, and cost per application. 19-column
+  fit breakdown, verification badge, and cost per application. 20-column
   tracker with inline editing, filters, sorting, CSV/JSON export.
 - **Landing page:** hero, 3 steps, 7-step loop, L1/L2/L3 cards, "Never…"
   pledges, objection FAQ, pricing (free, AGPL-3.0, no paid tier), GitHub
@@ -44,7 +44,7 @@
 ## Verified claims only
 
 Every number on the landing page comes from the PRD/plan: 100/day ceiling,
-20–50/week measure, 5 digests/day, 19 columns, 7 MCP tools, $0.046/app
+20–50/week measure, 5 digests/day, 20 columns, 7 MCP tools, $0.046/app
 recommended mix. No user counts, no star counts, no outcome claims.
 
 ## Licence and attribution
